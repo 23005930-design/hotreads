@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HotReads · Hot topics, real sources, English you can actually use</title>
+<meta name="description" content="Mỗi tuần một chủ đề đang được bàn tán, kèm nguồn để kiểm chứng và những mẫu câu giúp bạn nói ra suy nghĩ của mình bằng tiếng Anh.">
+<meta property="og:title" content="HotReads: tuần này có gì đáng bàn?">
+<meta property="og:description" content="Good reads. Better conversations. Đọc chuyện thiên hạ, học thêm tiếng Anh.">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Be+Vietnam+Pro:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --display:"Bricolage Grotesque",system-ui,sans-serif;
+    --body:"Be Vietnam Pro",system-ui,sans-serif;
+    /* Bảng màu: vàng + hồng + trung tính (kem, xanh than) */
+    --yellow:#ffe382;
+    --pink:#f5a9b8;
+    --cream:#fffaf0;     /* nền trang */
+    --ink:#1f2f5c;       /* chữ, viền: xanh than, hợp nét viền mascot */
+    --muted:#5d6788;
+    --line:#e9e1cf;
+    --dots:rgba(245,169,184,.75);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--yellow)}
+  body{font-family:var(--body);color:var(--ink);line-height:1.6;font-size:15.5px}
+  a{color:inherit}
+  :focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:6px}
+  .frame{max-width:500px;margin:0 auto;background:var(--cream);min-height:100vh}
+
+  /* hero */
+  .hero{position:relative;padding:26px 24px 0;background-color:var(--yellow);
+        background-image:radial-gradient(var(--dots) 1.3px,transparent 1.4px);background-size:20px 20px}
+  .wordmark{font-family:var(--display);font-weight:800;font-size:19px;display:flex;justify-content:space-between;align-items:baseline}
+  .wordmark small{font-family:var(--body);font-weight:500;font-size:12.5px;color:var(--muted)}
+  .ask{font-family:var(--display);font-weight:800;font-variation-settings:"wdth" 85;
+       font-size:clamp(38px,11vw,50px);line-height:1;letter-spacing:-.8px;margin:30px 0 26px}
+  .thread{display:flex;flex-direction:column;gap:14px}
+  .bubble{max-width:80%;padding:12px 15px;border-radius:18px;font-size:14.5px;line-height:1.45}
+  .bubble .who{display:block;font-size:11.5px;color:var(--muted);margin-bottom:3px}
+  .them{background:#fff;border:1.5px solid var(--ink);border-bottom-left-radius:5px;align-self:flex-start}
+  .hero .them{max-width:60%}
+  .you{background:var(--ink);color:#fff;border-bottom-right-radius:5px;align-self:flex-end}
+  .you .who{color:#c9d0e6}
+  mark{background:linear-gradient(transparent 62%,var(--pink) 62%,var(--pink) 95%,transparent 95%);color:inherit;padding:0 2px}
+  .you mark{background:none;color:var(--yellow);font-weight:700;padding:0}
+  .typing{align-self:flex-end;display:none;gap:4px;padding:12px 15px;background:var(--ink);border-radius:18px;border-bottom-right-radius:5px}
+  .typing i{width:6px;height:6px;border-radius:50%;background:#fff;animation:blink 1s infinite}
+  .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+  @keyframes blink{0%,100%{opacity:.3}50%{opacity:1}}
+  .explain{margin-top:24px;font-size:14.5px;max-width:38ch}
+  .mascot-hero{position:absolute;right:14px;top:150px;width:112px;transform:rotate(6deg)}
+  @media (max-width:360px){.mascot-hero{width:92px;top:140px}}
+  .wave{display:block;width:calc(100% + 48px);margin:30px -24px 0;height:24px}
+  .play .them{animation:pop .4s ease both}
+  .play .typing{display:flex;animation:pop .3s .6s ease both, hide 0s 1.7s forwards}
+  .play .you{animation:pop .4s 1.7s ease both}
+  @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+  @keyframes hide{to{display:none;opacity:0;height:0;padding:0}}
+
+  /* feed */
+  .feed{padding:36px 24px 40px}
+  .feed h2{font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:-.3px}
+  .feed .hint{color:var(--muted);font-size:13.5px;margin:4px 0 22px}
+  .post{display:block;width:100%;text-align:left;border:1.5px solid var(--ink);cursor:pointer;font:inherit;color:var(--ink);
+        padding:18px 20px 16px;border-radius:20px;margin-bottom:16px;background:#fff}
+  .post .topic{font-size:12.5px;color:var(--muted)}
+  .post .q{display:block;font-family:var(--display);font-weight:800;font-variation-settings:"wdth" 90;
+           font-size:22px;line-height:1.15;letter-spacing:-.3px;margin:8px 0 14px}
+  .post .meta{font-size:12.5px;display:flex;justify-content:space-between;color:var(--muted)}
+  .p1{background:var(--yellow)}
+  .p2{background:var(--pink)}
+  .p1 .topic,.p1 .meta,.p2 .topic,.p2 .meta{color:var(--ink)}
+  .post:active{transform:scale(.985)}
+  .hot{display:inline-block;background:var(--ink);color:#fff;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;margin-right:6px}
+  .next-up{border:1.5px dashed var(--line);border-radius:20px;padding:16px 20px;color:var(--muted);font-size:13.5px}
+
+  /* join */
+  .join{padding:34px 24px 38px;background:var(--pink)}
+  .join-head{display:flex;align-items:flex-end;gap:10px}
+  .join-head img{width:96px;flex:none;margin-bottom:-4px}
+  .join h2{font-family:var(--display);font-weight:800;font-size:23px;line-height:1.15;letter-spacing:-.3px}
+  .join p{font-size:14.5px;margin:10px 0 0;max-width:38ch}
+  .join p:last-of-type{margin-bottom:20px}
+  .btns{display:flex;flex-direction:column;gap:10px}
+  .btn{display:flex;justify-content:center;align-items:center;padding:13px 18px;border-radius:14px;
+       font-weight:700;font-size:15px;text-decoration:none;border:none;cursor:pointer;font-family:var(--body)}
+  .btn-zalo{background:var(--ink);color:#fff}
+  .btn-mail{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+  footer{padding:20px 24px 32px;color:var(--muted);font-size:12.5px}
+  footer img{width:20px;vertical-align:-5px;margin-right:6px}
+
+  /* carousel */
+  .overlay{position:fixed;inset:0;background:rgba(31,47,92,.9);display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
+  .overlay.open{display:flex}
+  .viewer{width:min(420px,100%);position:relative}
+  .bar{display:flex;gap:4px;margin-bottom:12px}
+  .bar span{flex:1;height:3px;border-radius:2px;background:#ffffff40}
+  .bar span.on{background:var(--yellow)}
+  .track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:22px}
+  .track::-webkit-scrollbar{display:none}
+  .slide{flex:0 0 100%;scroll-snap-align:center;aspect-ratio:4/5;background:var(--cream);
+         border-radius:22px;padding:28px 24px;display:flex;flex-direction:column;justify-content:center;gap:14px;overflow-y:auto}
+  .slide.dark{background:var(--yellow)}
+  .slide .step{font-size:12.5px;color:var(--muted)}
+  .slide h3{font-family:var(--display);font-weight:800;font-variation-settings:"wdth" 90;font-size:24px;line-height:1.15;letter-spacing:-.3px}
+  .slide p{font-size:15px}
+  .slide .vi{font-size:14px;color:var(--muted)}
+  .slide .big{font-family:var(--display);font-weight:800;font-size:38px;line-height:1}
+  .phrase{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 13px;font-size:14.5px}
+  .phrase b{font-weight:700}
+  .phrase em{display:block;font-size:13px;color:var(--muted);font-style:normal;margin-top:3px}
+  .src{font-size:12px;color:var(--muted)}
+  .timer{font-family:var(--display);font-weight:800;font-size:52px;line-height:1}
+  .slide .btn-mail{background:var(--ink);color:#fff;border:none}
+  .slide .btns .btn-mail{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+  .slide-m{width:84px;align-self:flex-end;margin-top:-6px}
+  .slide.dark .slide-m{display:none}
+  .nav{position:absolute;top:52%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;
+       border:none;background:#fff;color:var(--ink);font-size:20px;cursor:pointer}
+  .prev{left:-16px}.next{right:-16px}
+  .close{display:block;margin:14px auto 0;background:none;border:1.5px solid #ffffff66;color:#fff;
+         border-radius:999px;padding:7px 18px;font:inherit;font-size:13.5px;cursor:pointer}
+  @media (max-width:520px){.nav{display:none}}
+
+  /* ---------- Song ngữ + hiệu ứng ---------- */
+  .slide{position:relative;padding-top:50px}
+  .w{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:pointer;
+     text-decoration:underline dotted var(--pink);text-decoration-thickness:2.5px;text-underline-offset:4px}
+  .w:hover,.w.on{background:var(--pink);border-radius:4px;text-decoration-color:transparent}
+  .slide.dark .w{text-decoration-color:var(--ink)}
+  .slide .vi{display:none}
+  .slide.show-vi .vi{display:block;animation:pop .25s ease}
+  .phrase{cursor:pointer}
+  .phrase .mean{font-size:13px;color:var(--ink);background:var(--yellow);border-radius:6px;padding:1px 6px;margin-top:5px;width:fit-content}
+  .phrase.open .mean{display:block;animation:pop .25s ease}
+  .vi-toggle{position:absolute;top:14px;right:14px;font:inherit;font-size:12px;font-weight:600;color:var(--ink);
+     background:#fff;border:1.5px solid var(--ink);border-radius:999px;padding:4px 11px;cursor:pointer}
+  .show-vi .vi-toggle{background:var(--ink);color:#fff}
+  .tip{color:#ffffffcc;font-size:12.5px;text-align:center;margin:0 0 10px}
+  .gloss{position:absolute;left:14px;right:14px;bottom:62px;background:var(--ink);color:#fff;border-radius:16px;
+     padding:14px 40px 14px 16px;font-size:14px;line-height:1.45;transform:translateY(12px);opacity:0;pointer-events:none;
+     transition:transform .2s ease,opacity .2s ease;z-index:3}
+  .gloss.open{transform:none;opacity:1;pointer-events:auto}
+  .gloss b{color:var(--yellow);display:block;font-size:15px}
+  .gloss em{display:block;font-style:normal;color:#ffffffb3;font-size:13px;margin-top:4px}
+  .gloss button{position:absolute;top:8px;right:10px;background:none;border:none;color:#fff;font-size:20px;cursor:pointer}
+  .slide-m.in{animation:mpop .55s cubic-bezier(.3,1.6,.5,1)}
+  @keyframes mpop{0%{transform:scale(.4) rotate(-14deg);opacity:0}100%{transform:none;opacity:1}}
+  .confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:22px}
+  .confetti i{position:absolute;top:-12px;width:8px;height:12px;border-radius:2px;animation:fall 1.6s ease-in forwards}
+  @keyframes fall{to{transform:translateY(540px) rotate(540deg);opacity:.2}}
+
+  /* ---------- Màn hình máy tính ---------- */
+  @media (min-width:900px){
+    body{font-size:16px}
+    .frame{max-width:1120px;border-radius:0 0 28px 28px;overflow:hidden}
+    .hero{display:grid;grid-template-columns:1.05fr 1fr;column-gap:64px;padding:36px 64px 0}
+    .wordmark{grid-column:1/-1;font-size:22px}
+    .ask{grid-column:1;grid-row:2;align-self:end;font-size:66px;margin:90px 0 22px}
+    .explain{grid-column:1;grid-row:3;align-self:start;font-size:17px;max-width:34ch;margin:0}
+    .thread{grid-column:2;grid-row:2/4;align-self:center;margin-top:170px;gap:16px}
+    .bubble{font-size:15.5px}
+    .hero .them{max-width:72%}
+    .mascot-hero{top:104px;right:84px;width:150px}
+    .wave{grid-column:1/-1;width:calc(100% + 128px);margin:48px -64px 0;height:34px}
+    .feed{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;padding:64px 64px 56px;align-items:stretch}
+    .feed h2,.feed .hint,.feed .next-up{grid-column:1/-1}
+    .feed h2{font-size:30px}
+    .feed .hint{margin:-14px 0 6px}
+    .post{margin:0;display:flex;flex-direction:column;justify-content:space-between;min-height:230px;padding:24px 24px 20px;transition:transform .15s}
+    .post:hover{transform:translateY(-3px)}
+    .post .q{font-size:26px}
+    .join{display:grid;grid-template-columns:1.2fr 1fr;column-gap:64px;padding:56px 64px;align-items:center}
+    .join-head,.join p{grid-column:1}
+    .join h2{font-size:34px}
+    .join-head img{width:120px}
+    .join .btns{grid-column:2;grid-row:1/4}
+    footer{padding:24px 64px 36px;font-size:13.5px}
+    .viewer{width:min(460px,90vw)}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.play .typing{display:none}}
+</style>
+</head>
+<body>
+<div class="frame">
+
+  <section class="hero" id="hero">
+    <div class="wordmark">HotReads <small>@hotreads_hoe</small></div>
+    <h1 class="ask">Bạn nghĩ sao?</h1>
+    <img class="mascot-hero" src="img/cai-but.webp" alt="Linh vật HotReads đang nói but…">
+    <div class="thread" aria-label="Ví dụ một cuộc trao đổi">
+      <div class="bubble them"><span class="who">ai đó trên Threads</span>Great art comes from pain. Happy artists write boring songs.</div>
+      <div class="typing" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="bubble you"><span class="who">bạn, sau một bài HotReads</span><mark>Just because</mark> she's happy <mark>doesn't mean</mark> her songs are worse. A 40-year study backs me up.</div>
+    </div>
+    <p class="explain">Chuyện đang hot, nhiều góc nhìn và những cách diễn đạt tiếng Anh để bạn tự nói lên quan điểm của mình.</p>
+    <svg class="wave" viewBox="0 0 400 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26 V14 Q25 2 50 14 T100 14 T150 14 T200 14 T250 14 T300 14 T350 14 T400 14 V26Z" fill="#fffaf0"/></svg>
+  </section>
+
+  <section class="feed">
+    <h2>Tuần này có gì đáng bàn?</h2>
+    <p class="hint">Chọn một chủ đề để đọc tiếp nha.</p>
+
+    <button class="post p1" data-post="taylor">
+      <span class="topic"><span class="hot">🔥 Đang hot</span>Sáng tác và nỗi đau</span>
+      <span class="q">Does Taylor Swift need another breakup?</span>
+      <span class="meta"><span>7 slides · 60s speaking challenge</span><span>Đọc</span></span>
+    </button>
+    <button class="post p2" data-post="uterus">
+      <span class="topic">Đàn ông, phụ nữ và cảm xúc</span>
+      <span class="q">Are women just men with a uterus?</span>
+      <span class="meta"><span>7 slides · 60s speaking challenge</span><span>Đọc</span></span>
+    </button>
+    <button class="post p3" data-post="single">
+      <span class="topic">Độc thân và hạnh phúc</span>
+      <span class="q">Is "single and thriving" really about being single?</span>
+      <span class="meta"><span>6 slides · 60s speaking challenge</span><span>Đọc</span></span>
+    </button>
+    <div class="next-up">Chủ đề mới đang được chuẩn bị. Hẹn bạn tuần sau nhé!</div>
+  </section>
+
+  <section class="join">
+    <div class="join-head"><h2>Good reads. Better conversations.</h2><img src="img/cai-wave.webp" alt=""></div>
+    <p>Đọc chuyện thiên hạ, học thêm tiếng Anh.</p>
+    <p>Đăng ký để không bỏ lỡ bài mới nha!</p>
+    <div class="btns">
+      <a class="btn btn-zalo" data-zalo href="#" target="_blank" rel="noopener">Vào nhóm Zalo</a>
+      <a class="btn btn-mail" data-mail href="#" target="_blank" rel="noopener">Nhận bài qua email</a>
+    </div>
+  </section>
+
+  <footer><img src="img/cai-head.webp" alt="">Còn nhiều chuyện hay trên Threads: <a href="https://www.threads.com/@hotreads_hoe" target="_blank" rel="noopener">@hotreads_hoe</a></footer>
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="Bài HotReads">
+  <div class="viewer">
+    <p class="tip">Chạm vào chữ gạch chân để xem nghĩa</p>
+    <div class="bar" id="bar"></div>
+    <div class="track" id="track"></div>
+    <button class="nav prev" id="prevBtn" aria-label="Slide trước">‹</button>
+    <button class="nav next" id="nextBtn" aria-label="Slide sau">›</button>
+    <div class="gloss" id="gloss" role="status" aria-live="polite"><div id="glossBody"></div><button type="button" id="glossClose" aria-label="Đóng giải nghĩa">×</button></div>
+    <button class="close" id="closeBtn">Đóng bài</button>
+  </div>
+</div>
+
+<script>
+/* ---- Hai link cần đổi khi cần ---- */
+const ZALO_LINK = "https://zalo.me/g/tcitqerc0vqlw63t4yy0";
+const FORM_LINK = "https://docs.google.com/forms/d/e/1FAIpQLSfBJAES1OrCjVQrNDyy2O-e-6ThZBDADUvvI3kSkTozP8n16Q/viewform";
+
+const JOIN = `<div class="btns">
+  <a class="btn btn-zalo" href="${ZALO_LINK}" target="_blank" rel="noopener">Vào nhóm Zalo</a>
+  <a class="btn btn-mail" href="${FORM_LINK}" target="_blank" rel="noopener">Nhận bài qua email</a></div>`;
+
+/* W(): chữ chạm để xem nghĩa · P(): thẻ mẫu câu */
+const esc=s=>s.replace(/"/g,'&quot;');
+const W=(t,vi,ex)=>`<button type="button" class="w" data-vi="${esc(vi)}" data-ex="${esc(ex)}">${t}</button>`;
+const P=(b,vi,ex)=>`<div class="phrase"><b>${b}</b><span class="vi mean">${vi}</span><em>${ex}</em></div>`;
+
+const posts = {
+  taylor: [
+    {dark:true, html:`<span class="step">Chuyện gì đang diễn ra?</span>
+      <h3>Does Taylor Swift need another ${W('breakup','cuộc chia tay','She wrote her best album right after a breakup.')}?</h3>
+      <p class="vi">Taylor Swift có cần thất tình thêm lần nữa để viết hay không?</p>`},
+    {html:`<span class="step">Người ta hay nói</span>
+      <h3>"Great art ${W('comes from','bắt nguồn từ','Most of my ideas come from late-night conversations.')} pain."</h3>
+      <p class="vi">Nghệ sĩ phải khổ thì mới sáng tác hay. Nghe quen không?</p>`},
+    {html:`<span class="step">Nghiên cứu nói gì?</span>
+      <div class="big" data-count="1.2" data-dec="1" data-suffix=" million">1.2 million</div>
+      <p>A Swedish study ${W('followed','theo dõi (qua nhiều năm)','The study followed 500 students for ten years.')} about 1.2 million people over 40 years. Overall, people in creative jobs ${W('were not more likely to','không dễ… hơn người khác','Night owls are not more likely to fail exams.')} have mental illness. Writers were ${W('the exception','ngoại lệ','Everyone agreed, with one exception.')}.</p>
+      <p class="vi">Một nghiên cứu ở Thụy Điển theo dõi khoảng 1,2 triệu người trong 40 năm. Nhìn chung, người làm nghề sáng tạo không dễ mắc bệnh tâm lý hơn ai cả. Riêng nhà văn là ngoại lệ.</p>
+      <p class="src">Kyaga et al. 2013 · <a href="https://pubmed.ncbi.nlm.nih.gov/23063328/" target="_blank" rel="noopener">đọc trên PubMed</a></p>`},
+    {html:`<span class="step">Còn bạn nghĩ sao?</span>
+      <h3>Is there a song she wrote while happy that you like ${W('even more','còn thích hơn nữa','I liked the sequel even more.')}?</h3>
+      <p class="vi">Có bài nào Taylor viết lúc đang hạnh phúc mà bạn thấy còn hay hơn bài thất tình không?</p><img class="slide-m" src="img/cai-think.webp" alt="">`},
+    {html:`<span class="step">Mẫu câu để nói</span>
+      ${P('<mark>Just because…</mark> doesn\'t mean…','Không phải cứ… là…','Just because she\'s happy doesn\'t mean her songs are worse.')}
+      ${P('<mark>There\'s some truth to that, but…</mark>','Câu đó cũng có phần đúng, nhưng…','There\'s some truth to that, but Daylight is just as beautifully written.')}
+      ${P('I\'m not really the <mark>___ type</mark>.','Mình không phải kiểu người ___.','I\'m not really the "suffer for my art" type.')}`},
+    {dark:true, html:`<span class="step">Thử nói trong 60 giây</span>
+      <div class="timer" data-timer>60</div>
+      <p>Does an artist need pain to make good art? ${W('Pick a side','chọn một quan điểm','You don\'t have to pick a side yet.')} and give one reason.</p>
+      <p class="vi">Nghệ sĩ có cần nỗi đau để sáng tác hay không? Chọn một quan điểm và đưa ra một lý do.</p>
+      <button class="btn btn-mail" data-start>Bấm giờ và bắt đầu</button>`},
+    {html:`<span class="step">Muốn đọc tiếp?</span>
+      <h3>Có thêm góc nhìn mới? Thử diễn đạt nó bằng tiếng Anh nhé.</h3>${JOIN}<img class="slide-m" src="img/cai-wave.webp" alt="">`}
+  ],
+  uterus: [
+    {dark:true, html:`<span class="step">Chuyện gì đang diễn ra?</span>
+      <h3>Are women just men with a ${W('uterus','tử cung','The uterus is about the size of a pear.')}?</h3>
+      <p class="vi">Có người trên Threads cho rằng nếu đàn ông đẻ được thì phụ nữ chẳng còn giá trị gì. For real?</p>`},
+    {html:`<span class="step">Câu hỏi thật sự</span>
+      <h3>Are women ${W('naturally better at','giỏi hơn một cách bẩm sinh','Some people are naturally better at languages.')} reading emotions?</h3>
+      <p class="vi">Phụ nữ có thật sự tinh ý hơn đàn ông không, hay chỉ là luyện nhiều hơn?</p><img class="slide-m" src="img/cai-think.webp" alt="">`},
+    {html:`<span class="step">Nghiên cứu nói gì?</span>
+      <div class="big" data-count="54" data-suffix="%">54%</div>
+      <p>A 2026 study of 600,000+ people found women do ${W('score higher','đạt điểm cao hơn','Students who sleep well score higher on tests.')} at reading emotions, but ${W('only by a little','chỉ nhỉnh hơn một chút','We won, but only by a little.')}. Pick a random woman and a random man: she wins about 54% of the time.</p>
+      <p class="vi">Nghiên cứu năm 2026 trên hơn 600.000 người cho thấy phụ nữ đọc cảm xúc tốt hơn, nhưng chỉ nhỉnh hơn một chút. Chọn ngẫu nhiên một nữ và một nam, cô ấy thắng khoảng 54% số lần.</p>
+      <p class="src">Hausfeld et al. 2026 · <a href="https://doi.org/10.1037/emo0001733" target="_blank" rel="noopener">đọc trên Emotion</a></p>`},
+    {html:`<span class="step">Plot twist</span>
+      <p>In an older experiment, when men were paid for each correct guess, ${W('the gap','khoảng cách, sự chênh lệch','The gap between the two teams is getting smaller.')} ${W('almost disappeared','gần như biến mất','My stress almost disappeared after the exam.')}.</p>
+      <p class="vi">Trong một thí nghiệm cũ hơn, khi đàn ông được trả tiền cho mỗi lần đoán đúng, khoảng cách gần như biến mất. Có khi không phải đàn ông không đọc được cảm xúc, mà là không thấy cần cố.</p>
+      <p class="src">Klein &amp; Hodges 2001 · <a href="https://doi.org/10.1177/0146167201276007" target="_blank" rel="noopener">đọc trên PSPB</a></p><img class="slide-m" src="img/cai-wow.webp" alt="">`},
+    {html:`<span class="step">Mẫu câu để nói</span>
+      ${P('<mark>pick up on</mark>','nhận ra (những tín hiệu nhỏ)','She picked up on my mood before I said anything.')}
+      ${P('<mark>read the room</mark>','đọc được không khí, biết ý','He just doesn\'t read the room at meetings.')}
+      ${P('<mark>I see where you\'re coming from, but…</mark>','Mình hiểu vì sao bạn nghĩ vậy, nhưng…','I see where you\'re coming from, but the gap is tiny.')}
+      ${P('<mark>It depends on…</mark>','Còn tùy vào…','It depends on whether people actually care to try.')}`},
+    {dark:true, html:`<span class="step">Thử nói trong 60 giây</span>
+      <div class="timer" data-timer>60</div>
+      <p>Is reading emotions something you're born with, or ${W('something you practise','thứ có thể luyện được','Patience is something you practise.')}? Give one example from your life.</p>
+      <p class="vi">Đọc cảm xúc là thứ bẩm sinh hay luyện được? Kể một ví dụ từ chính bạn.</p>
+      <button class="btn btn-mail" data-start>Bấm giờ và bắt đầu</button>`},
+    {html:`<span class="step">Muốn đọc tiếp?</span>
+      <h3>Có thêm góc nhìn mới? Thử diễn đạt nó bằng tiếng Anh nhé.</h3>${JOIN}<img class="slide-m" src="img/cai-wave.webp" alt="">`}
+  ],
+  single: [
+    {dark:true, html:`<span class="step">Chuyện gì đang diễn ra?</span>
+      <h3>Is "single and ${W('thriving','sống tốt, đang rất ổn','She\'s thriving in her new job.')}" really about being single?</h3>
+      <p class="vi">Đăng ảnh du lịch kèm caption "3x không chồng vẫn sướng": sống thật, hay đang trả lời ai đó?</p>`},
+    {html:`<span class="step">Câu hỏi thật sự</span>
+      <h3>Are we ${W('putting too much emphasis on','quá coi trọng','Schools put too much emphasis on grades.')} relationship status when we talk about happiness?</h3>
+      <p class="vi">Có phải mình đang quá coi trọng chuyện có chồng hay không khi nói về hạnh phúc?</p><img class="slide-m" src="img/cai-think.webp" alt="">`},
+    {html:`<span class="step">Cẩn thận với headline</span>
+      <p>In 2019 a ${W('viral claim','nhận định lan truyền chóng mặt','A viral claim said coffee stunts your growth.')} said single, childless women are the happiest group. It came from a ${W('misread','đọc sai, hiểu sai','He misread the question and lost points.')} survey, and the author later ${W('admitted','thừa nhận','She admitted the plan wasn\'t perfect.')} it was inaccurate.</p>
+      <p class="vi">Năm 2019, một nhận định lan truyền rằng phụ nữ độc thân, không con là nhóm hạnh phúc nhất. Nó đến từ một khảo sát bị đọc sai, và chính tác giả sau đó thừa nhận là không chính xác. Cả hai phía đều dễ dựa vào những con số chưa chắc chắn.</p><img class="slide-m" src="img/cai-wow.webp" alt="">
+      <p class="src"><a href="https://psychcentral.com/blog/single-at-heart/2019/06/is-it-true-that-single-women-with-no-kids-are-the-happiest" target="_blank" rel="noopener">đọc trên Psych Central</a></p>`},
+    {html:`<span class="step">Mẫu câu để nói</span>
+      ${P('<mark>put too much emphasis on</mark>','quá coi trọng','We put too much emphasis on relationship status.')}
+      ${P('<mark>jump to conclusions</mark>','vội kết luận','Let\'s not jump to conclusions from one photo.')}
+      ${P('<mark>a measure of</mark>','thước đo của','I don\'t think marriage is a reliable measure of happiness.')}`},
+    {dark:true, html:`<span class="step">Thử nói trong 60 giây</span>
+      <div class="timer" data-timer>60</div>
+      <p>Can a post about being happy alone ${W('still be about someone else','vẫn là để nói với một người khác','His "I\'m fine" post was still about his ex.')}? Agree or disagree, with one reason.</p>
+      <p class="vi">Một bài đăng về việc sống vui một mình có thể vẫn là để nói với ai đó không? Đồng ý hay không, kèm một lý do.</p>
+      <button class="btn btn-mail" data-start>Bấm giờ và bắt đầu</button>`},
+    {html:`<span class="step">Muốn đọc tiếp?</span>
+      <h3>Có thêm góc nhìn mới? Thử diễn đạt nó bằng tiếng Anh nhé.</h3>${JOIN}<img class="slide-m" src="img/cai-wave.webp" alt="">`}
+  ]
+};
+
+document.querySelectorAll('[data-zalo]').forEach(a=>a.href=ZALO_LINK);
+document.querySelectorAll('[data-mail]').forEach(a=>a.href=FORM_LINK);
+requestAnimationFrame(()=>document.getElementById('hero').classList.add('play'));
+
+const overlay=document.getElementById('overlay'), track=document.getElementById('track'), bar=document.getElementById('bar');
+let timerId=null, lastFocus=null;
+
+function openPost(key, btn){
+  const slides=posts[key]; lastFocus=btn;
+  track.innerHTML=slides.map(s=>`<div class="slide ${s.dark?'dark':''}">${s.html.includes('class="vi')?'<button type="button" class="vi-toggle" aria-pressed="false">Xem tiếng Việt</button>':''}${s.html}</div>`).join('');
+  cur=-1; hideGloss(); requestAnimationFrame(()=>{ onScroll(); });
+  bar.innerHTML=slides.map((_,i)=>`<span class="${i===0?'on':''}"></span>`).join('');
+  overlay.classList.add('open'); track.scrollLeft=0; document.body.style.overflow='hidden';
+  document.getElementById('closeBtn').focus();
+}
+function closePost(){ hideGloss(); overlay.classList.remove('open'); document.body.style.overflow=''; clearInterval(timerId); if(lastFocus) lastFocus.focus(); }
+function go(dir){ track.scrollBy({left:dir*track.clientWidth,behavior:'smooth'}); }
+
+document.querySelectorAll('.post').forEach(b=>b.addEventListener('click',()=>openPost(b.dataset.post,b)));
+document.getElementById('closeBtn').onclick=closePost;
+document.getElementById('prevBtn').onclick=()=>go(-1);
+document.getElementById('nextBtn').onclick=()=>go(1);
+overlay.addEventListener('click',e=>{ if(e.target===overlay) closePost(); });
+document.addEventListener('keydown',e=>{ if(!overlay.classList.contains('open'))return;
+  if(e.key==='Escape')closePost(); if(e.key==='ArrowRight')go(1); if(e.key==='ArrowLeft')go(-1); });
+/* ---- Quẹt: nghiêng nhẹ, linh vật bật lên, số chạy ---- */
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cur=-1, ticking=false;
+function onScroll(){
+  ticking=false; const w=track.clientWidth||1, x=track.scrollLeft, i=Math.round(x/w);
+  bar.querySelectorAll('span').forEach((d,j)=>d.classList.toggle('on',j<=i));
+  if(!calm) [...track.children].forEach((sl,j)=>{ const d=Math.max(-1,Math.min(1,(j*w-x)/w));
+    sl.style.transform=d?`rotate(${d*5}deg) scale(${1-Math.abs(d)*.08})`:''; });
+  if(i!==cur){ cur=i; hideGloss(); const sl=track.children[i]; if(!sl)return;
+    const m=sl.querySelector('.slide-m'); if(m&&!calm){ m.classList.remove('in'); void m.offsetWidth; m.classList.add('in'); }
+    const big=sl.querySelector('[data-count]'); if(big&&!calm&&!big.dataset.done) countUp(big); }
+}
+track.addEventListener('scroll',()=>{ if(!ticking){ ticking=true; requestAnimationFrame(onScroll); } });
+function countUp(el){ el.dataset.done=1; const to=+el.dataset.count, dec=+(el.dataset.dec||0), suf=el.dataset.suffix||'', t0=performance.now();
+  (function f(t){ const k=Math.min(1,(t-t0)/900), v=to*(1-Math.pow(1-k,3)); el.textContent=v.toFixed(dec)+suf; if(k<1) requestAnimationFrame(f); })(t0); }
+
+/* ---- Chạm chữ để xem nghĩa, nút Xem tiếng Việt ---- */
+const gloss=document.getElementById('gloss'), glossBody=document.getElementById('glossBody');
+let activeW=null;
+function hideGloss(){ gloss.classList.remove('open'); if(activeW) activeW.classList.remove('on'); activeW=null; }
+document.getElementById('glossClose').onclick=hideGloss;
+track.addEventListener('click',e=>{
+  const w=e.target.closest('.w');
+  if(w){ if(w===activeW){ hideGloss(); return; } hideGloss(); activeW=w; w.classList.add('on');
+    glossBody.innerHTML=`<b>${w.textContent}</b>${w.dataset.vi}<em>${w.dataset.ex}</em>`; gloss.classList.add('open'); return; }
+  const t=e.target.closest('.vi-toggle');
+  if(t){ const sl=t.parentElement, on=sl.classList.toggle('show-vi');
+    t.textContent=on?'Ẩn tiếng Việt':'Xem tiếng Việt'; t.setAttribute('aria-pressed',on); return; }
+  const ph=e.target.closest('.phrase'); if(ph){ ph.classList.toggle('open'); return; }
+  if(!e.target.closest('[data-start]')) hideGloss();
+});
+function confetti(sl){ if(calm)return; const box=document.createElement('div'); box.className='confetti';
+  const cols=['#ffe382','#f5a9b8','#1f2f5c','#ffffff'];
+  for(let k=0;k<42;k++){ const c=document.createElement('i'); c.style.left=Math.random()*100+'%';
+    c.style.background=cols[k%4]; c.style.animationDelay=Math.random()*.4+'s'; c.style.animationDuration=1.2+Math.random()*.9+'s'; box.appendChild(c); }
+  sl.appendChild(box); setTimeout(()=>box.remove(),2600); }
+track.addEventListener('click',e=>{
+  const b=e.target.closest('[data-start]'); if(!b)return;
+  const t=b.parentElement.querySelector('[data-timer]'); let n=60; clearInterval(timerId); t.textContent=n;
+  b.textContent='Đang nói…';
+  timerId=setInterval(()=>{ n--; t.textContent=n; if(n<=0){clearInterval(timerId); t.textContent='Xong!'; b.textContent='Nói lại'; confetti(b.closest('.slide'));} },1000);
+});
+</script>
+</body>
+</html>
