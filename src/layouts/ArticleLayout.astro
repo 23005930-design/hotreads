@@ -1,0 +1,220 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import CategoryPill from '../components/CategoryPill.astro';
+import LevelBadge from '../components/LevelBadge.astro';
+import PhraseList from '../components/PhraseList.astro';
+import EmailCTA from '../components/EmailCTA.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import Gloss from '../components/Gloss.astro';
+import SpeakingBlock from '../components/SpeakingBlock.astro';
+import { formatDate, type Article } from '../lib/articles';
+
+interface Props { article: Article; related: Article[]; hasTranslations: boolean }
+const { article, related, hasTranslations } = Astro.props;
+const d = article.data;
+---
+<BaseLayout title={d.title} description={d.subtitle_vi} image={d.cover.src} type="article">
+  <div class="progress" aria-hidden="true" data-progress><span></span></div>
+
+  <article class="article">
+    <header class="article-head wrap-article">
+      <CategoryPill category={d.category} />
+      <p class="article-head__sub">{d.subtitle_vi}</p>
+      <h1 lang="en">{d.title}</h1>
+      <p class="article-head__meta">
+        <LevelBadge level={d.level} note={d.level_note} />
+        <span>{d.read_minutes} phút đọc</span>
+        <span aria-hidden="true">·</span>
+        <span>{d.phrases.length} cụm từ</span>
+        <span aria-hidden="true">·</span>
+        <time datetime={d.date.toISOString().slice(0, 10)}>{formatDate(d.date)}</time>
+      </p>
+      {d.sources.length > 0 && (
+        <p class="article-head__sources">
+          Dựa trên:{' '}
+          {d.sources.map((s, i) => (
+            <>
+              {s.url ? <a href={s.url} target="_blank" rel="noopener">{s.label}</a> : <span>{s.label}</span>}
+              {i < d.sources.length - 1 && '; '}
+            </>
+          ))}
+        </p>
+      )}
+      <div class="outcome">
+        <p><strong>Sau bài này, bạn nói được:</strong> {d.outcome_vi}</p>
+      </div>
+    </header>
+
+    <figure class="cover wrap-cover">
+      <img src={d.cover.src} alt={d.cover.alt} width="1600" height="900" fetchpriority="high" decoding="async" />
+      <figcaption>{d.cover.caption && <>{d.cover.caption} · </>}Ảnh: {d.cover.credit}</figcaption>
+    </figure>
+
+    <div class="wrap-article article-main">
+      <div class="article-text">
+      {hasTranslations && (
+        <div class="lang-toggle" role="group" aria-label="Cách hiển thị bài">
+          <button type="button" aria-pressed="true" data-lang="en">English</button>
+          <button type="button" aria-pressed="false" data-lang="bi">Song ngữ</button>
+        </div>
+      )}
+      <div class="article-body" lang="en" data-article-body>
+        <slot />
+      </div>
+      </div>
+      <Gloss phrases={d.phrases} words={d.words} articleLevel={d.level} />
+
+      <PhraseList phrases={d.phrases} />
+
+      <SpeakingBlock speaking={d.speaking} />
+
+      {d.footnote && (
+        <aside class="footnote" aria-label="Chú thích">
+          <p><span aria-hidden="true">* </span>{d.footnote}</p>
+        </aside>
+      )}
+
+      <EmailCTA />
+    </div>
+  </article>
+
+  {related.length > 0 && (
+    <section class="related wrap" aria-labelledby="related-title">
+      <h2 id="related-title" class="section-title">Bài liên quan</h2>
+      <div class="related__grid">
+        {related.map((a) => <ArticleCard article={a} />)}
+      </div>
+    </section>
+  )}
+</BaseLayout>
+
+<script>
+  // Reading progress bar, sitting right under the sticky header
+  const bar = document.querySelector<HTMLElement>('[data-progress]');
+  const fill = bar?.querySelector('span');
+  const body = document.querySelector<HTMLElement>('[data-article-body]');
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    if (!bar || !fill || !body) return;
+    bar.style.top = `${header ? header.getBoundingClientRect().bottom : 0}px`;
+    const start = body.offsetTop;
+    const end = start + body.offsetHeight - window.innerHeight * 0.6;
+    const p = Math.min(1, Math.max(0, (window.scrollY - start + window.innerHeight * 0.3) / Math.max(1, end - start)));
+    fill.style.transform = `scaleX(${p})`;
+  };
+  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  update();
+  // header changes height with a transition
+  header?.addEventListener('transitionend', update);
+
+  // English / Song ngữ toggle
+  const toggleBtns = document.querySelectorAll<HTMLButtonElement>('[data-lang]');
+  toggleBtns.forEach((b) => b.addEventListener('click', () => {
+    const bi = b.dataset.lang === 'bi';
+    body?.classList.toggle('is-bilingual', bi);
+    toggleBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    try { localStorage.setItem('hr-lang', bi ? 'bi' : 'en'); } catch {}
+  }));
+  try { if (localStorage.getItem('hr-lang') === 'bi') document.querySelector<HTMLButtonElement>('[data-lang="bi"]')?.click(); } catch {}
+
+  // Highlight sweep the first time a phrase scrolls into view
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const glosses = document.querySelectorAll<HTMLElement>('.article-body .gloss');
+  if (!reduce && 'IntersectionObserver' in window) {
+    document.documentElement.classList.add('js-sweep');
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+      });
+    }, { rootMargin: '0px 0px -15% 0px' });
+    glosses.forEach((g) => io.observe(g));
+  }
+</script>
+
+<style is:global>
+  /* Gloss phrase inside the article body */
+  .article-body .gloss {
+    padding: 0 .08em;
+    background-image: var(--marker);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    cursor: pointer;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+    transition: background-size 400ms ease-out;
+  }
+  .js-sweep .article-body .gloss:not(.is-in) { background-size: 0% 100%; }
+  .article-body .gloss:hover { background-image: linear-gradient(transparent 40%, var(--green) 40%, var(--green) 92%, transparent 92%); }
+  .article-body .gloss.is-flash { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  /* Extra vocabulary: plain solid underline, lighter than the green phrase marker */
+  .article-body .vocab {
+    cursor: pointer;
+    text-decoration-line: underline;
+    text-decoration-style: solid;
+    text-decoration-thickness: 2px;
+    text-decoration-color: rgba(31, 47, 92, .45);
+    text-underline-offset: 4px;
+    transition: text-decoration-color .15s;
+  }
+  .article-body .vocab:hover, .article-body .vocab.is-active { text-decoration-color: var(--ink); }
+</style>
+
+<style>
+  .progress { position: fixed; left: 0; right: 0; top: 64px; height: 3px; z-index: 49; pointer-events: none; }
+  .progress span { display: block; height: 100%; background: var(--green); transform: scaleX(0); transform-origin: 0 50%; }
+
+  .wrap-article { max-width: calc(68ch + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter); }
+  .wrap-cover { max-width: calc(880px + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter); }
+
+  .article-head { padding-top: 32px; }
+  @media (min-width: 768px) { .article-head { padding-top: 56px; } }
+  .article-head__sub { margin: 14px 0 6px; color: var(--muted); font-weight: 500; font-size: 1.0625rem; }
+  .article-head h1 { font-size: clamp(2.1rem, 7.5vw, 3.6rem); margin-bottom: 16px; }
+  .article-head__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: .9375rem; color: var(--muted); margin-bottom: 10px; }
+  .article-head__sources { font-size: .9375rem; color: var(--muted); }
+  .article-head__sources a { color: var(--ink); text-decoration-color: var(--pink); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+
+  .outcome { background: var(--cream); border: 1px solid var(--line); border-left: 4px solid var(--ink); padding: 14px 18px; margin: 20px 0 28px; }
+  .outcome p { margin: 0; }
+
+  .cover { margin-top: 0; margin-bottom: 32px; }
+  .cover img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid var(--ink); background: var(--line); }
+  .cover figcaption { font-size: .8125rem; color: var(--muted); margin-top: 8px; }
+
+  .article-main > :global(section), .article-main > :global(aside) { margin-top: 56px; }
+  .article-main :global(section h2) { font-size: clamp(1.6rem, 5vw, 2.1rem); }
+
+  .article-body { font-size: 1.0625rem; line-height: 1.65; }
+  @media (min-width: 768px) { .article-body { font-size: 1.125rem; } }
+  .article-body :global(p) { margin: 0 0 1.15em; }
+  .article-body :global(a) { text-decoration-color: var(--pink); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .article-body :global(.article-figure) { margin: 28px 0; }
+  .article-body :global(.article-figure img) { max-height: 520px; width: auto; margin: 0 auto; border: 1px solid var(--ink); }
+  .article-body :global(.article-figure figcaption) { font-size: .8125rem; line-height: 1.5; color: var(--muted); margin-top: 8px; text-align: center; }
+  .article-body :global(.tr) { color: var(--muted); border-left: 3px solid var(--pink); padding-left: 14px; font-size: .9375rem; line-height: 1.6; display: none; margin-top: -.5em; }
+  .article-body.is-bilingual :global(.tr) { display: block; }
+
+  .lang-toggle {
+    position: sticky; top: calc(var(--header-h) + 12px); z-index: 20;
+    display: flex; width: max-content; margin: 0 0 20px auto;
+    border: 1px solid var(--ink); background: var(--white);
+  }
+  .lang-toggle button {
+    min-height: 40px; padding: 0 14px; border: 0; background: var(--white); color: var(--ink);
+    font: 700 .875rem var(--font-body); cursor: pointer;
+  }
+  .lang-toggle button + button { border-left: 1px solid var(--ink); }
+  @media (max-width: 599px) { .lang-toggle button { min-height: 36px; padding: 0 10px; font-size: .8125rem; } }
+  .lang-toggle button[aria-pressed='true'] { background: var(--ink); color: var(--white); }
+
+  .footnote { border-top: 1px solid var(--ink); padding-top: 14px; font-size: .875rem; color: var(--muted); }
+
+  .related { margin-top: 64px; }
+  .related h2 { font-size: clamp(1.6rem, 5vw, 2.1rem); }
+  .related__grid { display: grid; gap: 20px; }
+  @media (min-width: 768px) { .related__grid { grid-template-columns: repeat(2, 1fr); } }
+</style>

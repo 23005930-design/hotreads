@@ -1,0 +1,45 @@
+---
+// TEMPORARY page body for pages not built yet (replaced in build step 5).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Mascot from './Mascot.astro';
+import CategoryPill from './CategoryPill.astro';
+import { getArticles, articleUrl } from '../lib/articles';
+
+interface Props { title: string; note?: string }
+const { title, note = 'Trang này đang được làm. Hẹn bạn sớm nhé!' } = Astro.props;
+const articles = (await getArticles()).slice(0, 3);
+---
+<BaseLayout title={title} noindex>
+  <section class="soon wrap">
+    <Mascot pose="think" class="soon__mascot" eager />
+    <h1 class="soon__title">{title}</h1>
+    <p class="soon__note">{note}</p>
+
+    <h2 class="soon__sub section-title">Trong lúc chờ, đọc thử nhé</h2>
+    <ul class="soon__list">
+      {articles.map((a) => (
+        <li>
+          <a href={articleUrl(a)}>
+            <CategoryPill category={a.data.category} showVi={false} />
+            <span class="soon__a-title" lang="en">{a.data.title}</span>
+            <span class="soon__a-sub">{a.data.subtitle_vi}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .soon { padding-top: 40px; padding-bottom: 24px; max-width: calc(640px + 2 * var(--gutter)); }
+  .soon :global(.soon__mascot) { width: 96px; margin-bottom: 12px; }
+  .soon__title { font-size: clamp(2rem, 7vw, 3rem); }
+  .soon__note { font-size: 1.0625rem; color: var(--muted); }
+  .soon__sub { font-size: 1.25rem; margin-top: 36px; }
+  .soon__list { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--ink); }
+  .soon__list li { border-bottom: 1px solid var(--line); }
+  .soon__list a { display: grid; gap: 4px; padding: 14px 0; text-decoration: none; justify-items: start; }
+  .soon__a-title { font-family: var(--font-display); font-weight: 650; font-variation-settings: "SOFT" 100; font-size: 1.3rem; line-height: 1.2; margin-top: 4px; }
+  .soon__list a:hover .soon__a-title { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .soon__a-sub { color: var(--muted); font-size: .9375rem; }
+</style>

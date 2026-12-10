@@ -1,0 +1,32 @@
+// Every external link on the site lives here. Swap a placeholder in one place.
+export const SITE = {
+  name: 'HotReads',
+  url: 'https://hotreads.vercel.app',
+  promise: 'Read one article. Say what you think in English in 60 seconds.',
+  promiseVi: 'Đọc một bài. Nói được quan điểm của mình bằng tiếng Anh.',
+  defaultOgImage: '/img/og-2.jpg',
+  contactEmail: 'phanhoang.tuuyen5@gmail.com',
+  // PLACEHOLDER: Uyên's photo. Drop the file in public/img/ and put its path here, e.g. '/img/uyen.jpg'.
+  uyenPhoto: null as string | null,
+  // Which article the home-page demo quotes. null = the newest article. Otherwise its slug, e.g. 'women-men-uterus'.
+  heroArticle: 'women-men-uterus' as string | null,
+};
+
+export const LINKS = {
+  zalo: 'https://zalo.me/g/tcitqerc0vqlw63t4yy0',
+  emailForm:
+    'https://docs.google.com/forms/d/e/1FAIpQLSfBJAES1OrCjVQrNDyy2O-e-6ThZBDADUvvI3kSkTozP8n16Q/viewform',
+  // PLACEHOLDER: "Tôi quan tâm" waiting-list form. Replace when the form is ready.
+  interestForm: '#',
+  threads: 'https://www.threads.com/@hotreads_hoe',
+  threadsHandle: '@hotreads_hoe',
+  // PLACEHOLDER: private Zalo group for paid members.
+  memberZalo: '#',
+};
+
+export const NAV = [
+  { href: '/bai-viet', label: 'Bài viết' },
+  { href: '/luyen-noi', label: 'Luyện nói' },
+  { href: '/goi-thanh-vien', label: 'Gói thành viên' },
+  { href: '/ve-uyen', label: 'Về Uyên' },
+];

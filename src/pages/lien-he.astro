@@ -1,0 +1,27 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import { SITE, LINKS } from '../config';
+---
+<PageLayout title="Liên hệ" lead="Mình thường trả lời trong 1 ngày.">
+  <ul class="contact">
+    <li>
+      <span class="contact__label">Email</span>
+      <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>
+    </li>
+    <li>
+      <span class="contact__label">Nhóm Zalo</span>
+      <a class="btn btn--primary btn--small" href={LINKS.zalo} target="_blank" rel="noopener">Vào nhóm Zalo</a>
+    </li>
+    <li>
+      <span class="contact__label">Threads</span>
+      <a href={LINKS.threads} target="_blank" rel="noopener">{LINKS.threadsHandle}</a>
+    </li>
+  </ul>
+</PageLayout>
+
+<style>
+  .contact { list-style: none; padding: 0 !important; margin: 0; border-top: 1px solid var(--ink); }
+  .contact li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 0 !important; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .contact__label { font-weight: 700; }
+  .contact a:not(.btn) { font-weight: 500; word-break: break-all; text-decoration-color: var(--pink); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+</style>

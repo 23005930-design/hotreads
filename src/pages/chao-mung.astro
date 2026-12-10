@@ -1,0 +1,35 @@
+---
+// Hidden page for paid members, linked from the welcome email. Not in the menu.
+import PageLayout from '../layouts/PageLayout.astro';
+import Mascot from '../components/Mascot.astro';
+import { LINKS } from '../config';
+const zaloReady = LINKS.memberZalo !== '#';
+---
+<PageLayout title="Chào mừng thành viên" h1="Chào mừng bạn vào nhóm!" lead="Đây là cách gửi bài nói và nhận nhận xét mỗi tuần." noindex>
+  <Mascot pose="wave" class="welcome__mascot" eager slot="head-art" />
+
+  <h2>1. Vào nhóm Zalo thành viên</h2>
+  {zaloReady
+    ? <p><a class="btn btn--primary" href={LINKS.memberZalo} target="_blank" rel="noopener">Vào nhóm Zalo thành viên</a></p>
+    : <p class="soon">Link nhóm Zalo thành viên sẽ được gửi cho bạn qua email.</p>}
+
+  <h2>2. Gửi bài nói mỗi tuần</h2>
+  <ol>
+    <li>Mở <a href="/luyen-noi">đề tuần này</a>, đọc bài đi kèm để lấy cụm từ.</li>
+    <li>Bấm giờ 60 giây, thu âm hoặc quay clip bằng điện thoại.</li>
+    <li>Gửi voice hoặc clip vào nhóm Zalo thành viên, kèm tên đề.</li>
+  </ol>
+
+  <h2>3. Nhận nhận xét</h2>
+  <ul>
+    <li>Uyên trả lời trong 24 giờ, trừ Chủ nhật.</li>
+    <li>Bạn nhận điểm theo 4 tiêu chí, một lỗi ưu tiên cần sửa và một câu nói lại mẫu.</li>
+    <li>Tuần nào bận, đề cũ vẫn gửi được trong tháng.</li>
+  </ul>
+</PageLayout>
+
+<style>
+  :global(.welcome__mascot) { position: absolute; right: var(--gutter); bottom: -46px; width: 88px; }
+  @media (min-width: 900px) { :global(.welcome__mascot) { width: 120px; bottom: -60px; } }
+  .soon { background: var(--white); border: 1px dashed var(--ink); padding: 12px 16px; }
+</style>

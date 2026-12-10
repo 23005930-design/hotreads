@@ -1,0 +1,21 @@
+---
+// Placeholder wordmark. When the real SVG logo arrives, drop it at public/img/logo.svg
+// and replace the <span> below with <img src="/img/logo.svg" alt="HotReads" />.
+---
+<a href="/" class="logo" aria-label="HotReads, về trang chủ">
+  <span class="logo__word">HotReads</span>
+</a>
+
+<style>
+  .logo { text-decoration: none; display: inline-flex; align-items: center; }
+  .logo__word {
+    font-family: var(--font-display);
+    font-weight: 650;
+    font-variation-settings: "SOFT" 100;
+    font-size: 1.6rem;
+    letter-spacing: -.02em;
+    line-height: 1;
+    background: linear-gradient(transparent 60%, var(--yellow) 60%, var(--yellow) 92%, transparent 92%);
+    padding: 0 .08em;
+  }
+</style>

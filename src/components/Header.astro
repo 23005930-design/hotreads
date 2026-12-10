@@ -1,0 +1,126 @@
+---
+import Logo from './Logo.astro';
+import { NAV, LINKS } from '../config';
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+---
+<header class="site-header" data-header>
+  <div class="wrap site-header__inner">
+    <Logo />
+
+    <nav class="nav-desktop" aria-label="Menu chính">
+      {NAV.map((item) => (
+        <a href={item.href} aria-current={path.startsWith(item.href) ? 'page' : undefined}>{item.label}</a>
+      ))}
+      <a class="btn btn--primary btn--small" href={LINKS.emailForm} target="_blank" rel="noopener" data-email-cta>Nhận bài mới</a>
+    </nav>
+
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-btn>
+      <span class="menu-btn__label">Menu</span>
+      <span class="menu-btn__icon" aria-hidden="true"><span></span><span></span></span>
+    </button>
+  </div>
+
+  <nav id="mobile-menu" class="nav-mobile" aria-label="Menu" hidden data-menu>
+    {NAV.map((item) => (
+      <a href={item.href} aria-current={path.startsWith(item.href) ? 'page' : undefined}>{item.label}</a>
+    ))}
+    <a class="btn btn--primary" href={LINKS.emailForm} target="_blank" rel="noopener" data-email-cta>Nhận bài mới</a>
+  </nav>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const btn = document.querySelector<HTMLButtonElement>('[data-menu-btn]');
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+
+  // Shrink after 80px
+  const onScroll = () => header?.classList.toggle('is-scrolled', window.scrollY > 80);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  // Mobile menu
+  const setOpen = (open: boolean) => {
+    if (!btn || !menu) return;
+    btn.setAttribute('aria-expanded', String(open));
+    btn.querySelector('.menu-btn__label')!.textContent = open ? 'Đóng' : 'Menu';
+    header?.classList.toggle('is-open', open);
+    if (open) { menu.hidden = false; requestAnimationFrame(() => menu.classList.add('is-open')); }
+    else { menu.classList.remove('is-open'); menu.hidden = true; }
+  };
+  btn?.addEventListener('click', () => setOpen(btn.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && btn?.getAttribute('aria-expanded') === 'true') { setOpen(false); btn.focus(); }
+  });
+  menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+  window.matchMedia('(min-width: 900px)').addEventListener('change', (e) => { if (e.matches) setOpen(false); });
+
+  // "Nhận bài mới": scroll to the email block if this page has one, else open the form
+  document.querySelectorAll<HTMLAnchorElement>('[data-email-cta]').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      const target = document.getElementById('nhan-bai-moi');
+      if (target) { e.preventDefault(); setOpen(false); target.scrollIntoView({ behavior: 'smooth' }); }
+    });
+  });
+</script>
+
+<style>
+  .site-header {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--cream);
+    border-bottom: 1px solid var(--line);
+    animation: fade-in 200ms ease-out;
+  }
+  .site-header__inner {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    height: var(--header-h);
+    transition: height .2s ease;
+  }
+  .site-header.is-scrolled .site-header__inner { height: 54px; }
+  .site-header.is-scrolled { border-bottom-color: var(--ink); }
+
+  .nav-desktop { display: none; }
+  @media (min-width: 900px) {
+    .nav-desktop { display: flex; align-items: center; gap: 28px; }
+    .nav-desktop a:not(.btn) {
+      font-weight: 500; text-decoration: none; padding: 6px 0;
+      background-image: linear-gradient(var(--pink), var(--pink));
+      background-size: 0 3px; background-repeat: no-repeat; background-position: 0 92%;
+      transition: background-size .2s;
+    }
+    .nav-desktop a:not(.btn):hover,
+    .nav-desktop a[aria-current='page'] { background-size: 100% 3px; }
+    .menu-btn { display: none !important; }
+  }
+
+  .menu-btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    min-height: 44px; padding: 0 12px;
+    background: var(--white); color: var(--ink);
+    border: 1px solid var(--ink); border-radius: 0;
+    font: 700 .9375rem var(--font-body); cursor: pointer;
+  }
+  .menu-btn__icon { display: inline-flex; flex-direction: column; gap: 5px; width: 18px; }
+  .menu-btn__icon span { display: block; height: 2px; background: var(--ink); transition: transform .2s; }
+  .is-open .menu-btn__icon span:first-child { transform: translateY(3.5px) rotate(45deg); }
+  .is-open .menu-btn__icon span:last-child { transform: translateY(-3.5px) rotate(-45deg); }
+
+  .nav-mobile {
+    position: absolute; left: 0; right: 0; top: 100%;
+    background: var(--cream);
+    border-bottom: 1px solid var(--ink);
+    padding: 8px var(--gutter) 20px;
+    display: flex; flex-direction: column;
+    transform: translateY(-8px); opacity: 0;
+    transition: transform .2s ease, opacity .2s ease;
+  }
+  .nav-mobile.is-open { transform: none; opacity: 1; }
+  /* The class sets display:flex, which would beat the hidden attribute and leave an invisible menu catching taps. */
+  .nav-mobile[hidden] { display: none; }
+  .nav-mobile a:not(.btn) {
+    display: flex; align-items: center; min-height: 48px;
+    font-weight: 500; font-size: 1.0625rem; text-decoration: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-mobile a[aria-current='page'] { font-weight: 700; }
+  .nav-mobile .btn { margin-top: 16px; }
+</style>

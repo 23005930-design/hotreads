@@ -1,0 +1,14 @@
+---
+import StatusPage from '../components/StatusPage.astro';
+import { getArticles, articleUrl } from '../lib/articles';
+import { LINKS } from '../config';
+const latest = (await getArticles())[0];
+---
+<StatusPage title="Cảm ơn bạn đã đăng ký" h1="Cảm ơn bạn đã đăng ký!" pose="wave">
+  <p>Mỗi tuần bạn sẽ nhận một bài mới: một chủ đề ai cũng có ý kiến, 5 cụm từ để nói và một đề 60 giây.</p>
+  <p>Trong lúc chờ, vào nhóm Zalo để gửi thử bài nói và nghe các bạn khác nói nhé.</p>
+  <div class="status__actions">
+    <a class="btn btn--primary" href={LINKS.zalo} target="_blank" rel="noopener">Vào nhóm Zalo</a>
+    {latest && <a class="btn btn--secondary" href={articleUrl(latest)}>Đọc bài mới nhất</a>}
+  </div>
+</StatusPage>

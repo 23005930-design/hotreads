@@ -1,0 +1,40 @@
+---
+import CategoryPill from './CategoryPill.astro';
+import { articleUrl, type Article } from '../lib/articles';
+interface Props { article: Article; headingLevel?: 'h2' | 'h3' }
+const { article, headingLevel = 'h3' } = Astro.props;
+const d = article.data;
+const H = headingLevel;
+---
+<article class="card" data-category={d.category} data-level={d.level}>
+  <a class="card__link" href={articleUrl(article)}>
+    <div class="card__img">
+      <img src={d.cover.src.replace('w=1600', 'w=800')} alt={d.cover.alt} width="800" height="450" loading="lazy" decoding="async" />
+    </div>
+    <div class="card__body">
+      <CategoryPill category={d.category} />
+      <H class="card__title">{d.title}</H>
+      <p class="card__sub">{d.subtitle_vi}</p>
+      <p class="card__meta">
+        <span class="card__level">{d.level}</span>
+        <span>{d.read_minutes} phút đọc · {d.phrases.length} cụm từ · Nói 60 giây</span>
+      </p>
+      <div class="card__foot"><span class="card__cta">Đọc bài <span aria-hidden="true">→</span></span></div>
+    </div>
+  </a>
+</article>
+
+<style>
+  .card { background: var(--white); border: 1px solid var(--ink); height: 100%; }
+  .card__link { display: flex; flex-direction: column; height: 100%; text-decoration: none; }
+  .card__img { aspect-ratio: 16 / 9; overflow: hidden; border-bottom: 1px solid var(--ink); background: var(--line); }
+  .card__img img { width: 100%; height: 100%; object-fit: cover; }
+  .card__body { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px 14px; flex: 1; }
+  .card__title { font-size: 1.45rem; margin: 6px 0 0; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .card__link:hover .card__title, .card__link:focus-visible .card__title { text-decoration-line: underline; }
+  .card__sub { margin: 0; color: var(--muted); font-size: .9375rem; }
+  .card__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 4px 0 0; font-size: .8125rem; color: var(--muted); }
+  .card__level { background: var(--ink); color: var(--white); font-weight: 700; padding: 1px 7px; }
+  .card__foot { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; }
+  .card__cta { font-weight: 700; font-size: .9375rem; }
+</style>

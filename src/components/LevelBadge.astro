@@ -1,0 +1,13 @@
+---
+interface Props { level: string; note?: string }
+const { level, note } = Astro.props;
+---
+<span class="level" title={note ? `Phù hợp ${note}` : undefined}>
+  <span class="level__code">{level}</span>{note && <span class="level__note">{note}</span>}
+</span>
+
+<style>
+  .level { display: inline-flex; align-items: stretch; border: 1px solid var(--ink); font-size: .8125rem; line-height: 1.4; white-space: nowrap; }
+  .level__code { background: var(--ink); color: var(--white); font-weight: 700; padding: 2px 7px; }
+  .level__note { padding: 2px 7px; background: var(--white); }
+</style>

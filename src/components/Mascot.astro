@@ -1,0 +1,25 @@
+---
+// Cãi Cãi, the HotReads mascot. Decorative only (empty alt), so screen readers skip it.
+// Poses live in public/img/cai-<pose>.webp
+export type Pose = 'but' | 'head' | 'think' | 'wave' | 'wow';
+interface Props { pose: Pose; class?: string; eager?: boolean; [key: string]: any }
+const SIZES: Record<Pose, [number, number]> = {
+  but: [560, 558], head: [548, 560], think: [466, 560], wave: [560, 514], wow: [560, 476],
+};
+const { pose, class: cls, eager = false, ...rest } = Astro.props;
+const [w, h] = SIZES[pose];
+---
+<img
+  src={`/img/cai-${pose}.webp`}
+  alt=""
+  width={w}
+  height={h}
+  loading={eager ? 'eager' : 'lazy'}
+  decoding="async"
+  class:list={['mascot', cls]}
+  {...rest}
+/>
+
+<style>
+  .mascot { display: block; height: auto; pointer-events: none; user-select: none; }
+</style>

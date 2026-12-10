@@ -1,0 +1,103 @@
+@import '@fontsource-variable/fraunces/soft.css';
+@import '@fontsource/be-vietnam-pro/vietnamese-400.css';
+@import '@fontsource/be-vietnam-pro/latin-400.css';
+@import '@fontsource/be-vietnam-pro/vietnamese-500.css';
+@import '@fontsource/be-vietnam-pro/latin-500.css';
+@import '@fontsource/be-vietnam-pro/vietnamese-700.css';
+@import '@fontsource/be-vietnam-pro/latin-700.css';
+@import '@fontsource/be-vietnam-pro/vietnamese-700-italic.css';
+@import '@fontsource/be-vietnam-pro/latin-700-italic.css';
+
+:root {
+  --yellow: #ffe382;
+  --pink: #f5a9b8;
+  --green: #d4e97c;
+  --cream: #fffaf0;
+  --ink: #1f2f5c;
+  --muted: #5d6788;
+  --line: #e9e1cf;
+  --white: #ffffff;
+
+  --font-display: 'Fraunces Variable', Georgia, serif;
+  --font-body: 'Be Vietnam Pro', system-ui, sans-serif;
+
+  --wrap: 1160px;
+  --gutter: clamp(16px, 4vw, 32px);
+  --header-h: 64px;
+  --marker: linear-gradient(transparent 55%, var(--green) 55%, var(--green) 92%, transparent 92%);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--header-h) + 16px);
+}
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-body);
+  /* Fraunces's soft, rounded ends; other fonts ignore this setting. */
+  font-variation-settings: "SOFT" 100;
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-tap-highlight-color: rgba(245, 169, 184, .35);
+  overflow-x: hidden;
+}
+@media (min-width: 768px) { body { font-size: 17px; } }
+
+::selection { background: var(--pink); color: var(--ink); }
+::-moz-selection { background: var(--pink); color: var(--ink); }
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 650;
+  font-variation-settings: "SOFT" 100;
+  line-height: 1.1;
+  margin: 0 0 .5em;
+  letter-spacing: -.01em;
+}
+
+/* Section headings stay in sentence case: Fraunces reads best in lowercase, and Vietnamese marks crowd on capitals. */
+.section-title { text-transform: none; }
+
+img { max-width: 100%; height: auto; display: block; }
+a { color: inherit; }
+p { margin: 0 0 1em; }
+
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+.wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter); }
+
+.mark { background: var(--marker); padding: 0 .1em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5em;
+  min-height: 48px; padding: .7em 1.3em;
+  font: 700 1rem/1.2 var(--font-body);
+  border: 1px solid var(--ink); border-radius: 0;
+  text-decoration: none; cursor: pointer; white-space: nowrap;
+  transition: background .15s, color .15s;
+}
+.btn--primary { background: var(--ink); color: var(--white); }
+.btn--primary:hover { background: #2b3f78; }
+.btn--secondary { background: var(--white); color: var(--ink); }
+.btn--secondary:hover { background: var(--yellow); }
+.btn--small { min-height: 40px; padding: .5em 1em; font-size: .9375rem; }
+
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+.skip-link { position: absolute; left: 8px; top: -60px; z-index: 100; background: var(--ink); color: var(--white); padding: 10px 14px; }
+.skip-link:focus { top: 8px; }
+
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

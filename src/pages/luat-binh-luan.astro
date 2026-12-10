@@ -1,0 +1,27 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+const RULES = [
+  'Bất đồng thoải mái, nhưng tranh luận về ý, không nhắm vào người.',
+  'Không xúc phạm giới tính, ngoại hình, vùng miền.',
+  'Không quảng cáo, không spam link.',
+  'Lần đầu vi phạm thì bị ẩn bình luận, lặp lại thì bị chặn.',
+];
+---
+<PageLayout title="Luật bình luận" lead="Phần bình luận chưa mở. Mình đăng luật trước để ai cũng biết luật chơi.">
+  <ol class="rules">
+    {RULES.map((r, i) => (
+      <li><span class="rules__n" aria-hidden="true">{i + 1}</span><span>{r}</span></li>
+    ))}
+  </ol>
+  <p>Luật này cũng áp dụng trong nhóm Zalo của HotReads.</p>
+</PageLayout>
+
+<style>
+  .rules { list-style: none; padding: 0 !important; margin: 0 0 28px; display: grid; gap: 12px; }
+  .rules li { display: flex; gap: 14px; align-items: flex-start; margin: 0 !important; background: var(--white); border: 1px solid var(--ink); padding: 14px 16px; font-weight: 500; }
+  .rules__n {
+    flex: none; display: grid; place-items: center; width: 32px; height: 32px;
+    background: var(--yellow); border: 1px solid var(--ink);
+    font-family: var(--font-display); font-weight: 650; font-size: 1.1rem; line-height: 1;
+  }
+</style>

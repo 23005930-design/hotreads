@@ -1,0 +1,120 @@
+---
+// Self-check rubric (handout section 7). Nothing is saved.
+import Mascot from './Mascot.astro';
+interface Props { id?: string; explain?: boolean }
+const { id = 'rubric', explain = false } = Astro.props;
+
+const ROWS = [
+  { key: 'view', name: 'Quan điểm', why: 'Người nghe cần biết bạn đứng ở đâu ngay từ đầu.',
+    levels: ['Chưa nói rõ mình đứng ở đâu', 'Có quan điểm nhưng nói muộn', 'Nêu quan điểm ngay câu đầu'] },
+  { key: 'reason', name: 'Lý do và ví dụ', why: 'Một lý do kèm một ví dụ thật làm ý của bạn đáng tin hơn.',
+    levels: ['Chỉ lặp lại ý', 'Có lý do, chưa có ví dụ', 'Một lý do và một ví dụ cụ thể'] },
+  { key: 'phrases', name: 'Dùng cụm từ của bài', why: 'Dùng cụm mới ngay khi nói là cách nhớ lâu nhất.',
+    levels: ['Không dùng', 'Dùng 1 cụm', 'Dùng đúng ít nhất 2 cụm'] },
+  { key: 'fluency', name: 'Trôi chảy', why: 'Dừng ít thì người nghe theo kịp ý bạn.',
+    levels: ['Dừng tìm từ hơn 3 lần', 'Dừng 2–3 lần', 'Nói liền mạch 60 giây'] },
+];
+---
+<div class="rubric" data-rubric id={id}>
+  {ROWS.map((row) => (
+    <fieldset class="rubric__row">
+      <legend class="rubric__name">{row.name}</legend>
+      {explain && <p class="rubric__why">{row.why}</p>}
+      <div class="rubric__opts">
+        {row.levels.map((text, i) => (
+          <label class="rubric__opt">
+            <input type="radio" name={`${id}-${row.key}`} value={i + 1} />
+            <span class="rubric__score">{i + 1}</span>
+            <span class="rubric__text">{text}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  ))}
+  <div class="rubric__total">
+    <Mascot pose="head" class="rubric__mascot" data-mascot />
+    <div aria-live="polite">
+      <p class="rubric__sum"><span data-sum>0</span>/12</p>
+      <p class="rubric__feedback" data-feedback>Chấm đủ 4 tiêu chí để xem nhận xét.</p>
+    </div>
+  </div>
+  <button type="button" class="rubric__reset" data-reset>Chấm lại</button>
+</div>
+
+<script>
+  const FEEDBACK = (n: number) =>
+    n >= 10 ? 'Quá đỉnh. Gửi bài này cho Uyên chữa thử không?'
+    : n >= 7 ? 'Ổn áp! Lần sau thử dùng thêm một cụm của bài.'
+    : 'Bắt đầu tốt rồi, thử thêm một ví dụ nhé.';
+
+  document.querySelectorAll<HTMLElement>('[data-rubric]').forEach((root) => {
+    const sumEl = root.querySelector('[data-sum]')!;
+    const fbEl = root.querySelector('[data-feedback]')!;
+    const rows = root.querySelectorAll('fieldset').length;
+    const mascot = root.querySelector<HTMLImageElement>('[data-mascot]');
+    // Cãi Cãi reacts to the score: 4–6 think, 7–9 wave, 10–12 wow
+    const POSES: Record<string, [string, number, number]> = {
+      head: ['/img/cai-head.webp', 548, 560], think: ['/img/cai-think.webp', 466, 560],
+      wave: ['/img/cai-wave.webp', 560, 514], wow: ['/img/cai-wow.webp', 560, 476],
+    };
+    let pose = 'head';
+    const setPose = (next: string) => {
+      if (!mascot) return;
+      pose = next;
+      const [src, w, h] = POSES[next];
+      if (!mascot.src.endsWith(src)) { mascot.src = src; mascot.width = w; mascot.height = h; }
+      mascot.classList.remove('is-pop'); void mascot.offsetWidth; mascot.classList.add('is-pop');
+    };
+    // warm the cache so the swap is instant
+    root.addEventListener('change', () => Object.values(POSES).forEach(([src]) => { const i = new Image(); i.src = src; }), { once: true });
+    const update = () => {
+      const checked = [...root.querySelectorAll<HTMLInputElement>('input:checked')];
+      const sum = checked.reduce((s, i) => s + Number(i.value), 0);
+      sumEl.textContent = String(sum);
+      fbEl.textContent = checked.length === rows ? FEEDBACK(sum) : `Chấm đủ 4 tiêu chí để xem nhận xét (đã chấm ${checked.length}/4).`;
+      root.classList.toggle('is-done', checked.length === rows);
+      // while scoring Cãi thinks along; when all 4 are scored it reacts to the total
+      setPose(checked.length === 0 ? 'head' : checked.length < rows ? 'think' : sum >= 10 ? 'wow' : sum >= 7 ? 'wave' : 'think');
+    };
+    root.addEventListener('change', update);
+    root.querySelector('[data-reset]')?.addEventListener('click', () => {
+      root.querySelectorAll<HTMLInputElement>('input').forEach((i) => (i.checked = false));
+      update();
+    });
+  });
+</script>
+
+<style>
+  .rubric__row { border: 0; border-top: 1px solid var(--line); margin: 0; padding: 14px 0 16px; min-width: 0; }
+  .rubric__name { font-weight: 700; padding: 0; margin-bottom: 8px; float: left; width: 100%; }
+  .rubric__why { clear: both; font-size: .875rem; color: var(--muted); margin: 0 0 10px; }
+  .rubric__opts { clear: both; display: grid; gap: 8px; }
+  @media (min-width: 640px) { .rubric__opts { grid-template-columns: repeat(3, 1fr); } }
+  .rubric__opt {
+    position: relative; display: flex; align-items: flex-start; gap: 10px;
+    min-height: 48px; padding: 10px 12px;
+    background: var(--white); border: 1px solid var(--ink); cursor: pointer;
+    font-size: .9375rem; line-height: 1.4;
+  }
+  .rubric__opt input { position: absolute; opacity: 0; pointer-events: none; }
+  .rubric__score {
+    flex: none; display: grid; place-items: center; width: 26px; height: 26px;
+    border: 1px solid var(--ink); font-weight: 700; font-size: .875rem;
+  }
+  .rubric__opt:has(input:checked) { background: var(--yellow); }
+  .rubric__opt:has(input:checked) .rubric__score { background: var(--ink); color: var(--white); }
+  .rubric__opt:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .rubric__total { display: flex; align-items: center; gap: 14px; border-top: 1px solid var(--ink); padding-top: 14px; margin-top: 4px; }
+  .rubric__total > div { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+  .rubric :global(.rubric__mascot) { flex: none; width: 64px; height: 64px; object-fit: contain; }
+  .rubric :global(.rubric__mascot.is-pop) { animation: mascot-pop .35s ease-out; }
+  @keyframes mascot-pop { 0% { transform: scale(.7); } 70% { transform: scale(1.08); } 100% { transform: scale(1); } }
+  @media (min-width: 768px) { .rubric :global(.rubric__mascot) { width: 80px; height: 80px; } }
+  .rubric__sum {
+    margin: 0; font-family: var(--font-display); font-weight: 650; font-variation-settings: "SOFT" 100;
+    font-size: 2.2rem; line-height: 1; white-space: nowrap;
+  }
+  .rubric__feedback { margin: 0; font-weight: 500; }
+  .rubric.is-done .rubric__feedback { font-weight: 700; }
+  .rubric__reset { margin-top: 12px; background: none; border: 0; padding: 8px 0; min-height: 44px; font: inherit; font-size: .875rem; color: var(--muted); text-decoration: underline; cursor: pointer; }
+</style>

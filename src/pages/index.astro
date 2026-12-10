@@ -1,0 +1,156 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroDemo from '../components/HeroDemo.astro';
+import FilterBar from '../components/FilterBar.astro';
+import HomeCards from '../components/HomeCards.astro';
+import EmailCTA from '../components/EmailCTA.astro';
+import Mascot from '../components/Mascot.astro';
+import { getArticles, articleUrl } from '../lib/articles';
+import { SITE } from '../config';
+
+const articles = await getArticles();
+const latest = articles[0];
+const demoArticle = articles.find((a) => a.data.slug === SITE.heroArticle) ?? latest;
+
+const STEPS = [
+  { n: 1, title: 'Đọc', text: 'Một bài viết ngắn về chuyện ai cũng có ý kiến. Chạm vào cụm từ được tô để xem nghĩa.' },
+  { n: 2, title: 'Lấy cụm từ', text: 'Mỗi bài có 5 cụm thông dụng, xài đâu cũng được.' },
+  { n: 3, title: 'Nói 60 giây', text: 'Trả lời một đề nói, tự chấm theo 4 tiêu chí, hoặc gửi cho Uyên chữa.' },
+];
+---
+<BaseLayout
+  title="Đọc một bài. Nói được quan điểm của mình bằng tiếng Anh."
+  description="Mỗi tuần một chủ đề ai cũng có ý kiến, kèm những cụm từ để nói và một đề 60 giây. Dành cho bạn từ IELTS 6.0, hiểu được nhưng hay bí khi phải tự nói."
+>
+  <!-- 1. Hero -->
+  <section class="hero">
+    <div class="wrap hero__grid">
+      <div class="hero__copy">
+        <div class="hero__eyebrow">
+          <p lang="en">You've got opinions. Let's put them into words.</p>
+          <Mascot pose="but" class="hero__mascot" eager />
+        </div>
+        <h1>Đọc một bài. Nói được <span class="mark">quan điểm của mình</span> bằng tiếng Anh.</h1>
+        <p class="hero__sub">Mỗi tuần một chủ đề ai cũng có ý kiến, kèm những cụm từ để nói và một đề 60 giây. Dành cho bạn từ IELTS 6.0, hiểu được nhưng hay bí khi phải tự nói.</p>
+        <div class="hero__actions">
+          {latest && <a class="btn btn--primary" href={articleUrl(latest)}>Đọc bài mới nhất</a>}
+          <a class="btn btn--secondary" href="#nhan-bai-moi">Nhận bài mới qua email</a>
+        </div>
+      </div>
+      {demoArticle && <div class="hero__demo"><HeroDemo article={demoArticle} /></div>}
+    </div>
+  </section>
+
+  <!-- 2. Học theo 3 bước -->
+  <section class="wrap section steps" aria-labelledby="steps-title">
+    <h2 id="steps-title" class="section-title">Học theo 3 bước</h2>
+    <ol class="steps__list">
+      {STEPS.map((s) => (
+        <li class="step">
+          <span class="step__n" aria-hidden="true">{s.n}</span>
+          <h3 class="step__title"><span class="visually-hidden">Bước {s.n}: </span>{s.title}</h3>
+          <p>{s.text}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <!-- 3. Tuần này có gì đáng bàn? -->
+  <section class="wrap section" aria-labelledby="week-title">
+    <div class="week__head">
+      <h2 id="week-title" class="section-title">Tuần này có gì đáng bàn?</h2>
+      <FilterBar target="home-cards" />
+    </div>
+    <HomeCards articles={articles} />
+    <p class="week__all"><a href="/bai-viet">Xem tất cả bài viết <span aria-hidden="true">→</span></a></p>
+  </section>
+
+  <!-- 4. Who is behind it -->
+  <section class="wrap section who" aria-labelledby="who-title">
+    <div class="who__photo">
+      {SITE.uyenPhoto
+        ? <img src={SITE.uyenPhoto} alt="Uyên" width="120" height="120" loading="lazy" />
+        : <span class="who__placeholder" aria-hidden="true">U</span>}
+    </div>
+    <div class="who__text">
+      <h2 id="who-title" class="visually-hidden">Ai đứng sau HotReads</h2>
+      <p>Mình là Uyên. IELTS 7.5, từng dạy Speaking. HotReads là nơi mình giúp bạn nói ra điều bạn nghĩ.</p>
+      <a href="/ve-uyen">Đọc thêm về Uyên <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+
+  <!-- 5. Paid package teaser -->
+  <section class="wrap section" aria-labelledby="pkg-title">
+    <div class="pkg">
+      <h2 id="pkg-title" class="section-title">Muốn có người nghe và chữa bài nói?</h2>
+      <ul class="pkg__list">
+        <li>Mỗi tuần gửi 1 bài nói 60 giây theo đề của tuần.</li>
+        <li>Nhận xét riêng trong 24 giờ (trừ Chủ nhật), chấm theo 4 tiêu chí.</li>
+        <li>Một lỗi ưu tiên cần sửa và một câu nói lại mẫu cho bạn.</li>
+      </ul>
+      <a class="btn btn--primary" href="/goi-thanh-vien">Xem gói thành viên</a>
+    </div>
+  </section>
+
+  <!-- 6. Email CTA -->
+  <section class="wrap section">
+    <EmailCTA />
+  </section>
+</BaseLayout>
+
+<style>
+  .section { margin-top: 64px; }
+  @media (min-width: 768px) { .section { margin-top: 88px; } }
+  .section h2.section-title { font-size: clamp(1.6rem, 5vw, 2.2rem); }
+
+  /* Hero */
+  .hero {
+    background-color: var(--yellow);
+    background-image: radial-gradient(rgba(245, 169, 184, .6) 1.2px, transparent 1.2px);
+    background-size: 18px 18px;
+    border-bottom: 1px solid var(--ink);
+    padding: 32px 0 44px;
+    animation: fade-in 200ms ease-out;
+  }
+  @media (min-width: 900px) { .hero { padding: 64px 0 72px; } }
+  .hero__grid { display: grid; gap: 32px; }
+  @media (min-width: 900px) { .hero__grid { grid-template-columns: 1.1fr .9fr; align-items: center; gap: 56px; } }
+  .hero__eyebrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+  .hero__eyebrow p { margin: 0; font-weight: 500; max-width: 26ch; }
+  .hero :global(.hero__mascot) { width: 76px; flex: none; }
+  @media (min-width: 900px) { .hero :global(.hero__mascot) { width: 96px; } }
+  .hero h1 { font-size: clamp(2.1rem, 7vw, 3.9rem); max-width: 16ch; }
+  .hero__sub { font-size: 1.0625rem; max-width: 52ch; }
+  .hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+
+  /* Steps */
+  .steps__list { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
+  @media (min-width: 768px) { .steps__list { grid-template-columns: repeat(3, 1fr); gap: 20px; } }
+  .step { background: var(--white); border: 1px solid var(--ink); padding: 18px 20px 6px; }
+  .step__n {
+    display: inline-grid; place-items: center; width: 40px; height: 40px;
+    background: var(--yellow); border: 1px solid var(--ink);
+    font-family: var(--font-display); font-weight: 650; font-size: 1.3rem;
+  }
+  .step__title { font-size: 1.45rem; margin: 12px 0 6px; }
+
+  /* Week */
+  .week__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin-bottom: 20px; }
+  .week__head h2 { margin: 0; }
+  .week__all { margin-top: 20px; text-align: right; }
+  .week__all a { font-weight: 700; text-decoration-color: var(--green); text-decoration-thickness: 3px; text-underline-offset: 5px; }
+
+  /* Who */
+  .who { display: flex; align-items: center; gap: 20px; }
+  .who__photo { flex: none; width: 120px; height: 120px; border-radius: 50%; overflow: hidden; border: 1px solid var(--ink); background: var(--yellow); }
+  .who__photo img { width: 100%; height: 100%; object-fit: cover; }
+  .who__placeholder { display: grid; place-items: center; width: 100%; height: 100%; font-family: var(--font-display); font-weight: 650; font-size: 3rem; }
+  .who__text p { font-size: 1.0625rem; margin-bottom: 8px; max-width: 48ch; }
+  .who__text a { font-weight: 700; text-decoration-color: var(--green); text-decoration-thickness: 3px; text-underline-offset: 5px; }
+  @media (max-width: 479px) { .who { align-items: flex-start; } .who__photo { width: 88px; height: 88px; } .who__placeholder { font-size: 2.2rem; } }
+
+  /* Package teaser */
+  .pkg { background: var(--white); border: 1px solid var(--ink); padding: 24px 20px; }
+  @media (min-width: 768px) { .pkg { padding: 36px 40px; } }
+  .pkg__list { padding-left: 1.2em; margin: 0 0 20px; display: grid; gap: 6px; }
+</style>

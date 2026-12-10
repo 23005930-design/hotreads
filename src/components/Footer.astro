@@ -1,0 +1,58 @@
+---
+import Logo from './Logo.astro';
+import { LINKS, SITE } from '../config';
+---
+<footer class="site-footer">
+  <div class="wrap site-footer__grid">
+    <div class="site-footer__brand">
+      <Logo />
+      <p class="site-footer__promise">{SITE.promise}</p>
+      <p class="site-footer__promise-vi">Đọc một bài. Nói được quan điểm của mình bằng tiếng Anh trong 60 giây.</p>
+    </div>
+
+    <nav class="site-footer__links" aria-label="Thông tin">
+      <h2 class="site-footer__title">Thông tin</h2>
+      <a href="/chinh-sach-bao-mat">Chính sách bảo mật</a>
+      <a href="/luat-binh-luan">Luật bình luận</a>
+      <a href="/lien-he">Liên hệ</a>
+    </nav>
+
+    <div class="site-footer__social">
+      <h2 class="site-footer__title">Cùng học</h2>
+      <a class="btn btn--primary" href={LINKS.zalo} target="_blank" rel="noopener">Vào nhóm Zalo</a>
+      <a class="btn btn--secondary" href={LINKS.threads} target="_blank" rel="noopener">Threads {LINKS.threadsHandle}</a>
+    </div>
+  </div>
+  <div class="wrap site-footer__bottom">
+    <p>© 2026 HotReads</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer { background: var(--white); border-top: 1px solid var(--ink); margin-top: 64px; }
+  .site-footer__grid {
+    display: grid; gap: 32px;
+    padding-top: 40px; padding-bottom: 32px;
+  }
+  @media (min-width: 768px) {
+    .site-footer__grid { grid-template-columns: 1.4fr 1fr 1fr; gap: 48px; padding-top: 56px; }
+  }
+  .site-footer__promise {
+    margin: 16px 0 4px;
+    font-family: var(--font-display); font-weight: 600;
+    font-variation-settings: "SOFT" 100; font-size: 1.25rem; line-height: 1.25;
+  }
+  .site-footer__promise-vi { color: var(--muted); font-size: .9375rem; max-width: 36ch; }
+  .site-footer__title {
+    font-family: var(--font-body); font-weight: 700; font-stretch: normal; font-variation-settings: normal;
+    font-size: .8125rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .site-footer__links { display: flex; flex-direction: column; }
+  .site-footer__links a { display: flex; align-items: center; min-height: 44px; text-decoration: none; font-weight: 500; }
+  .site-footer__links a:hover { text-decoration: underline; text-decoration-color: var(--pink); text-decoration-thickness: 3px; text-underline-offset: 4px; }
+  .site-footer__social { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+  .site-footer__social .btn { width: 100%; max-width: 280px; }
+  .site-footer__bottom { border-top: 1px solid var(--line); padding-top: 16px; padding-bottom: 24px; }
+  .site-footer__bottom p { margin: 0; font-size: .875rem; color: var(--muted); }
+</style>

@@ -1,0 +1,31 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import { SITE } from '../config';
+---
+<PageLayout title="Về Uyên" h1="Chào bạn, mình là Uyên." description="Người đứng sau HotReads: IELTS 7.5, từng dạy Speaking.">
+  <figure class="portrait">
+    {SITE.uyenPhoto
+      ? <img src={SITE.uyenPhoto} alt="Uyên" width="480" height="600" />
+      : <div class="portrait__ph" role="img" aria-label="Ảnh của Uyên sẽ có ở đây"><span aria-hidden="true">U</span></div>}
+  </figure>
+
+  <!-- Draft copy from the handout. Uyên will confirm. -->
+  <p>Mình học Kinh doanh ở Western Sydney University, IELTS 7.5, và từng dạy Speaking. Lúc dạy, mình hay gặp những bạn đọc hiểu tốt, nghe cũng ổn, nhưng hễ ai hỏi “What do you think?” là im. Không phải vì không có ý, mà vì chưa từng tập nói ý của mình bằng tiếng Anh.</p>
+  <p>HotReads làm đúng một việc: mỗi tuần một chủ đề ai cũng có ý kiến, một bài đọc, những cụm từ để nói và một đề 60 giây để bạn thử nói ra. Muốn có người nghe và nhận xét thì gửi bài nói cho mình nha.</p>
+  <p class="promise">Mình không hứa tăng band trong 30 ngày. Mình chỉ mong sau một tháng, bạn <span class="mark">bớt đơ hơn một chút</span>.</p>
+
+  <div class="actions">
+    <a class="btn btn--primary" href="/bai-viet">Đọc bài viết</a>
+    <a class="btn btn--secondary" href="/luyen-noi">Thử nói 60 giây</a>
+  </div>
+</PageLayout>
+
+<style>
+  .portrait { margin: 0 0 28px; width: min(100%, 320px); aspect-ratio: 4 / 5; border: 1px solid var(--ink); background: var(--yellow); }
+  .portrait img { width: 100%; height: 100%; object-fit: cover; }
+  .portrait__ph { width: 100%; height: 100%; display: grid; place-items: center;
+    background-image: radial-gradient(rgba(245, 169, 184, .6) 1.2px, transparent 1.2px); background-size: 18px 18px; }
+  .portrait__ph span { font-family: var(--font-display); font-weight: 650; font-size: 6rem; }
+  .promise { font-weight: 700; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+</style>

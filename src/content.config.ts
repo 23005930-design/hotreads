@@ -1,0 +1,66 @@
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+const phrase = z.object({
+  key: z.string().regex(/^[a-z0-9-]+$/, 'key: chỉ dùng chữ thường, số và dấu gạch ngang'),
+  phrase: z.string(),
+  base: z.string(),
+  form: z.string(),
+  meaning_vi: z.string(),
+  example_en: z.string(),
+  example_vi: z.string(),
+  sentence_in_text: z.string(),
+});
+
+// Extra vocabulary (beyond the 5 phrases). Marked in the body as [[shown text|key]].
+// Words below the article's level stay hoverable but are left out of any list or count.
+const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;
+const word = z.object({
+  key: z.string().regex(/^[a-z0-9-]+$/, 'key: chỉ dùng chữ thường, số và dấu gạch ngang'),
+  word: z.string(),
+  kind: z.enum(['word', 'phrase']),
+  level: z.enum(LEVELS),
+  pos: z.string(),
+  meaning_vi: z.string(),
+  example_en: z.string(),
+  example_vi: z.string(),
+});
+
+const articles = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/articles' }),
+  schema: z.object({
+    title: z.string(),
+    slug: z.string().regex(/^[a-z0-9-]+$/),
+    category: z.enum(['deep', 'hot']),
+    subtitle_vi: z.string(),
+    level: z.enum(['B1', 'B2', 'C1']),
+    level_note: z.string().optional(),
+    read_minutes: z.number().int().positive(),
+    date: z.coerce.date(),
+    outcome_vi: z.string(),
+    cover: z.object({
+      src: z.string(),
+      alt: z.string(),
+      credit: z.string(),
+      caption: z.string().optional(),
+    }),
+    sources: z
+      .array(z.object({ label: z.string(), url: z.string().url().nullable() }))
+      .default([]),
+    phrases: z.array(phrase).min(1),
+    words: z.array(word).default([]),
+    // Short excerpt for the home-page demo. Uses the same {{shown|key}} marks as the body (keys from `phrases`).
+    teaser: z.string().optional(),
+    speaking: z.object({
+      prompt: z.string(),
+      try_using: z.array(z.string()).default([]),
+      sample_script: z.string().optional(),
+      sample_video: z.string().nullable().optional(),
+    }),
+    footnote: z.string().nullable().optional(),
+    draft: z.boolean().optional(),
+  }),
+});
+
+export const collections = { articles };

@@ -1,0 +1,22 @@
+---
+// Short centred page with a mascot: /cam-on, 404.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Mascot from './Mascot.astro';
+interface Props { title: string; h1: string; pose: 'wave' | 'wow' | 'head' | 'think' | 'but'; noindex?: boolean }
+const { title, h1, pose, noindex = true } = Astro.props;
+---
+<BaseLayout title={title} noindex={noindex}>
+  <section class="status wrap">
+    <Mascot pose={pose} class="status__mascot" eager />
+    <h1>{h1}</h1>
+    <slot />
+  </section>
+</BaseLayout>
+
+<style>
+  .status { max-width: calc(600px + var(--gutter) * 2); text-align: center; padding-top: 48px; padding-bottom: 80px; }
+  .status :global(.status__mascot) { width: 140px; margin: 0 auto 16px; }
+  .status h1 { font-size: clamp(2rem, 7vw, 3rem); margin: 0 0 14px; }
+  .status :global(p) { font-size: 1.0625rem; }
+  .status :global(.status__actions) { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px; }
+</style>

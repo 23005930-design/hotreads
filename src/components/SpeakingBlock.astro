@@ -1,0 +1,116 @@
+---
+import Timer from './Timer.astro';
+import Rubric from './Rubric.astro';
+import Mascot from './Mascot.astro';
+import type { Article } from '../lib/articles';
+
+interface Props { speaking: Article['data']['speaking']; id?: string; headingLevel?: 'h2' | 'h3'; title?: string; explainRubric?: boolean }
+const { speaking: s, id = 'thu-noi', headingLevel = 'h2', title = 'Thử nói trong 60 giây', explainRubric = false } = Astro.props;
+const H = headingLevel;
+---
+<section class="speak" id={id} aria-labelledby={`${id}-title`}>
+  <Mascot pose="think" class="speak__mascot" />
+  <H id={`${id}-title`} class="speak__title section-title">{title}</H>
+
+  <div class="speak__prompt">
+    <p class="speak__label">Đề nói</p>
+    <p class="speak__q" lang="en">{s.prompt}</p>
+    {s.try_using.length > 0 && (
+      <p class="speak__try">
+        <span class="speak__try-label">Dùng ít nhất 2 cụm đã học, ví dụ:</span>
+        {s.try_using.map((t) => <span class="speak__chip" lang="en">{t}</span>)}
+      </p>
+    )}
+  </div>
+
+  <div class="speak__sample">
+    {s.sample_video ? (
+      <video src={s.sample_video} controls preload="none" playsinline class="speak__video">
+        Trình duyệt của bạn chưa phát được video này.
+      </video>
+    ) : (
+      <div class="speak__soon">
+        <p class="speak__soon-title">Câu trả lời mẫu của Uyên sắp có</p>
+        {s.sample_script && (
+          <details class="speak__details">
+            <summary>Đọc bài nói mẫu</summary>
+            <p lang="en">{s.sample_script}</p>
+          </details>
+        )}
+      </div>
+    )}
+  </div>
+
+  <details class="speak__details speak__prep">
+    <summary>Gợi ý dàn ý PREP</summary>
+    <ol class="prep">
+      <li><strong>Point</strong> <span lang="en">“I think… / I don't think…”</span></li>
+      <li><strong>Reason</strong> <span lang="en">“That's because…”</span></li>
+      <li><strong>Example</strong> <span lang="en">“For example, …”</span></li>
+      <li><strong>Point</strong> <span lang="en">“So overall, …”</span></li>
+    </ol>
+  </details>
+
+  <div class="speak__timer">
+    <p class="speak__step">Bấm bắt đầu rồi nói to lên. Thu âm bằng điện thoại nếu bạn muốn nghe lại.</p>
+    <Timer />
+  </div>
+
+  <div class="speak__rubric">
+    <h3 class="speak__sub section-title">Tự chấm bài nói của bạn</h3>
+    <p class="speak__step">Nghe lại hoặc nhớ lại, rồi chọn điểm cho từng tiêu chí. Không có gì được lưu lại.</p>
+    <Rubric id={`${id}-rubric`} explain={explainRubric} />
+  </div>
+
+  <div class="speak__cta">
+    <p class="speak__cta-title">Muốn có người nghe và chữa bài nói này?</p>
+    <a class="btn btn--primary" href="/goi-thanh-vien">Xem gói chữa bài nói</a>
+  </div>
+</section>
+
+<style>
+  .speak { position: relative; background: var(--white); border: 1px solid var(--ink); padding: 22px 18px 24px; margin-top: 88px !important; }
+  .speak :global(.speak__mascot) { position: absolute; right: 10px; top: -62px; width: 72px; }
+  .speak__title { padding-right: 64px; }
+  @media (min-width: 768px) {
+    .speak :global(.speak__mascot) { width: 96px; top: -82px; right: 28px; }
+    .speak__title { padding-right: 96px; }
+  }
+  @media (min-width: 768px) { .speak { padding: 36px 40px; } }
+  .speak__title { font-size: clamp(1.6rem, 5vw, 2.1rem); }
+  .speak__label { font-size: .8125rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .speak__q {
+    font-family: var(--font-body); font-weight: 700; font-style: italic;
+    font-size: 1.1875rem; line-height: 1.45;
+  }
+  .speak__try { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .speak__try-label { font-weight: 700; font-size: .9375rem; }
+  .speak__chip { background: var(--marker); font-weight: 500; padding: 0 .15em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+  .speak__sample { margin: 22px 0 12px; }
+  .speak__video { width: 100%; aspect-ratio: 9 / 16; max-height: 70vh; background: var(--ink); border: 1px solid var(--ink); }
+  .speak__soon { background: var(--cream); border: 1px dashed var(--ink); padding: 14px 16px; }
+  .speak__soon-title { font-weight: 700; margin: 0; }
+
+  .speak__details summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    min-height: 48px; cursor: pointer; font-weight: 700; list-style: none;
+  }
+  .speak__details summary::-webkit-details-marker { display: none; }
+  .speak__details summary::after { content: '+'; font-size: 1.4rem; line-height: 1; }
+  .speak__details[open] summary::after { content: '–'; }
+  .speak__details > p { margin: 4px 0 6px; line-height: 1.65; }
+  .speak__soon .speak__details { margin-top: 6px; border-top: 1px solid var(--line); }
+  .speak__prep { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .prep { margin: 0 0 14px; padding-left: 1.4em; display: grid; gap: 6px; }
+  .prep strong { display: inline-block; min-width: 72px; }
+
+  .speak__timer { margin-top: 28px; text-align: center; }
+  .speak__step { color: var(--muted); font-size: .9375rem; }
+  .speak__timer .speak__step { max-width: 40ch; margin-left: auto; margin-right: auto; }
+  .speak__rubric { margin-top: 36px; }
+  .speak__sub { font-size: 1.45rem; }
+
+  .speak__cta { margin-top: 28px; background: var(--yellow); border: 1px solid var(--ink); padding: 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+  .speak__cta-title { margin: 0; font-weight: 700; font-size: 1.0625rem; }
+</style>

@@ -1,0 +1,197 @@
+---
+// One shared card for the whole article.
+//  - Phrases ({{...}}, class .gloss): open on click / tap / Enter.
+//  - Extra words ([[...]], class .vocab): also open on mouse hover (desktop), with a level badge
+//    and a short encouraging line so a hard word does not feel like a wall.
+import type { Article } from '../lib/articles';
+import { isEasyWord } from '../lib/articles';
+
+interface Props {
+  phrases: Article['data']['phrases'];
+  words: Article['data']['words'];
+  articleLevel: Article['data']['level'];
+}
+const { phrases, words, articleLevel } = Astro.props;
+
+const LEVEL_NAME: Record<string, string> = {
+  A1: 'Cơ bản', A2: 'Cơ bản', B1: 'Trung cấp', B2: 'Trung cao', C1: 'Nâng cao', C2: 'Thành thạo',
+};
+
+const COMFORT: Record<string, string> = {
+  B2: 'Đúng tầm IELTS 6.5. Nhớ từ này là có thêm điểm Lexical.',
+  C1: 'Từ C1, chưa hiểu ngay là chuyện bình thường. Giờ thì bạn biết rồi.',
+  C2: 'C2, người bản xứ cũng ít dùng hằng ngày. Biết từ này là bạn đang đi trước một bước.',
+};
+
+const data = {
+  p: Object.fromEntries(phrases.map((p) => [p.key, {
+    title: p.base, sub: `Trong bài: ${p.form}`, level: '', comfort: '',
+    meaning: p.meaning_vi, en: p.example_en, vi: p.example_vi,
+  }])),
+  w: Object.fromEntries(words.map((w) => {
+    const easy = isEasyWord(w.level, articleLevel);
+    return [w.key, {
+      title: w.word, sub: w.pos, level: `${w.level} · ${LEVEL_NAME[w.level]}`, comfort: easy ? '' : (COMFORT[w.level] ?? ''),
+      meaning: w.meaning_vi, en: w.example_en, vi: w.example_vi,
+    }];
+  })),
+};
+---
+<script type="application/json" id="gloss-data" set:html={JSON.stringify(data)} />
+
+<div class="gloss-card" id="gloss-card" role="dialog" aria-modal="false" aria-labelledby="gloss-title" hidden>
+  <button type="button" class="gloss-card__close" aria-label="Đóng" data-gloss-close>
+    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="2"/></svg>
+  </button>
+  <p class="gloss-card__title" id="gloss-title" lang="en" data-f="title"></p>
+  <p class="gloss-card__sub"><span class="gloss-card__level" data-f="level"></span><span data-f="sub"></span></p>
+  <p class="gloss-card__comfort" data-f="comfort"></p>
+  <p class="gloss-card__meaning" data-f="meaning"></p>
+  <div class="gloss-card__ex">
+    <p lang="en" data-f="en"></p>
+    <p class="gloss-card__ex-vi" data-f="vi"></p>
+  </div>
+</div>
+
+<script>
+  type Entry = { title: string; sub: string; level: string; comfort: string; meaning: string; en: string; vi: string };
+  const raw = document.getElementById('gloss-data')?.textContent;
+  const data: { p: Record<string, Entry>; w: Record<string, Entry> } = raw ? JSON.parse(raw) : { p: {}, w: {} };
+  const card = document.getElementById('gloss-card') as HTMLElement | null;
+  const canHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  let current: HTMLElement | null = null;
+  let openedByHover = false;
+  let closeTimer = 0;
+  let openTimer = 0;
+
+  const entryFor = (el: HTMLElement) =>
+    el.classList.contains('vocab') ? data.w[el.dataset.wkey ?? ''] : data.p[el.dataset.key ?? ''];
+
+  const fill = (e: Entry) => {
+    if (!card) return;
+    card.querySelectorAll<HTMLElement>('[data-f]').forEach((el) => {
+      const v = (e as any)[el.dataset.f!] ?? '';
+      el.textContent = v;
+      el.hidden = !v;
+    });
+    card.querySelector<HTMLElement>('.gloss-card__sub')!.hidden = !e.sub && !e.level;
+  };
+
+  const place = (anchor: HTMLElement) => {
+    if (!card) return;
+    const rects = anchor.getClientRects();
+    const r = rects[rects.length - 1] ?? anchor.getBoundingClientRect();
+    const margin = 12;
+    const width = Math.min(360, document.documentElement.clientWidth - margin * 2);
+    card.style.width = `${width}px`;
+    let left = r.left + window.scrollX;
+    const maxLeft = window.scrollX + document.documentElement.clientWidth - width - margin;
+    left = Math.max(window.scrollX + margin, Math.min(left, maxLeft));
+    card.style.left = `${left}px`;
+    card.style.top = `${r.bottom + window.scrollY + 8}px`;
+  };
+
+  const close = (returnFocus = false) => {
+    clearTimeout(closeTimer);
+    if (!card || card.hidden) return;
+    card.hidden = true;
+    card.classList.remove('is-open');
+    if (current) {
+      current.setAttribute('aria-expanded', 'false');
+      current.classList.remove('is-active');
+      if (returnFocus) current.focus();
+    }
+    current = null;
+    openedByHover = false;
+  };
+
+  const open = (el: HTMLElement, viaHover = false) => {
+    clearTimeout(closeTimer);
+    const e = entryFor(el);
+    if (!card || !e) return;
+    if (current === el) {
+      // a click on a hover-opened card keeps it open; a second click closes it
+      if (openedByHover && !viaHover) { openedByHover = false; (card.querySelector('[data-gloss-close]') as HTMLElement).focus({ preventScroll: true }); return; }
+      if (!viaHover) close(true);
+      return;
+    }
+    close();
+    fill(e);
+    card.hidden = false;
+    place(el);
+    current = el;
+    openedByHover = viaHover;
+    el.setAttribute('aria-expanded', 'true');
+    el.classList.add('is-active');
+    requestAnimationFrame(() => card.classList.add('is-open'));
+    if (viaHover) return; // hovering never scrolls the page or moves focus
+    const cr = card.getBoundingClientRect();
+    if (cr.bottom > window.innerHeight - 8) {
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollBy({ top: cr.bottom - window.innerHeight + 24, behavior: reduce ? 'auto' : 'smooth' });
+    }
+    (card.querySelector('[data-gloss-close]') as HTMLElement).focus({ preventScroll: true });
+  };
+
+  const scheduleClose = () => {
+    clearTimeout(closeTimer);
+    closeTimer = window.setTimeout(() => { if (openedByHover) close(); }, 220);
+  };
+
+  document.querySelectorAll<HTMLElement>('.article-body .gloss, .article-body .vocab').forEach((el) => {
+    el.addEventListener('click', (e) => { e.stopPropagation(); open(el); });
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(el); }
+    });
+    if (canHover && el.classList.contains('vocab')) {
+      el.addEventListener('mouseenter', () => {
+        clearTimeout(openTimer);
+        openTimer = window.setTimeout(() => { if (!current || openedByHover) open(el, true); }, 120);
+      });
+      el.addEventListener('mouseleave', () => { clearTimeout(openTimer); scheduleClose(); });
+    }
+  });
+  card?.addEventListener('mouseenter', () => clearTimeout(closeTimer));
+  card?.addEventListener('mouseleave', scheduleClose);
+  card?.querySelector('[data-gloss-close]')?.addEventListener('click', () => close(true));
+  card?.addEventListener('click', (e) => { e.stopPropagation(); openedByHover = false; });
+  document.addEventListener('click', () => close());
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(true); });
+  window.addEventListener('resize', () => { if (current) place(current); });
+</script>
+
+<style>
+  .gloss-card {
+    position: absolute; z-index: 60;
+    background: var(--white); border: 2px solid var(--ink);
+    padding: 16px 18px 14px;
+    opacity: 0; transform: translateY(-4px);
+    transition: opacity .15s ease, transform .15s ease;
+  }
+  .gloss-card.is-open { opacity: 1; transform: none; }
+  .gloss-card [hidden] { display: none !important; }
+  .gloss-card__close {
+    position: absolute; top: 6px; right: 6px;
+    width: 40px; height: 40px; display: grid; place-items: center;
+    background: none; border: 0; color: var(--ink); cursor: pointer;
+  }
+  .gloss-card p { margin: 0; }
+  .gloss-card__title {
+    font-family: var(--font-display); font-weight: 650; font-variation-settings: "SOFT" 100;
+    font-size: 1.3rem; line-height: 1.2; padding-right: 36px; margin-bottom: 6px !important;
+  }
+  .gloss-card__sub { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: .875rem; color: var(--muted); margin-bottom: 10px !important; }
+  /* Level badge: a tag that hugs its text and grows with it */
+  .gloss-card__level {
+    display: inline-block; white-space: nowrap;
+    background: var(--green); color: var(--ink); border: 1px solid var(--ink);
+    font-weight: 700; font-size: .8125rem; line-height: 1.3; padding: 2px 8px;
+  }
+  .gloss-card__comfort {
+    font-size: .875rem; line-height: 1.45; color: var(--ink);
+    background: rgba(212, 233, 124, .45); padding: 6px 10px; margin-bottom: 10px !important;
+  }
+  .gloss-card__meaning { font-weight: 700; font-size: 1rem; margin-bottom: 12px !important; }
+  .gloss-card__ex { border-top: 1px solid var(--line); padding-top: 10px; font-size: .9375rem; line-height: 1.5; }
+  .gloss-card__ex-vi { color: var(--muted); margin-top: 4px !important; }
+</style>

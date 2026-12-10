@@ -1,0 +1,33 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import { SITE } from '../config';
+const mail = SITE.contactEmail;
+---
+<PageLayout title="Chính sách bảo mật" lead="HotReads thu rất ít thông tin, và chỉ dùng cho đúng việc bạn đăng ký." updated="09/12/2026">
+  <h2>Mình thu những gì</h2>
+  <ul>
+    <li>Email của bạn, khi bạn đăng ký nhận bài mới.</li>
+    <li>Tên, nếu bạn tự điền.</li>
+    <li>Câu trả lời của bạn trong form “Tôi quan tâm” (ví dụ trình độ, mục tiêu).</li>
+  </ul>
+  <p>Trang web không có tài khoản, không lưu bài nói của bạn. Phần tự chấm điểm chỉ chạy trên máy bạn, không gửi đi đâu.</p>
+
+  <h2>Mình dùng để làm gì</h2>
+  <ul>
+    <li>Gửi bài viết mới mỗi tuần.</li>
+    <li>Liên hệ với bạn về gói chữa bài nói, nếu bạn đã bấm “Tôi quan tâm”.</li>
+  </ul>
+  <p>Mình không bán, không cho thuê, không chia sẻ thông tin của bạn cho ai khác.</p>
+
+  <h2>Lưu ở đâu</h2>
+  <p>Thông tin bạn điền được lưu trong Google Forms và Google Sheets, chỉ Uyên có quyền xem.</p>
+
+  <h2>Lưu bao lâu</h2>
+  <p>Đến khi bạn huỷ đăng ký hoặc nhờ mình xoá. Sau đó mình xoá thông tin của bạn khỏi danh sách.</p>
+
+  <h2>Muốn xem, sửa hoặc xoá thông tin</h2>
+  <p>Gửi email cho mình ở <a href={`mailto:${mail}`}>{mail}</a>. Mình xử lý trong vòng 7 ngày.</p>
+
+  <h2>Căn cứ</h2>
+  <p>Chính sách này được viết theo Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 của Việt Nam.</p>
+</PageLayout>

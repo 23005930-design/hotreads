@@ -1,0 +1,259 @@
+---
+// Home-hero demo: Cãi Cãi walks along each marked phrase, drawing the green marker behind it,
+// then says the meaning in a speech bubble. Excerpt = article `teaser` ({{shown|key}} marks),
+// falling back to the phrases' own sentences.
+import type { Article } from '../lib/articles';
+import { articleUrl } from '../lib/articles';
+interface Props { article: Article }
+const { article } = Astro.props;
+const d = article.data;
+const byKey = new Map(d.phrases.map((p) => [p.key, p]));
+
+const MARK = /\{\{([^{}|]+)\|([a-z0-9-]+)\}\}/g;
+const fallback = d.phrases.slice(0, 2).map((p) => {
+  const body = article.body ?? '';
+  const m = [...body.matchAll(MARK)].find((x) => x[2] === p.key);
+  return m ? p.sentence_in_text.replace(m[1], `{{${m[1]}|${p.key}}}`) : p.sentence_in_text;
+}).join(' ');
+const source = d.teaser ?? fallback;
+
+type Seg = { text: string; key?: string };
+const segs: Seg[] = [];
+let last = 0;
+for (const m of source.matchAll(MARK)) {
+  if (!byKey.has(m[2])) {
+    throw new Error(`[HotReads] ${d.slug}: "teaser" dùng key "${m[2]}" nhưng key này không có trong "phrases".`);
+  }
+  if (m.index! > last) segs.push({ text: source.slice(last, m.index) });
+  segs.push({ text: m[1], key: m[2] });
+  last = m.index! + m[0].length;
+}
+if (last < source.length) segs.push({ text: source.slice(last) });
+const cards = segs.filter((s) => s.key).map((s) => byKey.get(s.key!)!);
+let n = -1;
+---
+<figure class="demo" data-demo aria-label="Ví dụ cách học: cụm từ được tô và giải nghĩa">
+  <figcaption class="demo__label">
+    <span class="demo__dot" aria-hidden="true"></span> Đọc thử một đoạn
+  </figcaption>
+  <div class="demo__stage">
+    <div class="demo__bars" aria-hidden="true"></div>
+    <p class="demo__text" lang="en">
+      {segs.map((s) => s.key ? <span class="demo__phrase" data-i={++n}>{s.text}</span> : s.text)}
+    </p>
+    <img class="demo__cai" src="/img/cai-wave.webp" alt="" width="560" height="514" aria-hidden="true" />
+    {cards.map((p, i) => (
+      <div class="demo__bubble" data-card={i} aria-hidden="true">
+        <p class="demo__base" lang="en">{p.base}</p>
+        <p class="demo__meaning">{p.meaning_vi}</p>
+      </div>
+    ))}
+  </div>
+  <a class="demo__src" href={articleUrl(article)}>Trích từ: <span lang="en">{d.title}</span></a>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-demo]').forEach((root) => {
+    const stage = root.querySelector<HTMLElement>('.demo__stage')!;
+    const barsBox = root.querySelector<HTMLElement>('.demo__bars')!;
+    const cai = root.querySelector<HTMLElement>('.demo__cai')!;
+    const phrases = [...root.querySelectorAll<HTMLElement>('.demo__phrase')];
+    const bubbles = [...root.querySelectorAll<HTMLElement>('.demo__bubble')];
+    if (!phrases.length) return;
+
+    const CAI_W = 58, CAI_H = 53;
+    type Line = { left: number; top: number; width: number; height: number };
+    const lines = (el: HTMLElement): Line[] => {
+      const s = stage.getBoundingClientRect();
+      return [...el.getClientRects()].filter((r) => r.width > 2)
+        .map((r) => ({ left: r.left - s.left, top: r.top - s.top, width: r.width, height: r.height }));
+    };
+    // Cãi walks just UNDER the line, so the words being marked stay visible.
+    // The highlighter cap (top-right of the picture) touches the tip of the stroke.
+    let caiX = 0, caiY = 0;
+    const moveCai = (x: number, line: Line) => {
+      caiX = Math.max(-14, Math.min(x - CAI_W * 0.9, stage.clientWidth - CAI_W + 14)); // stay inside the card
+      caiY = line.top + line.height - 2; // top of Cãi sits right below the marked line
+      cai.style.transform = `translate(${caiX}px, ${caiY}px)`;
+    };
+    const clearBars = () => { barsBox.innerHTML = ''; };
+    // Bubble goes to Cãi's right (the marked words are already on the left).
+    // Not enough room: to Cãi's left, still under the line. Still no room: under Cãi.
+    const placeBubble = (i: number) => {
+      const b = bubbles[i];
+      const sw = stage.clientWidth;
+      const gap = 4, MIN = 168, MAX = 250;
+      const roomRight = sw - (caiX + CAI_W + gap);
+      const roomLeft = caiX - gap;
+      let w: number, left: number, top: number, side: string;
+      if (roomRight >= MIN) { w = Math.min(MAX, roomRight); left = caiX + CAI_W + gap; top = caiY + 2; side = 'left'; }
+      else if (roomLeft >= MIN) { w = Math.min(MAX, roomLeft); left = caiX - gap - w; top = caiY + 2; side = 'right'; }
+      else { w = Math.min(MAX, sw); left = Math.max(0, Math.min(caiX + CAI_W / 2 - 40, sw - w)); top = caiY + CAI_H + 4; side = 'up'; }
+      b.style.width = `${w}px`;
+      b.style.left = `${left}px`;
+      b.style.top = `${top}px`;
+      b.dataset.tail = side;
+      b.style.setProperty('--tail', `${Math.max(18, Math.min(w - 26, caiX + CAI_W / 2 - left))}px`);
+    };
+
+    // Reserve enough room under the text for the lowest bubble, so it never runs into the source line.
+    const reserve = () => {
+      let need = 0;
+      phrases.forEach((p, i) => {
+        const ls = lines(p);
+        const end = ls[ls.length - 1];
+        moveCai(end.left + end.width, end);
+        placeBubble(i);
+        need = Math.max(need, bubbles[i].offsetTop + bubbles[i].offsetHeight, caiY + CAI_H);
+      });
+      stage.style.marginBottom = `${Math.max(16, need - stage.clientHeight + 14)}px`;
+    };
+    reserve();
+    document.fonts?.ready.then(reserve);
+    window.addEventListener('resize', reserve);
+
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) {
+      const draw = () => {
+        clearBars();
+        const ls = lines(phrases[0]);
+        ls.forEach((l) => {
+          const bar = document.createElement('span');
+          bar.className = 'demo__bar';
+          Object.assign(bar.style, { left: `${l.left}px`, top: `${l.top}px`, width: `${l.width}px`, height: `${l.height}px` });
+          barsBox.append(bar);
+        });
+        const end = ls[ls.length - 1];
+        moveCai(end.left + end.width, end);
+        cai.classList.add('is-on');
+        placeBubble(0);
+        bubbles[0].classList.add('is-on');
+      };
+      draw();
+      window.addEventListener('resize', draw);
+      return;
+    }
+
+    // timing helpers that freeze while hovered/focused, off-screen or in a background tab
+    let paused = false, visible = true;
+    root.addEventListener('mouseenter', () => (paused = true));
+    root.addEventListener('mouseleave', () => (paused = false));
+    root.addEventListener('focusin', () => (paused = true));
+    root.addEventListener('focusout', () => (paused = false));
+    new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(root);
+    const running = () => !paused && visible && !document.hidden;
+    const tween = (ms: number, fn: (t: number) => void) => new Promise<void>((done) => {
+      let t = 0, prev = performance.now();
+      const step = (now: number) => {
+        if (running()) t += now - prev;
+        prev = now;
+        const k = Math.min(1, t / ms);
+        fn(k);
+        k >= 1 ? done() : requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+    const wait = (ms: number) => tween(ms, () => {});
+    let generation = 0; // bumps on resize so a running loop restarts cleanly
+    window.addEventListener('resize', () => { generation++; });
+
+    const SPEED = 0.32; // px per ms
+    const run = async (gen: number) => {
+      await wait(600);
+      for (let i = 0; gen === generation; i = (i + 1) % phrases.length) {
+        const ls = lines(phrases[i]);
+        clearBars();
+        moveCai(ls[0].left, ls[0]);
+        cai.classList.add('is-on');
+        await wait(350);
+        for (const l of ls) {
+          if (gen !== generation) return;
+          const bar = document.createElement('span');
+          bar.className = 'demo__bar';
+          Object.assign(bar.style, { left: `${l.left}px`, top: `${l.top}px`, height: `${l.height}px`, width: '0px' });
+          barsBox.append(bar);
+          moveCai(l.left, l);
+          cai.classList.add('is-walking');
+          await tween(Math.max(260, l.width / SPEED), (k) => {
+            const ease = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+            bar.style.width = `${l.width * ease}px`;
+            moveCai(l.left + l.width * ease, l);
+          });
+          cai.classList.remove('is-walking');
+        }
+        if (gen !== generation) return;
+        placeBubble(i);
+        bubbles[i].classList.add('is-on');
+        await wait(2600);
+        bubbles[i].classList.remove('is-on');
+        cai.classList.remove('is-on');
+        barsBox.querySelectorAll('.demo__bar').forEach((b) => b.classList.add('is-fading'));
+        await wait(450);
+      }
+    };
+    const start = () => {
+      const gen = generation;
+      run(gen).then(() => {
+        if (gen !== generation) { clearBars(); bubbles.forEach((b) => b.classList.remove('is-on')); cai.classList.remove('is-on'); start(); }
+      });
+    };
+    start();
+  });
+</script>
+
+<style>
+  .demo {
+    position: relative; margin: 0;
+    background: var(--white); border: 1px solid var(--ink);
+    padding: 18px 18px 14px;
+  }
+  @media (min-width: 768px) { .demo { padding: 24px 26px 18px; } }
+  .demo__label { display: flex; align-items: center; gap: 8px; font-size: .8125rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .demo__dot { width: 8px; height: 8px; background: var(--pink); border: 1px solid var(--ink); border-radius: 50%; }
+
+  .demo__stage { position: relative; padding-top: 6px; margin-bottom: 72px; }
+  .demo__text { position: relative; z-index: 1; font-size: 1.0625rem; line-height: 2.05; margin: 0; }
+  .demo__bars { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+  .demo__bars :global(.demo__bar) {
+    position: absolute; display: block;
+    background: linear-gradient(transparent 52%, var(--green) 52%, var(--green) 88%, transparent 88%);
+    transition: opacity .4s ease;
+  }
+  .demo__bars :global(.demo__bar.is-fading) { opacity: 0; }
+
+  .demo__cai {
+    position: absolute; left: 0; top: 0; z-index: 3; width: 58px; height: 53px;
+    opacity: 0; pointer-events: none;
+    transition: opacity .25s ease;
+  }
+  .demo__cai.is-on { opacity: 1; }
+  .demo__cai.is-walking { animation: cai-bob .32s ease-in-out infinite; }
+  @keyframes cai-bob { 50% { margin-top: -3px; } }
+
+  /* Speech bubble: soft pink, rounded, tail pointing up at Cãi */
+  .demo__bubble {
+    position: absolute; z-index: 2;
+    background: #fde7ec; border: 1.5px solid var(--ink); border-radius: 16px;
+    padding: 9px 13px 10px;
+    opacity: 0; transform: scale(.94); transform-origin: 0 20px;
+    transition: opacity .25s ease, transform .3s cubic-bezier(.3, 1.5, .5, 1);
+    pointer-events: none;
+  }
+  .demo__bubble::before, .demo__bubble::after { content: ''; position: absolute; width: 0; height: 0; border: solid transparent; }
+  /* tail pointing left at Cãi */
+  .demo__bubble[data-tail='left']::before { left: -10px; top: 14px; border-width: 8px 10px 8px 0; border-right-color: var(--ink); }
+  .demo__bubble[data-tail='left']::after { left: -7px; top: 15px; border-width: 7px 8px 7px 0; border-right-color: #fde7ec; }
+  /* tail pointing right at Cãi */
+  .demo__bubble[data-tail='right']::before { right: -10px; top: 14px; border-width: 8px 0 8px 10px; border-left-color: var(--ink); }
+  .demo__bubble[data-tail='right']::after { right: -7px; top: 15px; border-width: 7px 0 7px 8px; border-left-color: #fde7ec; }
+  /* tail pointing up at Cãi */
+  .demo__bubble[data-tail='up']::before { top: -10px; left: var(--tail, 30px); margin-left: -9px; border-width: 0 9px 10px; border-bottom-color: var(--ink); }
+  .demo__bubble[data-tail='up']::after { top: -7px; left: var(--tail, 30px); margin-left: -8px; border-width: 0 8px 8px; border-bottom-color: #fde7ec; }
+  .demo__bubble.is-on { opacity: 1; transform: none; }
+  .demo__bubble p { margin: 0; }
+  .demo__base { font-family: var(--font-display); font-weight: 650; font-variation-settings: "SOFT" 100; font-size: 1.05rem; line-height: 1.2; margin-bottom: 2px !important; }
+  .demo__meaning { font-size: .9375rem; line-height: 1.4; }
+
+  .demo__src { display: block; border-top: 1px solid var(--line); padding-top: 10px; font-size: .8125rem; color: var(--muted); text-decoration: none; }
+  .demo__src:hover span { text-decoration: underline; }
+</style>

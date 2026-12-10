@@ -13,8 +13,8 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" href="img/favicon.png">
-<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/img/favicon.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Be+Vietnam+Pro:wght@400;500;700&display=swap" rel="stylesheet">
@@ -258,7 +258,7 @@
     <div class="wordmark">HotReads <small>@hotreads_hoe</small></div>
     <h1 class="ask"><span>You've got opinions.</span> <span>Let's put them into words.</span></h1>
     <div class="thread" aria-label="Ví dụ một cuộc trao đổi">
-      <img class="mascot-hero" src="img/cai-but.webp" alt="Linh vật HotReads đang nói but…">
+      <img class="mascot-hero" src="/img/cai-but.webp" alt="Linh vật HotReads đang nói but…">
       <div class="bubble them"><span class="who">ai đó trên Threads</span>Great art comes from pain. Happy artists write boring songs.</div>
       <div class="typing" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="bubble you"><span class="who">bạn, sau một bài HotReads</span><mark>There's some truth to that, but</mark> I don't think artists need to suffer to make good art.</div>
@@ -282,7 +282,7 @@
   </section>
 
   <section class="join">
-    <div class="join-head"><h2><span class="nw">Good reads.</span> <span class="nw">Better conversations.</span></h2><img src="img/cai-wave.webp" alt=""></div>
+    <div class="join-head"><h2><span class="nw">Good reads.</span> <span class="nw">Better conversations.</span></h2><img src="/img/cai-wave.webp" alt=""></div>
     <p>Đọc chuyện thiên hạ, học thêm tiếng Anh.</p>
     <p>Đăng ký để không bỏ lỡ bài mới nha!</p>
     <div class="btns">
@@ -291,7 +291,7 @@
     </div>
   </section>
 
-  <footer><img src="img/cai-head.webp" alt="">Còn nhiều chuyện hay trên Threads: <a href="https://www.threads.com/@hotreads_hoe" target="_blank" rel="noopener">@hotreads_hoe</a></footer>
+  <footer><img src="/img/cai-head.webp" alt="">Còn nhiều chuyện hay trên Threads: <a href="https://www.threads.com/@hotreads_hoe" target="_blank" rel="noopener">@hotreads_hoe</a></footer>
 </div>
 
 <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="Bài HotReads">
@@ -337,7 +337,7 @@ const SPEAK=(q,qVi,sample,sampleVi)=>({dark:true, html:`<span class="step">Thử
   <div class="tbtns"><button type="button" class="btn t-main" data-tmain>Bắt đầu</button><button type="button" class="btn t-reset" data-treset>Làm lại</button></div>
   <p class="src">Muốn chia sẻ câu trả lời? Ghé <a href="https://www.threads.com/@hotreads_hoe" target="_blank" rel="noopener">@hotreads_hoe</a> trên Threads.</p>`});
 const LAST={html:`<span class="step">Muốn đọc tiếp?</span>
-  <h3>Có thêm góc nhìn mới? Thử diễn đạt nó bằng tiếng Anh nhé.</h3>${JOIN}<img class="slide-m" src="img/cai-wave.webp" alt="">`};
+  <h3>Có thêm góc nhìn mới? Thử diễn đạt nó bằng tiếng Anh nhé.</h3>${JOIN}<img class="slide-m" src="/img/cai-wave.webp" alt="">`};
 
 /* ---- Chuyên mục và danh sách bài (thêm bài mới: khai báo ở ARTICLES + posts) ---- */
 const CATEGORIES={hot:{en:"What's Hot?", vi:'Chuyện đang hot'}, deep:{en:'Deep Reads', vi:'Những điều mình tự hỏi'}};
@@ -360,7 +360,7 @@ const posts = {
       <p class="caveat">Note: the study measured mental illness, not how good anyone's songs were.</p>${T('Lưu ý: nghiên cứu đo bệnh tâm thần, không đo bài hát của ai hay hay dở.')}
       <p class="src">Kyaga et al. 2013 · <a href="https://pubmed.ncbi.nlm.nih.gov/23063328/" target="_blank" rel="noopener">đọc trên PubMed</a></p>`},
     {html:`<span class="step">Còn bạn nghĩ sao?</span>
-      <h3>Is there a song she wrote while happy that you like even more?</h3>${T('Có bài hát nào cô ấy viết lúc đang hạnh phúc mà bạn còn thích hơn không?')}<img class="slide-m" src="img/cai-think.webp" alt="">`},
+      <h3>Is there a song she wrote while happy that you like even more?</h3>${T('Có bài hát nào cô ấy viết lúc đang hạnh phúc mà bạn còn thích hơn không?')}<img class="slide-m" src="/img/cai-think.webp" alt="">`},
     {html:`<span class="step">Mẫu câu để nói</span>
       ${P('<mark>Just because…</mark> doesn\'t mean…','Không phải cứ… thì…','Just because she\'s happy doesn\'t mean her songs are worse.','Không phải cứ cô ấy đang hạnh phúc thì bài hát của cô ấy dở hơn.')}
       ${P('<mark>There\'s some truth to that, but…</mark>','Điều đó cũng có phần đúng, nhưng…','There\'s some truth to that, but Daylight is just as beautifully written.','Điều đó cũng có phần đúng, nhưng Daylight cũng được viết hay không kém.')}
@@ -376,7 +376,7 @@ const posts = {
       <h3>Are women just men with a uterus?</h3>${T('Phụ nữ chỉ là đàn ông có thêm tử cung thôi sao?')}
       <p>I came across a post on Threads claiming that if men could give birth, women would have nothing left to offer.</p>${T('Mình từng bắt gặp một bài đăng trên Threads cho rằng nếu đàn ông sinh con được thì phụ nữ sẽ chẳng còn giá trị gì.')}`},
     {html:`<span class="step">Câu hỏi thật sự</span>
-      <h3>Are women ${W('naturally better at','be naturally good at + N/V-ing','are naturally better at · hiện tại đơn, so sánh hơn','bẩm sinh đã giỏi một việc gì đó','Some people are naturally good at languages.','Có những người bẩm sinh đã giỏi ngoại ngữ.')} reading emotions?</h3>${T('Phụ nữ có bẩm sinh giỏi đọc cảm xúc hơn không?')}<img class="slide-m" src="img/cai-think.webp" alt="">`},
+      <h3>Are women ${W('naturally better at','be naturally good at + N/V-ing','are naturally better at · hiện tại đơn, so sánh hơn','bẩm sinh đã giỏi một việc gì đó','Some people are naturally good at languages.','Có những người bẩm sinh đã giỏi ngoại ngữ.')} reading emotions?</h3>${T('Phụ nữ có bẩm sinh giỏi đọc cảm xúc hơn không?')}<img class="slide-m" src="/img/cai-think.webp" alt="">`},
     {html:`<span class="step">Nghiên cứu nói gì?</span>
       ${S('54%',54,0,'%','chance a random woman outscores a random man (600,000+ people, 2026)','khả năng một phụ nữ ngẫu nhiên đạt điểm cao hơn một đàn ông ngẫu nhiên (hơn 600.000 người, 2026)')}
       <p>A 2026 study of 600,000+ people found women do ${W('score higher','score higher (on/at sth)','score higher · hiện tại đơn','đạt điểm cao hơn (trong bài kiểm tra, thang đo)','She scored higher on the second test.','Cô ấy đạt điểm cao hơn ở bài kiểm tra thứ hai.')} at reading emotions, but ${W('only by a little','(only) by a little','only by a little · cụm trạng từ','chỉ hơn một chút, chênh lệch nhỏ','We won, but only by a little.','Bọn mình thắng, nhưng chỉ hơn một chút thôi.')}. Pick a random woman and a random man: she wins about 54% of the time.</p>
@@ -385,7 +385,7 @@ const posts = {
     {html:`<span class="step">Plot twist</span>
       <p>In an older experiment, when men ${W('were paid for','be paid for sth','were paid for · bị động, quá khứ đơn','được trả tiền cho việc gì','She was paid for every article she wrote.','Cô ấy được trả tiền cho mỗi bài viết.')} each correct guess, ${W('the gap','the gap (between A and B)','the gap · danh từ','khoảng chênh lệch giữa hai nhóm','The gap between the two teams is getting smaller.','Khoảng chênh lệch giữa hai đội đang thu hẹp lại.')} almost disappeared.</p>
       ${T('Trong một thí nghiệm cũ hơn, khi đàn ông được trả tiền cho mỗi lần đoán đúng, khoảng chênh lệch gần như biến mất.')}
-      <p class="src">Klein &amp; Hodges 2001 · <a href="https://doi.org/10.1177/0146167201276007" target="_blank" rel="noopener">đọc trên PSPB</a></p><img class="slide-m" src="img/cai-wow.webp" alt="">`},
+      <p class="src">Klein &amp; Hodges 2001 · <a href="https://doi.org/10.1177/0146167201276007" target="_blank" rel="noopener">đọc trên PSPB</a></p><img class="slide-m" src="/img/cai-wow.webp" alt="">`},
     {html:`<span class="step">Mẫu câu để nói</span>
       ${P('<mark>pick up on</mark> sth','nhận ra những dấu hiệu nhỏ','She picked up on my mood before I said anything.','Cô ấy nhận ra tâm trạng của mình trước khi mình kịp nói gì.')}
       ${P('<mark>read the room</mark>','nắm bắt không khí, biết ý','He just doesn\'t read the room at meetings.','Anh ấy cứ không biết nắm bắt không khí trong các cuộc họp.')}
@@ -402,11 +402,11 @@ const posts = {
       <h3>Is "single and ${W('thriving','thrive','thriving · V-ing dùng như tính từ','sống tốt, phát triển mạnh','She\'s thriving in her new job.','Cô ấy đang làm rất tốt ở công việc mới.')}" really about being single?</h3>${T('“Độc thân và đang sống tốt” có thật sự là chuyện độc thân không?')}
       <p>I keep coming across travel photos with captions like "In my 30s, no husband, living my best life."</p>${T('Mình hay bắt gặp những bài đăng ảnh du lịch kèm caption kiểu “3x không chồng vẫn sướng”.')}`},
     {html:`<span class="step">Câu hỏi thật sự</span>
-      <h3>Are we ${W('putting too much emphasis on','put (too much) emphasis on sth','putting · hiện tại tiếp diễn','quá chú trọng vào điều gì','Schools put too much emphasis on grades.','Trường học quá chú trọng vào điểm số.')} ${W('relationship status','relationship status','danh từ ghép','tình trạng mối quan hệ: độc thân, đang hẹn hò, đã kết hôn…','She never posts about her relationship status.','Cô ấy không bao giờ đăng về tình trạng mối quan hệ của mình.')} when we talk about happiness?</h3>${T('Có phải chúng ta đang quá chú trọng vào tình trạng mối quan hệ khi nói về hạnh phúc?')}<img class="slide-m" src="img/cai-think.webp" alt="">`},
+      <h3>Are we ${W('putting too much emphasis on','put (too much) emphasis on sth','putting · hiện tại tiếp diễn','quá chú trọng vào điều gì','Schools put too much emphasis on grades.','Trường học quá chú trọng vào điểm số.')} ${W('relationship status','relationship status','danh từ ghép','tình trạng mối quan hệ: độc thân, đang hẹn hò, đã kết hôn…','She never posts about her relationship status.','Cô ấy không bao giờ đăng về tình trạng mối quan hệ của mình.')} when we talk about happiness?</h3>${T('Có phải chúng ta đang quá chú trọng vào tình trạng mối quan hệ khi nói về hạnh phúc?')}<img class="slide-m" src="/img/cai-think.webp" alt="">`},
     {html:`<span class="step">Cẩn thận với headline</span>
       <p>In 2019 a ${W('viral claim','a viral claim','a viral claim · danh từ','một nhận định lan truyền rộng trên mạng','A viral claim said coffee stops you from growing taller.','Một nhận định lan truyền trên mạng nói rằng cà phê làm bạn chậm cao.')} said single, childless women are the happiest group. It came from a misread survey, and the author later ${W('admitted','admit (that) + mệnh đề','admitted · quá khứ đơn','thừa nhận (thường là một điều không hay)','He admitted that he hadn\'t read the article.','Anh ấy thừa nhận là chưa đọc bài báo.')} it was inaccurate.</p>
       ${T('Năm 2019, một nhận định lan truyền rộng cho rằng phụ nữ độc thân, không có con là nhóm hạnh phúc nhất. Nhận định này bắt nguồn từ một khảo sát bị đọc sai, và sau đó chính tác giả đã thừa nhận là không chính xác.')}
-      <img class="slide-m" src="img/cai-wow.webp" alt="">
+      <img class="slide-m" src="/img/cai-wow.webp" alt="">
       <p class="src"><a href="https://psychcentral.com/blog/single-at-heart/2019/06/is-it-true-that-single-women-with-no-kids-are-the-happiest" target="_blank" rel="noopener">đọc trên Psych Central</a></p>`},
     {html:`<span class="step">Mẫu câu để nói</span>
       ${P('<mark>put too much emphasis on</mark> sth','quá chú trọng vào điều gì','We put too much emphasis on relationship status.','Chúng ta quá chú trọng vào tình trạng mối quan hệ.')}

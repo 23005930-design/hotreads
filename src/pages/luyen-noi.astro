@@ -1,0 +1,72 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import SpeakingBlock from '../components/SpeakingBlock.astro';
+import { getArticles, articleUrl, formatDate } from '../lib/articles';
+import { LINKS } from '../config';
+
+const articles = await getArticles();
+const [current, ...past] = articles;
+const short = (p: string) => p.replace(/^Talk for 60 seconds:\s*/i, '');
+---
+<PageLayout
+  title="Luyện nói 60 giây"
+  lead="60 giây đủ ngắn để bạn dám bắt đầu, đủ dài để nói trọn một ý: quan điểm, một lý do, một ví dụ. Nói theo khung đó vài tuần, bạn sẽ bớt bí khi ai hỏi “What do you think?”."
+>
+  <h2 class="section-title">Vì sao nói có khung?</h2>
+  <p>Khi không có khung, mình hay nói vòng vo rồi hết giờ mà chưa nói ra ý chính. Khung rất đơn giản:</p>
+  <ol>
+    <li><strong>Quan điểm</strong> ngay câu đầu.</li>
+    <li><strong>Một lý do</strong>, kèm <strong>một ví dụ</strong> của chính bạn.</li>
+    <li><strong>Chốt lại</strong> quan điểm bằng một câu.</li>
+  </ol>
+
+  {current && (
+    <div class="this-week">
+      <SpeakingBlock speaking={current.data.speaking} id="de-tuan-nay" title="Đề tuần này" explainRubric />
+      <p class="this-week__src">Đề này đi kèm bài <a href={articleUrl(current)} lang="en">{current.data.title}</a>. Đọc bài trước để có cụm từ mà dùng.</p>
+    </div>
+  )}
+
+  <h2 class="section-title">Cách gửi bài nói</h2>
+  <ol>
+    <li>Bấm giờ 60 giây, thu âm hoặc quay clip bằng điện thoại.</li>
+    <li>Chọn nơi gửi:
+      <ul>
+        <li><strong>Miễn phí:</strong> gửi vào nhóm Zalo chung, các bạn khác sẽ nghe và góp ý.</li>
+        <li><strong>Có người chữa riêng:</strong> tham gia gói thành viên, Uyên nhận xét trong 24 giờ.</li>
+      </ul>
+    </li>
+  </ol>
+  <div class="send">
+    <a class="btn btn--primary" href={LINKS.zalo} target="_blank" rel="noopener">Vào nhóm Zalo</a>
+    <a class="btn btn--secondary" href="/goi-thanh-vien">Xem gói thành viên</a>
+  </div>
+
+  {past.length > 0 && (
+    <>
+      <h2 class="section-title">Đề các tuần trước</h2>
+      <ul class="past">
+        {past.map((a) => (
+          <li>
+            <a href={`${articleUrl(a)}#thu-noi`}>
+              <span class="past__q" lang="en">{short(a.data.speaking.prompt)}</span>
+              <span class="past__meta">{formatDate(a.data.date)} · <span lang="en">{a.data.title}</span></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
+</PageLayout>
+
+<style>
+  .this-week { margin: 0 0 8px; }
+  .this-week__src { font-size: .9375rem !important; color: var(--muted); margin-top: 14px; }
+  .send { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+  .past { list-style: none; padding: 0 !important; margin: 0; border-top: 1px solid var(--ink); }
+  .past li { margin: 0 !important; border-bottom: 1px solid var(--line); }
+  .past a { display: grid; gap: 4px; padding: 14px 0; text-decoration: none; }
+  .past__q { font-weight: 700; font-style: italic; line-height: 1.45; }
+  .past a:hover .past__q { text-decoration: underline; text-decoration-color: var(--green); text-decoration-thickness: 3px; }
+  .past__meta { font-size: .875rem; color: var(--muted); }
+</style>

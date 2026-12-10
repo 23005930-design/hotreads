@@ -1,0 +1,12 @@
+---
+import StatusPage from '../components/StatusPage.astro';
+import { getArticles, articleUrl } from '../lib/articles';
+const latest = (await getArticles())[0];
+---
+<StatusPage title="Không tìm thấy trang" h1="Trang này không có ở đây." pose="wow">
+  <p>Có thể đường link bị gõ sai, hoặc trang đã được dời đi.</p>
+  <div class="status__actions">
+    {latest && <a class="btn btn--primary" href={articleUrl(latest)}>Đọc bài mới nhất</a>}
+    <a class="btn btn--secondary" href="/">Về trang chủ</a>
+  </div>
+</StatusPage>

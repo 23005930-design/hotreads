@@ -1,0 +1,43 @@
+---
+// Segmented category filter. Works with any list whose items carry data-category.
+// Usage: <FilterBar target="home-cards" />, then items inside #home-cards with data-category="deep|hot".
+import { CATEGORIES } from '../lib/articles';
+interface Props { target: string; label?: string }
+const { target, label = 'Lọc theo chuyên mục' } = Astro.props;
+const OPTIONS = [
+  { value: 'all', label: 'Tất cả' },
+  { value: 'hot', label: CATEGORIES.hot.en },
+  { value: 'deep', label: CATEGORIES.deep.en },
+];
+---
+<div class="filter" role="group" aria-label={label} data-filter={target}>
+  {OPTIONS.map((o, i) => (
+    <button type="button" data-value={o.value} aria-pressed={i === 0 ? 'true' : 'false'}>{o.label}</button>
+  ))}
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-filter]').forEach((bar) => {
+    const list = document.getElementById(bar.dataset.filter!);
+    if (!list) return;
+    const buttons = bar.querySelectorAll<HTMLButtonElement>('button');
+    buttons.forEach((b) => b.addEventListener('click', () => {
+      buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      list.dataset.active = b.dataset.value!;
+      list.dispatchEvent(new CustomEvent('filterchange', { detail: b.dataset.value }));
+    }));
+  });
+</script>
+
+<style>
+  .filter { display: inline-flex; max-width: 100%; border: 1px solid var(--ink); background: var(--white); }
+  .filter button {
+    flex: 1 1 auto; min-height: 44px; padding: 0 14px;
+    border: 0; background: var(--white); color: var(--ink);
+    font: 700 .9375rem var(--font-body); white-space: nowrap; cursor: pointer;
+  }
+  @media (max-width: 380px) { .filter button { padding: 0 10px; font-size: .875rem; } }
+  .filter button + button { border-left: 1px solid var(--ink); }
+  .filter button[aria-pressed='true'] { background: var(--ink); color: var(--white); }
+  .filter button:not([aria-pressed='true']):hover { background: var(--yellow); }
+</style>

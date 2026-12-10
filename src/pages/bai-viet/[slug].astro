@@ -1,0 +1,24 @@
+---
+import { render } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { getArticles } from '../../lib/articles';
+
+export async function getStaticPaths() {
+  const articles = await getArticles();
+  return articles.map((article) => ({
+    params: { slug: article.data.slug },
+    props: {
+      article,
+      related: articles
+        .filter((a) => a.data.category === article.data.category && a.id !== article.id)
+        .slice(0, 2),
+    },
+  }));
+}
+
+const { article, related } = Astro.props;
+const { Content, remarkPluginFrontmatter } = await render(article);
+---
+<ArticleLayout article={article} related={related} hasTranslations={!!remarkPluginFrontmatter.has_translations}>
+  <Content />
+</ArticleLayout>

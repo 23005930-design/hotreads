@@ -1,0 +1,141 @@
+---
+// 60-second speaking timer with a draining ring.
+interface Props { seconds?: number }
+const { seconds = 60 } = Astro.props;
+const R = 54;
+const C = 2 * Math.PI * R;
+---
+<div class="timer" data-timer data-seconds={seconds}>
+  <div class="timer__ring">
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <circle cx="60" cy="60" r={R} class="timer__track" />
+      <circle cx="60" cy="60" r={R} class="timer__fill" data-fill
+        stroke-dasharray={C.toFixed(2)} stroke-dashoffset="0" transform="rotate(-90 60 60)" />
+    </svg>
+    <p class="timer__time"><span data-time>{seconds}</span><span class="timer__unit">giây</span></p>
+  </div>
+  <div class="timer__actions">
+    <button type="button" class="btn btn--primary" data-toggle>Bắt đầu</button>
+    <button type="button" class="btn btn--secondary" data-restart>Làm lại</button>
+  </div>
+  <p class="visually-hidden" aria-live="assertive" data-announce></p>
+  <div class="timer__confetti" aria-hidden="true" data-confetti></div>
+</div>
+
+<script>
+  const COLORS = ['#f5a9b8', '#ffe382', '#d4e97c', '#1f2f5c'];
+
+  document.querySelectorAll<HTMLElement>('[data-timer]').forEach((root) => {
+    const total = Number(root.dataset.seconds) || 60;
+    const fill = root.querySelector<SVGCircleElement>('[data-fill]')!;
+    const timeEl = root.querySelector('[data-time]')!;
+    const toggle = root.querySelector<HTMLButtonElement>('[data-toggle]')!;
+    const restart = root.querySelector<HTMLButtonElement>('[data-restart]')!;
+    const announce = root.querySelector('[data-announce]')!;
+    const confetti = root.querySelector<HTMLElement>('[data-confetti]')!;
+    const C = Number(fill.getAttribute('stroke-dasharray'));
+
+    let remainingMs = total * 1000;
+    let lastTick = 0;
+    let raf = 0;
+    let state: 'idle' | 'running' | 'paused' | 'done' = 'idle';
+
+    const render = () => {
+      const left = Math.max(0, remainingMs) / 1000;
+      timeEl.textContent = String(Math.ceil(left));
+      fill.style.strokeDashoffset = String(C * (1 - left / total));
+      root.classList.toggle('is-last', left <= 10 && left > 0);
+    };
+
+    const setLabel = () => {
+      toggle.textContent = state === 'running' ? 'Tạm dừng' : state === 'paused' ? 'Tiếp tục' : 'Bắt đầu';
+      toggle.disabled = state === 'done';
+    };
+
+    const burst = () => {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      confetti.innerHTML = '';
+      for (let i = 0; i < 28; i++) {
+        const s = document.createElement('span');
+        s.style.background = COLORS[i % COLORS.length];
+        s.style.setProperty('--x', `${(Math.random() - 0.5) * 260}px`);
+        s.style.setProperty('--y', `${-60 - Math.random() * 140}px`);
+        s.style.setProperty('--r', `${Math.random() * 540 - 270}deg`);
+        s.style.animationDelay = `${Math.random() * 120}ms`;
+        confetti.appendChild(s);
+      }
+      setTimeout(() => (confetti.innerHTML = ''), 1600);
+    };
+
+    const tick = (now: number) => {
+      remainingMs -= now - lastTick;
+      lastTick = now;
+      render();
+      if (remainingMs <= 0) {
+        state = 'done';
+        setLabel();
+        announce.textContent = 'Hết 60 giây!';
+        root.classList.add('is-done');
+        burst();
+        restart.focus();
+        return;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+
+    toggle.addEventListener('click', () => {
+      if (state === 'running') {
+        state = 'paused';
+        cancelAnimationFrame(raf);
+      } else {
+        state = 'running';
+        root.classList.remove('is-done');
+        announce.textContent = '';
+        lastTick = performance.now();
+        raf = requestAnimationFrame(tick);
+      }
+      setLabel();
+    });
+
+    restart.addEventListener('click', () => {
+      cancelAnimationFrame(raf);
+      remainingMs = total * 1000;
+      state = 'idle';
+      root.classList.remove('is-done');
+      announce.textContent = '';
+      render();
+      setLabel();
+    });
+
+    render();
+  });
+</script>
+
+<style>
+  .timer { position: relative; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .timer__ring { position: relative; width: 180px; height: 180px; }
+  .timer__ring svg { width: 100%; height: 100%; }
+  .timer__track { fill: var(--white); stroke: var(--line); stroke-width: 10; }
+  .timer__fill { fill: none; stroke: var(--pink); stroke-width: 10; transition: stroke .3s; }
+  .timer.is-last .timer__fill { stroke: var(--ink); }
+  .timer__time {
+    position: absolute; inset: 0; margin: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: var(--font-display); font-weight: 650; font-variation-settings: "SOFT" 100;
+    font-size: 3.2rem; line-height: 1; font-variant-numeric: tabular-nums;
+  }
+  .timer__unit { font-family: var(--font-body); font-size: .875rem; font-weight: 500; color: var(--muted); margin-top: 4px; }
+  .timer__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .timer__actions .btn { min-width: 128px; }
+  .timer__actions .btn:disabled { opacity: .45; cursor: default; }
+  .timer__confetti { position: absolute; left: 50%; top: 90px; width: 0; height: 0; pointer-events: none; }
+  .timer__confetti :global(span) {
+    position: absolute; width: 8px; height: 12px; border: 1px solid var(--ink);
+    animation: confetti 1.2s cubic-bezier(.2,.7,.3,1) forwards;
+  }
+  @keyframes confetti {
+    0% { transform: translate(0, 0) rotate(0); opacity: 1; }
+    70% { opacity: 1; }
+    100% { transform: translate(var(--x), calc(var(--y) + 220px)) rotate(var(--r)); opacity: 0; }
+  }
+</style>

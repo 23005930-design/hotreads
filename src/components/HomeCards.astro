@@ -1,0 +1,96 @@
+---
+// "Tuần này có gì đáng bàn?": newest article as a featured card, then up to 3 more.
+// Filtering happens on the client; the first visible card is always the featured one.
+import CategoryPill from './CategoryPill.astro';
+import Mascot from './Mascot.astro';
+import { articleUrl, type Article } from '../lib/articles';
+interface Props { articles: Article[]; id?: string; max?: number }
+const { articles, id = 'home-cards', max = 4 } = Astro.props;
+---
+<div class="hc" id={id} data-active="all" data-max={max}>
+  {articles.map((a, i) => (
+    <article class:list={['hc__card', { 'is-featured': i === 0 }]} data-category={a.data.category} hidden={i >= max}>
+      <a class="hc__link" href={articleUrl(a)}>
+        <div class="hc__img">
+          <img src={a.data.cover.src.replace('w=1600', i === 0 ? 'w=1200' : 'w=800')} alt={a.data.cover.alt}
+               width="1200" height="675" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+        </div>
+        <div class:list={['hc__body', `hc__body--${a.data.category}`]}>
+          <CategoryPill category={a.data.category} />
+          <h3 class="hc__title" lang="en">{a.data.title}</h3>
+          <p class="hc__sub">{a.data.subtitle_vi}</p>
+          <p class="hc__meta">
+            <span class="hc__level">{a.data.level}</span>
+            <span>{a.data.read_minutes} phút đọc · {a.data.phrases.length} cụm từ · Nói 60 giây</span>
+          </p>
+          <div class="hc__foot"><span class="hc__cta">Đọc bài <span aria-hidden="true">→</span></span></div>
+        </div>
+      </a>
+    </article>
+  ))}
+  <div class="hc__empty" hidden data-empty>
+    <Mascot pose="head" class="hc__empty-mascot" />
+    <p>Bài đầu tiên của chuyên mục này đang được viết. Hẹn bạn sớm nhé!</p>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.hc').forEach((list) => {
+    const max = Number(list.dataset.max) || 4;
+    const cards = [...list.querySelectorAll<HTMLElement>('.hc__card')];
+    const empty = list.querySelector<HTMLElement>('[data-empty]')!;
+    list.addEventListener('filterchange', ((e: CustomEvent<string>) => {
+      const cat = e.detail;
+      let shown = 0;
+      cards.forEach((c) => {
+        const match = cat === 'all' || c.dataset.category === cat;
+        const show = match && shown < max;
+        c.hidden = !show;
+        c.classList.toggle('is-featured', show && shown === 0);
+        if (show) shown++;
+      });
+      empty.hidden = shown > 0;
+    }) as EventListener);
+  });
+</script>
+
+<style>
+  .hc { display: grid; gap: 20px; }
+  @media (min-width: 768px) { .hc { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) { .hc { grid-template-columns: repeat(3, 1fr); } }
+  .hc__card[hidden], .hc__empty[hidden] { display: none; }
+
+  .hc__card { background: var(--white); border: 1px solid var(--ink); }
+  .hc__link { display: flex; flex-direction: column; height: 100%; text-decoration: none; }
+  .hc__img { aspect-ratio: 16 / 9; overflow: hidden; background: var(--line); border-bottom: 1px solid var(--ink); }
+  .hc__img img { width: 100%; height: 100%; object-fit: cover; }
+  .hc__body { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px 14px; flex: 1; background: var(--white); }
+  .hc__title { font-size: 1.45rem; margin: 6px 0 0; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .hc__link:hover .hc__title, .hc__link:focus-visible .hc__title { text-decoration-line: underline; }
+  .hc__sub { margin: 0; color: var(--muted); font-size: .9375rem; }
+  .hc__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 4px 0 0; font-size: .8125rem; color: var(--muted); }
+  .hc__level { background: var(--ink); color: var(--white); font-weight: 700; padding: 1px 7px; }
+  .hc__foot { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; }
+  .hc__cta { font-weight: 700; font-size: .9375rem; }
+
+  /* Featured: full width; on desktop the title sits on a coloured panel overlapping the image */
+  .hc__card.is-featured { grid-column: 1 / -1; }
+  .hc__card.is-featured .hc__title { font-size: clamp(1.7rem, 5vw, 2.4rem); }
+  .hc__card.is-featured .hc__body--deep { background: var(--green); }
+  .hc__card.is-featured .hc__body--hot { background: var(--pink); }
+  .hc__card.is-featured .hc__sub, .hc__card.is-featured .hc__meta { color: var(--ink); }
+  .hc__card.is-featured .hc__foot { border-top-color: rgba(31, 47, 92, .25); }
+  @media (min-width: 900px) {
+    .hc__card.is-featured { border: 0; background: none; }
+    .hc__card.is-featured .hc__link { display: grid; grid-template-columns: 7fr 5fr; align-items: center; }
+    .hc__card.is-featured .hc__img { grid-column: 1 / 3; grid-row: 1; width: 72%; border: 1px solid var(--ink); }
+    .hc__card.is-featured .hc__body {
+      grid-column: 2; grid-row: 1; position: relative; z-index: 1;
+      border: 1px solid var(--ink); padding: 26px 28px 20px; margin-left: -8%;
+    }
+  }
+
+  .hc__empty { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; padding: 20px; border: 1px dashed var(--ink); background: var(--white); }
+  .hc__empty p { margin: 0; font-weight: 500; }
+  .hc__empty :global(.hc__empty-mascot) { width: 64px; flex: none; }
+</style>

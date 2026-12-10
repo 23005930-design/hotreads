@@ -1,0 +1,28 @@
+---
+import { LINKS } from '../config';
+import Mascot from './Mascot.astro';
+---
+<section class="email-cta" id="nhan-bai-moi" aria-labelledby="email-cta-title">
+  <div class="email-cta__inner">
+    <h2 id="email-cta-title" class="section-title">Nhận bài mới mỗi tuần</h2>
+    <p>Mỗi tuần một bài đọc, năm cụm từ để nói và một đề 60 giây, gửi thẳng vào hộp thư của bạn.</p>
+    <div class="email-cta__actions">
+      <a class="btn btn--primary" href={LINKS.emailForm} target="_blank" rel="noopener">Đăng ký nhận bài</a>
+      <a class="btn btn--secondary" href={LINKS.zalo} target="_blank" rel="noopener">Vào nhóm Zalo</a>
+    </div>
+    <p class="email-cta__note">Không spam. Huỷ bất cứ lúc nào.</p>
+  </div>
+  <Mascot pose="wave" class="email-cta__mascot" />
+</section>
+
+<style>
+  .email-cta { position: relative; background: var(--yellow); border: 1px solid var(--ink); overflow: hidden; }
+  .email-cta :global(.email-cta__mascot) { position: absolute; right: 10px; bottom: 10px; width: 84px; }
+  .email-cta__note { max-width: calc(100% - 90px); }
+  @media (min-width: 768px) { .email-cta :global(.email-cta__mascot) { width: 150px; right: 36px; bottom: 50%; transform: translateY(50%); } .email-cta__note { max-width: none; } .email-cta__inner { padding-right: 210px; } }
+  .email-cta__inner { padding: 28px 20px; max-width: 640px; }
+  @media (min-width: 768px) { .email-cta__inner { padding: 40px 44px; } }
+  .email-cta h2 { font-size: clamp(1.6rem, 5vw, 2.2rem); }
+  .email-cta__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+  .email-cta__note { margin: 14px 0 0; font-size: .875rem; color: var(--ink); }
+</style>

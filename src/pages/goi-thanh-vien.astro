@@ -1,0 +1,72 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import Mascot from '../components/Mascot.astro';
+import { LINKS } from '../config';
+
+const formReady = LINKS.interestForm !== '#';
+const PERKS = [
+  'Mỗi tuần gửi 1 bài nói 60 giây theo đề của tuần.',
+  'Nhận nhận xét riêng trong 24 giờ (trừ Chủ nhật), chấm theo 4 tiêu chí.',
+  'Một lỗi ưu tiên cần sửa và một câu nói lại mẫu cho bạn.',
+  'Bảng điểm theo tuần để thấy mình tiến bộ.',
+  'Nhóm Zalo riêng cho thành viên.',
+];
+const FAQ = [
+  ['Mình ở trình độ nào thì hợp?', 'Từ khoảng IELTS 6.0. Bạn hiểu được bài đọc nhưng hay bí khi phải tự nói.'],
+  ['Gửi bài nói bằng cách nào?', 'Thu bằng điện thoại, gửi voice hoặc clip vào nhóm Zalo thành viên.'],
+  ['Tuần đó mình bận không gửi thì sao?', 'Không sao, đề cũ vẫn gửi được trong tháng.'],
+  ['Thanh toán thế nào?', 'Khi mở gói, bạn chuyển khoản qua mã VietQR. Hiện tại chưa thu tiền.'],
+];
+---
+<PageLayout title="Chữa bài nói hằng tuần" lead="Bạn nói, Uyên nghe và chữa. Mỗi tuần một bài, nhận xét riêng cho bạn.">
+  <section class="price" aria-labelledby="price-title">
+    <h2 id="price-title" class="visually-hidden">Giá và quyền lợi</h2>
+    <Mascot pose="wave" class="price__mascot" />
+    <p class="price__amount"><strong>99.000đ</strong> / tháng</p>
+    <p class="price__note">Giá thử nghiệm. Tháng đầu nhận tối đa 15 bạn.</p>
+    <ul class="price__list">
+      {PERKS.map((p) => <li>{p}</li>)}
+    </ul>
+    {formReady
+      ? <a class="btn btn--primary price__btn" href={LINKS.interestForm} target="_blank" rel="noopener">Tôi quan tâm</a>
+      : <span class="btn btn--primary price__btn is-disabled" aria-disabled="true">Tôi quan tâm</span>}
+    <p class="price__after">Hiện chưa thu tiền. Bạn để lại email, khi mở gói mình báo bạn đầu tiên.</p>
+  </section>
+
+  <h2 class="section-title">Câu hỏi thường gặp</h2>
+  <div class="faq">
+    {FAQ.map(([q, a]) => (
+      <details class="faq__item">
+        <summary>{q}</summary>
+        <p>{a}</p>
+      </details>
+    ))}
+  </div>
+</PageLayout>
+
+<style>
+  .price { position: relative; background: var(--white); border: 1px solid var(--ink); padding: 24px 20px; }
+  @media (min-width: 768px) { .price { padding: 32px 36px; } }
+  .price :global(.price__mascot) { position: absolute; top: -48px; right: 12px; width: 84px; }
+  .price__amount { font-size: 1.1rem !important; margin: 0; }
+  .price__amount strong {
+    font-family: var(--font-display); font-weight: 650; font-variation-settings: "SOFT" 100;
+    font-size: clamp(2.4rem, 9vw, 3.2rem); line-height: 1;
+    background-image: var(--marker); padding: 0 .08em;
+  }
+  .price__note { font-size: .875rem !important; color: var(--muted); margin: 6px 0 18px; }
+  .price__list { margin: 0 0 24px; }
+  .price__btn.is-disabled { opacity: .45; cursor: not-allowed; pointer-events: none; }
+  .price__after { font-size: .9375rem !important; color: var(--muted); margin: 12px 0 0; }
+  .faq { border-top: 1px solid var(--ink); }
+  .faq__item { border-bottom: 1px solid var(--line); }
+  .faq__item summary {
+    list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    min-height: 56px; padding: 12px 0; font-weight: 700; font-size: 1.0625rem;
+  }
+  .faq__item summary::-webkit-details-marker { display: none; }
+  .faq__item summary::after { content: '+'; font-size: 1.5rem; font-weight: 500; flex: none; transition: transform .2s; }
+  .faq__item[open] summary::after { transform: rotate(45deg); }
+  .faq__item p { margin: 0 0 16px; }
+  @media (prefers-reduced-motion: reduce) { .faq__item summary::after { transition: none; } }
+</style>

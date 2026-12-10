@@ -1,0 +1,110 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import FilterBar from '../../components/FilterBar.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import Mascot from '../../components/Mascot.astro';
+import { getArticles } from '../../lib/articles';
+
+const articles = await getArticles(); // newest first
+const LEVELS = ['B1', 'B2', 'C1'];
+const PAGE = 9;
+---
+<PageLayout title="Tất cả bài viết" lead="Mỗi bài một chủ đề ai cũng có ý kiến, kèm 5 cụm từ để nói và một đề 60 giây." width="wide">
+  <div class="tools">
+    <FilterBar target="all-cards" />
+    <div class="tools__row">
+      <label class="visually-hidden" for="level">Trình độ</label>
+      <select id="level" class="tools__select" data-level-filter>
+        <option value="all">Tất cả trình độ</option>
+        {LEVELS.map((l) => <option value={l}>{l}</option>)}
+      </select>
+      <label class="visually-hidden" for="q">Tìm bài viết</label>
+      <input id="q" class="tools__search" type="search" placeholder="Tìm theo tiêu đề…" autocomplete="off" data-search />
+    </div>
+  </div>
+
+  <p class="count" aria-live="polite" data-count></p>
+
+  <div class="grid" id="all-cards" data-page={PAGE}>
+    {articles.map((a) => (
+      <div class="grid__item" data-category={a.data.category} data-level={a.data.level}
+           data-text={`${a.data.title} ${a.data.subtitle_vi}`.toLowerCase()}>
+        <ArticleCard article={a} headingLevel="h2" />
+      </div>
+    ))}
+  </div>
+
+  <div class="empty" hidden data-empty>
+    <Mascot pose="head" class="empty__mascot" />
+    <p data-empty-text>Bài đầu tiên của chuyên mục này đang được viết. Hẹn bạn sớm nhé!</p>
+  </div>
+
+  <div class="more"><button type="button" class="btn btn--secondary" hidden data-more>Xem thêm</button></div>
+</PageLayout>
+
+<script>
+  const list = document.getElementById('all-cards')!;
+  const items = [...list.querySelectorAll<HTMLElement>('.grid__item')];
+  const level = document.querySelector<HTMLSelectElement>('[data-level-filter]')!;
+  const search = document.querySelector<HTMLInputElement>('[data-search]')!;
+  const more = document.querySelector<HTMLButtonElement>('[data-more]')!;
+  const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+  const emptyText = document.querySelector<HTMLElement>('[data-empty-text]')!;
+  const count = document.querySelector<HTMLElement>('[data-count]')!;
+  const PAGE = Number(list.dataset.page) || 9;
+  let cat = 'all';
+  let limit = PAGE;
+
+  // strip Vietnamese accents so "dau kho" finds "đau khổ"
+  const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
+
+  const apply = () => {
+    const q = norm(search.value.trim());
+    const matches = items.filter((el) =>
+      (cat === 'all' || el.dataset.category === cat) &&
+      (level.value === 'all' || el.dataset.level === level.value) &&
+      (!q || norm(el.dataset.text!).includes(q)));
+    items.forEach((el) => (el.hidden = true));
+    matches.slice(0, limit).forEach((el) => (el.hidden = false));
+    more.hidden = matches.length <= limit;
+    empty.hidden = matches.length > 0;
+    emptyText.textContent = q || level.value !== 'all'
+      ? 'Chưa có bài nào khớp. Thử bỏ bớt bộ lọc nhé.'
+      : 'Bài đầu tiên của chuyên mục này đang được viết. Hẹn bạn sớm nhé!';
+    count.textContent = `${matches.length} bài`;
+  };
+  const reset = () => { limit = PAGE; apply(); };
+
+  list.addEventListener('filterchange', ((e: CustomEvent<string>) => { cat = e.detail; reset(); }) as EventListener);
+  level.addEventListener('change', reset);
+  search.addEventListener('input', reset);
+  more.addEventListener('click', () => {
+    const first = items.filter((el) => !el.hidden).length;
+    limit += PAGE; apply();
+    items.filter((el) => !el.hidden)[first]?.querySelector('a')?.focus();
+  });
+  apply();
+</script>
+
+<style>
+  .tools { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; justify-content: space-between; }
+  .tools__row { display: flex; gap: 12px; flex: 1 1 320px; min-width: 0; max-width: 100%; justify-content: flex-end; }
+  .tools__select, .tools__search {
+    min-height: 44px; border: 1px solid var(--ink); border-radius: 0; background: var(--white);
+    color: var(--ink); font: 500 1rem var(--font-body); padding: 0 12px;
+  }
+  .tools__select { flex: none; }
+  .tools__search { flex: 1 1 auto; min-width: 0; max-width: 320px; }
+  @media (max-width: 599px) { .tools__row { justify-content: stretch; } .tools__search { max-width: none; } }
+  .count { font-size: .875rem; color: var(--muted); margin: 18px 0 12px; }
+  .grid { display: grid; gap: 20px; }
+  @media (min-width: 768px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+  .grid__item[hidden], .empty[hidden], .more [hidden] { display: none; }
+  .grid__item { display: flex; }
+  .grid__item > :global(*) { flex: 1; }
+  .empty { display: flex; align-items: center; gap: 16px; padding: 20px; border: 1px dashed var(--ink); background: var(--white); }
+  .empty p { margin: 0; font-weight: 500; }
+  .empty :global(.empty__mascot) { width: 64px; flex: none; }
+  .more { text-align: center; margin-top: 28px; }
+</style>

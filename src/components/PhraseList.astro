@@ -1,0 +1,52 @@
+---
+import type { Article } from '../lib/articles';
+interface Props { phrases: Article['data']['phrases'] }
+const { phrases } = Astro.props;
+---
+<section class="phrases" aria-labelledby="phrases-title">
+  <h2 id="phrases-title" class="section-title">{phrases.length} cụm để nói</h2>
+  <p class="phrases__hint">Chạm vào một dòng để xem cụm đó nằm ở đâu trong bài.</p>
+  <ol class="phrases__list">
+    {phrases.map((p) => (
+      <li>
+        <button type="button" class="phrases__row" data-goto={p.key}>
+          <span class="phrases__phrase"><span class="mark">{p.phrase}</span></span>
+          <span class="phrases__meaning">{p.meaning_vi}</span>
+          <span class="phrases__sentence" lang="en">“{p.sentence_in_text}”</span>
+        </button>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-goto]').forEach((row) => {
+    row.addEventListener('click', () => {
+      const target = document.querySelector<HTMLElement>(`.article-body .gloss[data-key="${row.dataset.goto}"]`);
+      if (!target) return;
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+      target.classList.add('is-flash');
+      setTimeout(() => target.classList.remove('is-flash'), 1600);
+      target.focus({ preventScroll: true });
+    });
+  });
+</script>
+
+<style>
+  .phrases__hint { color: var(--muted); font-size: .9375rem; }
+  .phrases__list { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--ink); }
+  .phrases__list li { border-bottom: 1px solid var(--line); }
+  .phrases__row {
+    display: grid; gap: 4px; width: 100%; text-align: left;
+    padding: 14px 4px; background: none; border: 0; color: inherit; font: inherit; cursor: pointer;
+  }
+  .phrases__row:hover { background: rgba(255, 227, 130, .35); }
+  @media (min-width: 768px) {
+    .phrases__row { grid-template-columns: minmax(180px, 1fr) 1.2fr; column-gap: 24px; padding: 16px 8px; }
+    .phrases__sentence { grid-column: 2; }
+  }
+  .phrases__phrase { font-weight: 700; font-size: 1.0625rem; }
+  .phrases__meaning { font-weight: 500; }
+  .phrases__sentence { color: var(--muted); font-size: .9375rem; font-style: normal; }
+</style>
