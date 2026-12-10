@@ -78,7 +78,7 @@ const { articles, id = 'home-cards', max = 4 } = Astro.props;
   .hc__card.is-featured .hc__title { font-size: clamp(1.7rem, 5vw, 2.4rem); }
   .hc__card.is-featured .hc__body--deep { background: var(--green); }
   .hc__card.is-featured .hc__body--hot { background: var(--pink); }
-  .hc__card.is-featured .hc__sub, .hc__card.is-featured .hc__meta { color: var(--ink); }
+  .hc__card.is-featured .hc__sub, .hc__card.is-featured .hc__meta, .hc__card.is-featured :global(.cat__vi) { color: var(--ink); }
   .hc__card.is-featured .hc__foot { border-top-color: rgba(31, 47, 92, .25); }
   @media (min-width: 900px) {
     .hc__card.is-featured { border: 0; background: none; }

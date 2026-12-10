@@ -32,6 +32,8 @@ const ogImage = new URL(image, SITE.url).href;
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    <!-- Article covers come from Unsplash: open the connection early -->
+    <link rel="preconnect" href="https://images.unsplash.com" />
     {noindex && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#fffaf0" />
 

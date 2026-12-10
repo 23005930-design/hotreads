@@ -12,6 +12,12 @@ import { formatDate, type Article } from '../lib/articles';
 interface Props { article: Article; related: Article[]; hasTranslations: boolean }
 const { article, related, hasTranslations } = Astro.props;
 const d = article.data;
+
+// Unsplash covers can be fetched at any width: phones get a small file, big screens the full one.
+const sized = (w: number) => d.cover.src.replace(/([?&])w=\d+/, `$1w=${w}`);
+const coverSrcset = /images\.unsplash\.com/.test(d.cover.src) && /[?&]w=\d+/.test(d.cover.src)
+  ? [640, 960, 1280, 1600].map((w) => `${sized(w)} ${w}w`).join(', ')
+  : undefined;
 ---
 <BaseLayout title={d.title} description={d.subtitle_vi} image={d.cover.src} type="article">
   <div class="progress" aria-hidden="true" data-progress><span></span></div>
@@ -46,7 +52,7 @@ const d = article.data;
     </header>
 
     <figure class="cover wrap-cover">
-      <img src={d.cover.src} alt={d.cover.alt} width="1600" height="900" fetchpriority="high" decoding="async" />
+      <img src={d.cover.src} srcset={coverSrcset} sizes="(min-width: 960px) 880px, 100vw" alt={d.cover.alt} width="1600" height="900" fetchpriority="high" decoding="async" />
       <figcaption>{d.cover.caption && <>{d.cover.caption} · </>}Ảnh: {d.cover.credit}</figcaption>
     </figure>
 
@@ -89,6 +95,12 @@ const d = article.data;
 </BaseLayout>
 
 <script>
+  // Links to other sites open in a new tab, so readers keep their place in the article
+  document.querySelectorAll<HTMLAnchorElement>('[data-article-body] a[href^="http"]').forEach((a) => {
+    a.target = '_blank';
+    a.rel = 'noopener';
+  });
+
   // Reading progress bar, sitting right under the sticky header
   const bar = document.querySelector<HTMLElement>('[data-progress]');
   const fill = bar?.querySelector('span');

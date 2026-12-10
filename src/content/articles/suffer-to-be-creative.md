@@ -33,7 +33,7 @@ phrases:
     meaning_vi: "mình không phải kiểu người ___"
     example_en: "I'm not really the morning type."
     example_vi: "Mình không phải kiểu người dậy sớm."
-    sentence_in_text: "And if you have ever said \"I'm not really the creative type,\" this picture is probably part of the reason."
+    sentence_in_text: "So next time you feel 'not tortured enough' to make something, or catch yourself saying 'I'm not really the creative type', ask a smaller question: what did I notice today that was new to me?"
   - key: some-truth
     phrase: "There's some truth to sth, but…"
     base: "There's some truth to sth, but…"
@@ -142,15 +142,13 @@ footnote: null
 
 We all grow up with the [[stereotype|stereotype]] of the tortured artist: Van Gogh and his ear, or Ariana Grande's album 'Thank U, Next' doing numbers on the charts, though released during the darkest time in her life. [[Presumably|presumably]], we [[associate|associate]] the artist image with a 'bleeding heart' that makes them [[oversensitive|oversensitive]] and [[fragile|fragile]], laying the foundation for them to create arts that move the hearts of billions of people.
 
-And if you have ever said "{{I'm not really the creative type|not-the-type}}," this picture is probably part of the reason.
-
 ![Vincent van Gogh, Dr Paul Gachet (1890). Oil on canvas, Musée d'Orsay, Paris. Public domain, via Wikimedia Commons.](/img/articles/van-gogh-dr-gachet.jpg)
 
 So, the lesson sounds simple: if you want to be creative, a little madness does help!
 
 Yet, fortunately (I guess), two writers I read this month say the evidence points the other way.
 
-James C. Kaufman, a psychologist who studies creativity, calls this the mad genius myth. Many of the studies behind it have serious [[flaws|flaw]], he says, and even the better ones show a link, not a cause. {{Just because two things show up together doesn't mean|just-because}} one causes the other. My guess is that we remember the famous [[tragic|tragic]] cases and forget the millions of designers, scientists and engineers who live quiet, [[ordinary|ordinary]] lives.
+James C. Kaufman, a psychologist who studies creativity, calls this the ['mad genius' stereotype](https://aeon.co/essays/you-can-be-truly-creative-if-you-let-go-of-your-assumptions). Many of the studies behind it have serious [[flaws|flaw]], he says, and even the better ones show a link, not a cause. {{Just because two things show up together doesn't mean|just-because}} one causes the other. My guess is that we remember the famous [[tragic|tragic]] cases and forget the millions of designers, scientists and engineers who live quiet, [[ordinary|ordinary]] lives.
 
 Data wise, David Epstein points to a Swedish study that followed 1.2 million people over 40 years. People in creative jobs, in art and in science, were less likely than others to be diagnosed with depression, anxiety or schizophrenia, or to have problems with alcohol and drugs. Bipolar disorder was the one exception, and the effect was small. Writers were {{the exception, not the rule|exception-not-rule}}, with higher risk across several conditions.
 
@@ -160,4 +158,4 @@ Kaufman's bigger point worth noticing is that the myth does harm. If you believe
 
 In his Four C model, creativity starts with mini-c: an idea that is new to you, like coming up with a fix for a wobbly chair. I had my own mini-c moment when I {{came up with|come-up-with}} a way to put my hair up in a bun using a pen, since there was no hair tie around. Seen this way, creativity is less a gift of suffering and more a habit of noticing.
 
-So next time you feel 'not tortured enough' to make something, ask a smaller question: what did I notice today that was new to me?
+So next time you feel 'not tortured enough' to make something, or catch yourself saying '{{I'm not really the creative type|not-the-type}}', ask a smaller question: what did I notice today that was new to me?
