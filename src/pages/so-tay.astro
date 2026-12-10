@@ -1,0 +1,228 @@
+---
+// "Sổ tay của tôi": every note and saved phrase, grouped by article.
+// The notebook lives in this browser only, so the page fills itself in with JavaScript.
+import PageLayout from '../layouts/PageLayout.astro';
+import Mascot from '../components/Mascot.astro';
+---
+<PageLayout title="Sổ tay của tôi" lead="Mọi ghi chú và cụm từ bạn đã lưu, gom theo từng bài." noindex width="narrow">
+  <Mascot pose="think" class="st-mascot" eager slot="head-art" />
+
+  <div class="st-tools" data-st-tools hidden>
+    <label class="st-search">
+      <span class="visually-hidden">Tìm trong sổ</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M16.5 16.5 21 21" stroke="currentColor" stroke-width="2.5"/></svg>
+      <input type="search" placeholder="Tìm cụm từ, nghĩa, ghi chú…" data-st-q />
+    </label>
+    <div class="st-actions">
+      <button type="button" class="btn btn--secondary btn--small" data-st-copy>Copy hết</button>
+      <button type="button" class="btn btn--secondary btn--small" data-st-download>Tải về (.txt)</button>
+    </div>
+    <p class="st-msg" aria-live="polite" data-st-msg></p>
+  </div>
+
+  <div data-st-list></div>
+
+  <div class="st-empty" data-st-empty hidden>
+    <p><strong>Sổ còn trống.</strong></p>
+    <p>Mở một bài, bấm <strong>+ Sổ tay</strong> trong thẻ giải nghĩa, hoặc bôi đen một câu rồi bấm <strong>Ghi vào sổ</strong>. Mọi thứ sẽ hiện ở đây.</p>
+    <p><a class="btn btn--primary" href="/bai-viet">Chọn một bài để đọc</a></p>
+  </div>
+
+  <p class="st-note">Sổ tay lưu ngay trên trình duyệt của máy này, không gửi đi đâu. Đổi máy hoặc xoá dữ liệu trình duyệt thì sổ sẽ mất, nên thỉnh thoảng bạn bấm <strong>Tải về</strong> để giữ một bản.</p>
+</PageLayout>
+
+<script>
+  import { load, onChange, removeItem, type SavedItem } from '../lib/notebook';
+
+  const list = document.querySelector<HTMLElement>('[data-st-list]')!;
+  const empty = document.querySelector<HTMLElement>('[data-st-empty]')!;
+  const tools = document.querySelector<HTMLElement>('[data-st-tools]')!;
+  const q = document.querySelector<HTMLInputElement>('[data-st-q]')!;
+  const msg = document.querySelector<HTMLElement>('[data-st-msg]')!;
+
+  // Accent-insensitive search: "nghi ra" finds "nghĩ ra"
+  const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
+
+  type Group = { slug: string; title: string; note: string; items: SavedItem[]; last: number };
+  const groups = (): Group[] => {
+    const nb = load();
+    const map = new Map<string, Group>();
+    const get = (slug: string, title: string) => {
+      if (!map.has(slug)) map.set(slug, { slug, title, note: '', items: [], last: 0 });
+      return map.get(slug)!;
+    };
+    Object.entries(nb.notes).forEach(([slug, n]) => { const g = get(slug, n.articleTitle); g.note = n.text; g.last = Math.max(g.last, n.updatedAt); });
+    nb.items.forEach((i) => { const g = get(i.slug, i.articleTitle); g.items.push(i); g.last = Math.max(g.last, i.savedAt); });
+    return [...map.values()].sort((a, b) => b.last - a.last);
+  };
+
+  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text = '') => {
+    const e = document.createElement(tag); e.className = cls; if (text) e.textContent = text; return e;
+  };
+
+  const render = () => {
+    const all = groups();
+    const term = fold(q.value.trim());
+    tools.hidden = all.length === 0;
+    empty.hidden = all.length > 0;
+    const matches = (s: string) => !term || fold(s).includes(term);
+
+    const sections = all.map((g) => {
+      const items = g.items.filter((i) => matches(`${i.title} ${i.meaning} ${i.example}`));
+      const showNote = g.note && matches(g.note);
+      if (term && !items.length && !showNote && !matches(g.title)) return null;
+
+      const sec = el('section', 'st-group');
+      const h = el('h2', 'st-group__title');
+      const a = el('a', '', g.title); a.href = `/bai-viet/${g.slug}`; a.lang = 'en';
+      h.append(a); sec.append(h);
+
+      if (g.note && (showNote || !term)) {
+        const n = el('div', 'st-group__note');
+        n.append(el('p', 'st-label', 'Ghi chú'), el('p', 'st-group__note-text', g.note));
+        sec.append(n);
+      }
+      const shown = term ? items : g.items;
+      if (shown.length) {
+        const ul = el('ul', 'st-items');
+        shown.forEach((i) => {
+          const li = el('li', `st-item${i.kind === 'quote' ? ' is-quote' : ''}`);
+          const t = el('p', 'st-item__title', i.title); t.lang = 'en';
+          li.append(t);
+          if (i.meaning) li.append(el('p', 'st-item__meaning', i.meaning));
+          if (i.example) { const ex = el('p', 'st-item__ex', i.example); ex.lang = 'en'; li.append(ex); }
+          const x = el('button', 'st-item__remove', 'Xoá') as HTMLButtonElement;
+          x.type = 'button';
+          x.setAttribute('aria-label', `Xoá "${i.title.slice(0, 40)}" khỏi sổ`);
+          x.addEventListener('click', () => removeItem(i.id));
+          li.append(x);
+          ul.append(li);
+        });
+        sec.append(ul);
+      }
+      return sec;
+    }).filter(Boolean) as HTMLElement[];
+
+    if (term && sections.length === 0) {
+      list.replaceChildren(el('p', 'st-none', 'Không tìm thấy gì khớp. Thử gõ ít chữ hơn nhé.'));
+    } else {
+      list.replaceChildren(...sections);
+    }
+  };
+
+  // Plain-text copy of the whole notebook, for Notes, Zalo "Cloud của tôi", anywhere
+  const asText = () => {
+    const d = new Date();
+    const lines = [`HotReads · Sổ tay (${d.toLocaleDateString('vi-VN')})`, ''];
+    groups().forEach((g) => {
+      lines.push(`== ${g.title} ==`, `hotreads.vercel.app/bai-viet/${g.slug}`);
+      if (g.note) lines.push('', 'Ghi chú:', g.note);
+      const words = g.items.filter((i) => i.kind !== 'quote');
+      const quotes = g.items.filter((i) => i.kind === 'quote');
+      if (words.length) {
+        lines.push('', 'Cụm từ:');
+        words.forEach((i) => { lines.push(`- ${i.title}: ${i.meaning}`); if (i.example) lines.push(`  ${i.example}`); });
+      }
+      if (quotes.length) {
+        lines.push('', 'Câu đã lưu:');
+        quotes.forEach((i) => lines.push(`- "${i.title}"`));
+      }
+      lines.push('', '');
+    });
+    return lines.join('\n').trim() + '\n';
+  };
+
+  const say = (text: string) => { msg.textContent = text; window.setTimeout(() => { if (msg.textContent === text) msg.textContent = ''; }, 3000); };
+
+  // Older in-app browsers (Zalo, Facebook) may block the clipboard API: fall back to a hidden textarea
+  const legacyCopy = (text: string) => {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+    document.body.append(ta); ta.select(); ta.setSelectionRange(0, text.length);
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch { ok = false; }
+    ta.remove();
+    return ok;
+  };
+  document.querySelector('[data-st-copy]')?.addEventListener('click', async () => {
+    const text = asText();
+    let ok = false;
+    try {
+      // Some browsers never answer the clipboard request: give up after 1.5s and use the fallback
+      await Promise.race([
+        navigator.clipboard.writeText(text),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 1500)),
+      ]);
+      ok = true;
+    } catch { ok = legacyCopy(text); }
+    say(ok ? 'Đã copy cả sổ. Dán vào đâu cũng được.' : 'Máy này không cho copy tự động. Bạn thử nút Tải về nhé.');
+  });
+  document.querySelector('[data-st-download]')?.addEventListener('click', () => {
+    const blob = new Blob([asText()], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `hotreads-so-tay-${new Date().toISOString().slice(0, 10)}.txt`;
+    document.body.append(a); a.click(); a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    say('Đã tải sổ về máy.');
+  });
+
+  q.addEventListener('input', render);
+  onChange(render);
+  // Another tab (e.g. an article) changed the notebook
+  window.addEventListener('storage', (e) => { if (e.key === 'hr-notebook') render(); });
+  render();
+</script>
+
+<style>
+  :global(.st-mascot) { position: absolute; right: var(--gutter); bottom: -46px; width: 80px; }
+  @media (min-width: 900px) { :global(.st-mascot) { width: 112px; bottom: -60px; } }
+
+  .st-tools { display: grid; gap: 12px; margin-bottom: 28px; }
+  .st-tools[hidden], .st-empty[hidden] { display: none; }
+  .st-search {
+    display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px;
+    border: 1px solid var(--ink); background: var(--white); color: var(--muted);
+  }
+  .st-search input { flex: 1; min-width: 0; border: 0; background: none; font: 400 1rem var(--font-body); color: var(--ink); outline: none; }
+  .st-search:focus-within { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .st-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .st-msg { min-height: 1.3em; margin: 0; font-size: .875rem; color: var(--ink); }
+
+  .st-empty { padding: 24px 20px; border: 1px dashed var(--ink); background: var(--white); }
+  .st-empty p { margin: 0 0 10px; }
+  .st-empty p:last-child { margin: 16px 0 0; }
+
+  .st-note { margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--line); font-size: .875rem; color: var(--muted); }
+
+  /* Built by the script, so these need :global */
+  [data-st-list] :global(.st-group) { margin-bottom: 36px; }
+  [data-st-list] :global(.st-group__title) { font-size: clamp(1.35rem, 4.5vw, 1.7rem); margin-bottom: 12px; }
+  [data-st-list] :global(.st-group__title a) { text-decoration: none; background-image: linear-gradient(transparent 62%, var(--yellow) 62%, var(--yellow) 92%, transparent 92%); }
+  [data-st-list] :global(.st-group__title a:hover) { text-decoration: underline; text-underline-offset: 4px; }
+  [data-st-list] :global(.st-label) { margin: 0 0 6px; font-weight: 700; font-size: .8125rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  [data-st-list] :global(.st-group__note) {
+    margin-bottom: 14px; padding: 12px 16px; background: var(--white); border: 1px solid var(--ink);
+    background-image: repeating-linear-gradient(transparent 0 25px, rgba(31, 47, 92, .07) 25px 26px);
+  }
+  [data-st-list] :global(.st-group__note-text) { margin: 0; white-space: pre-wrap; line-height: 1.6; }
+  [data-st-list] :global(.st-items) { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  [data-st-list] :global(.st-item) {
+    position: relative; padding: 12px 64px 12px 16px;
+    background: var(--white); border: 1px solid var(--ink); border-left: 5px solid var(--green);
+  }
+  [data-st-list] :global(.st-item.is-quote) { border-left-color: var(--pink); }
+  [data-st-list] :global(.st-item p) { margin: 0; }
+  [data-st-list] :global(.st-item__title) { font-family: var(--font-display); font-weight: 650; font-variation-settings: "SOFT" 100; font-size: 1.125rem; line-height: 1.25; }
+  [data-st-list] :global(.st-item.is-quote .st-item__title) { font-family: var(--font-body); font-weight: 500; font-style: italic; font-size: 1rem; line-height: 1.55; }
+  [data-st-list] :global(.st-item__meaning) { font-weight: 600; margin-top: 4px !important; }
+  [data-st-list] :global(.st-item__ex) { font-size: .9375rem; color: var(--muted); margin-top: 4px !important; }
+  [data-st-list] :global(.st-item__remove) {
+    position: absolute; top: 8px; right: 8px; min-height: 32px; padding: 0 10px;
+    background: none; border: 0; color: var(--muted); font: 600 .8125rem var(--font-body); cursor: pointer;
+    text-decoration: underline; text-underline-offset: 3px;
+  }
+  [data-st-list] :global(.st-item__remove:hover) { color: var(--ink); }
+  [data-st-list] :global(.st-none) { padding: 16px 0; color: var(--muted); }
+</style>

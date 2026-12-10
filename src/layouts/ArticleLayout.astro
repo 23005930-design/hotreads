@@ -7,6 +7,7 @@ import EmailCTA from '../components/EmailCTA.astro';
 import ArticleCard from '../components/ArticleCard.astro';
 import Gloss from '../components/Gloss.astro';
 import SpeakingBlock from '../components/SpeakingBlock.astro';
+import Notebook from '../components/Notebook.astro';
 import { formatDate, type Article } from '../lib/articles';
 
 interface Props { article: Article; related: Article[]; hasTranslations: boolean }
@@ -68,7 +69,7 @@ const coverSrcset = /images\.unsplash\.com/.test(d.cover.src) && /[?&]w=\d+/.tes
         <slot />
       </div>
       </div>
-      <Gloss phrases={d.phrases} words={d.words} articleLevel={d.level} />
+      <Gloss phrases={d.phrases} words={d.words} articleLevel={d.level} slug={d.slug} articleTitle={d.title} />
 
       <PhraseList phrases={d.phrases} />
 
@@ -83,6 +84,8 @@ const coverSrcset = /images\.unsplash\.com/.test(d.cover.src) && /[?&]w=\d+/.tes
       <EmailCTA />
     </div>
   </article>
+
+  <Notebook slug={d.slug} title={d.title} />
 
   {related.length > 0 && (
     <section class="related wrap" aria-labelledby="related-title">

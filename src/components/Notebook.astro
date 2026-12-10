@@ -1,0 +1,307 @@
+---
+// Sổ tay: a notebook that slides in from the right (desktop) or up from the bottom (phone).
+// Free notes per article + phrases/words saved from the gloss card ("+ Sổ tay")
+// + sentences the reader highlights in the article ("Ghi vào sổ").
+// Stored only in this browser (see src/lib/notebook.ts).
+interface Props { slug: string; title: string }
+const { slug, title } = Astro.props;
+---
+<button type="button" class="nb-fab" aria-controls="notebook" aria-expanded="false" data-nb-open>
+  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2V3Z M9 7h6 M9 11h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+  <span>Sổ tay</span>
+  <span class="nb-fab__count" data-nb-count hidden></span>
+</button>
+
+<aside class="nb" id="notebook" role="dialog" aria-modal="false" aria-labelledby="nb-title" data-slug={slug} data-title={title} inert>
+  <div class="nb__grip" aria-hidden="true" data-nb-drag><span></span></div>
+  <header class="nb__head" data-nb-drag>
+    <div>
+      <p class="nb__title" id="nb-title">Sổ tay</p>
+      <p class="nb__article" lang="en">{title}</p>
+    </div>
+    <button type="button" class="nb__close" aria-label="Đóng sổ tay" data-nb-close>
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="2"/></svg>
+    </button>
+  </header>
+
+  <div class="nb__body">
+    <label class="nb__label" for="nb-note">Ghi chú của bạn</label>
+    <textarea id="nb-note" class="nb__note" rows="5" placeholder="Ý nào làm bạn chú ý? Câu nào muốn nói thử? Gõ vào đây, sổ tự lưu." data-nb-note></textarea>
+    <p class="nb__status" aria-live="polite" data-nb-status></p>
+
+    <p class="nb__label">Đã lưu từ bài này <span class="nb__n" data-nb-n></span></p>
+    <ul class="nb__list" data-nb-list></ul>
+    <div class="nb__empty" data-nb-empty>
+      <img src="/img/cai-head.webp" alt="" width="548" height="560" loading="lazy" />
+      <p>Bấm <strong>+ Sổ tay</strong> trong thẻ giải nghĩa, hoặc bôi đen một câu trong bài rồi bấm <strong>Ghi vào sổ</strong>.</p>
+    </div>
+  </div>
+
+  <p class="nb__foot">
+    <a href="/so-tay" class="nb__all">Xem cả sổ →</a>
+    <span>Lưu trên máy này, không gửi đi đâu.</span>
+  </p>
+</aside>
+
+<button type="button" class="nb-quote" data-nb-quote hidden>
+  <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="3"/></svg>
+  Ghi vào sổ
+</button>
+
+<script>
+  import { load, onChange, addItem, removeItem, getNote, setNote, quoteId } from '../lib/notebook';
+
+  const panel = document.getElementById('notebook') as HTMLElement | null;
+  const fab = document.querySelector<HTMLButtonElement>('[data-nb-open]');
+  if (panel && fab) {
+    const slug = panel.dataset.slug!;
+    const title = panel.dataset.title!;
+    const note = panel.querySelector<HTMLTextAreaElement>('[data-nb-note]')!;
+    const status = panel.querySelector<HTMLElement>('[data-nb-status]')!;
+    const list = panel.querySelector<HTMLUListElement>('[data-nb-list]')!;
+    const empty = panel.querySelector<HTMLElement>('[data-nb-empty]')!;
+    const n = panel.querySelector<HTMLElement>('[data-nb-n]')!;
+    const count = fab.querySelector<HTMLElement>('[data-nb-count]')!;
+    const closeBtn = panel.querySelector<HTMLButtonElement>('[data-nb-close]')!;
+    let isOpen = false;
+
+    const render = () => {
+      const items = load().items.filter((i) => i.slug === slug);
+      list.replaceChildren(...items.map((i) => {
+        const li = document.createElement('li');
+        li.className = 'nb__item';
+        if (i.kind === 'quote') li.classList.add('is-quote');
+        const t = document.createElement('p'); t.className = 'nb__item-title'; t.lang = 'en'; t.textContent = i.title;
+        const x = document.createElement('button');
+        x.type = 'button'; x.className = 'nb__remove'; x.textContent = 'Xoá';
+        x.setAttribute('aria-label', `Xoá "${i.title.slice(0, 40)}" khỏi sổ`);
+        x.addEventListener('click', () => removeItem(i.id));
+        li.append(t);
+        if (i.meaning) {
+          const m = document.createElement('p'); m.className = 'nb__item-meaning'; m.textContent = i.meaning;
+          li.append(m);
+        }
+        li.append(x);
+        return li;
+      }));
+      empty.hidden = items.length > 0;
+      n.textContent = items.length ? `(${items.length})` : '';
+      count.textContent = String(items.length);
+      count.hidden = items.length === 0;
+    };
+
+    const setOpen = (open: boolean) => {
+      isOpen = open;
+      panel.classList.toggle('is-open', open);
+      panel.inert = !open;
+      panel.style.transform = '';
+      fab.setAttribute('aria-expanded', String(open));
+      document.documentElement.classList.toggle('nb-open', open);
+      if (open) closeBtn.focus({ preventScroll: true });
+      else fab.focus({ preventScroll: true });
+    };
+
+    fab.addEventListener('click', () => setOpen(!isOpen));
+    closeBtn.addEventListener('click', () => setOpen(false));
+    document.addEventListener('keydown', (e) => {
+      // Esc closes the gloss card first; only close the notebook when no card is open
+      if (e.key === 'Escape' && isOpen && document.getElementById('gloss-card')?.hidden !== false) setOpen(false);
+    });
+
+    // Notes save themselves a moment after typing stops
+    note.value = getNote(slug);
+    let t = 0;
+    note.addEventListener('input', () => {
+      status.textContent = '';
+      clearTimeout(t);
+      t = window.setTimeout(() => { setNote(slug, title, note.value); status.textContent = 'Đã lưu'; }, 500);
+    });
+
+    // A small bounce on the button when something is saved while the notebook is closed
+    let last = load().items.length;
+    onChange(() => {
+      render();
+      const now = load().items.length;
+      if (now > last && !isOpen) { fab.classList.remove('is-bump'); void fab.offsetWidth; fab.classList.add('is-bump'); }
+      last = now;
+    });
+    render();
+
+    // Highlight a sentence in the article -> a small "Ghi vào sổ" button appears under it
+    const quoteBtn = document.querySelector<HTMLButtonElement>('[data-nb-quote]');
+    const articleBody = document.querySelector<HTMLElement>('[data-article-body]');
+    let picked = '';
+    const hideQuote = () => { if (quoteBtn) quoteBtn.hidden = true; picked = ''; };
+    const checkSelection = () => {
+      const sel = window.getSelection();
+      if (!quoteBtn || !articleBody || !sel || sel.isCollapsed || sel.rangeCount === 0) return hideQuote();
+      const range = sel.getRangeAt(0);
+      if (!articleBody.contains(range.commonAncestorContainer)) return hideQuote();
+      const text = sel.toString().replace(/\s+/g, ' ').trim();
+      if (text.length < 3 || text.length > 500) return hideQuote();
+      picked = text;
+      const rects = range.getClientRects();
+      const r = rects[rects.length - 1] ?? range.getBoundingClientRect();
+      quoteBtn.hidden = false;
+      const w = quoteBtn.offsetWidth;
+      const vw = document.documentElement.clientWidth;
+      const left = Math.max(8, Math.min(r.right - w / 2, vw - w - 8));
+      // Below the selection, so it never fights the phone's own copy/paste menu above it
+      quoteBtn.style.left = `${left + window.scrollX}px`;
+      quoteBtn.style.top = `${r.bottom + window.scrollY + 10}px`;
+    };
+    let selTimer = 0;
+    document.addEventListener('selectionchange', () => { clearTimeout(selTimer); selTimer = window.setTimeout(checkSelection, 250); });
+    // Keep the selection alive while tapping the button
+    quoteBtn?.addEventListener('pointerdown', (e) => e.preventDefault());
+    quoteBtn?.addEventListener('click', () => {
+      if (!picked) return;
+      addItem({ id: quoteId(slug, picked), kind: 'quote', slug, articleTitle: title, title: picked, meaning: '', example: '' });
+      window.getSelection()?.removeAllRanges();
+      hideQuote();
+    });
+
+    // Phone: drag the sheet down to close it
+    let startY = 0, dy = 0, dragging = false;
+    panel.querySelectorAll<HTMLElement>('[data-nb-drag]').forEach((h) => {
+      h.addEventListener('pointerdown', (e) => {
+        if (window.matchMedia('(min-width: 900px)').matches || (e.target as HTMLElement).closest('button')) return;
+        dragging = true; startY = e.clientY; dy = 0;
+        h.setPointerCapture(e.pointerId);
+        panel.classList.add('is-dragging');
+      });
+      h.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        dy = Math.max(0, e.clientY - startY);
+        panel.style.transform = `translateY(${dy}px)`;
+      });
+      const end = () => {
+        if (!dragging) return;
+        dragging = false;
+        panel.classList.remove('is-dragging');
+        if (dy > 80) setOpen(false); else panel.style.transform = '';
+      };
+      h.addEventListener('pointerup', end);
+      h.addEventListener('pointercancel', end);
+    });
+  }
+</script>
+
+<style>
+  .nb-fab {
+    position: fixed; z-index: 55;
+    right: 16px; bottom: calc(16px + env(safe-area-inset-bottom));
+    display: inline-flex; align-items: center; gap: 8px;
+    min-height: 48px; padding: 0 16px;
+    background: var(--yellow); color: var(--ink);
+    border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink);
+    font: 700 .9375rem var(--font-body); cursor: pointer;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .nb-fab:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+  .nb-fab__count {
+    display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px;
+    background: var(--ink); color: var(--white); font-size: .75rem; border-radius: 11px;
+  }
+  .nb-fab__count[hidden] { display: none; }
+  .nb-fab.is-bump { animation: nb-bump .45s ease; }
+  @keyframes nb-bump { 30% { transform: scale(1.12); } 60% { transform: scale(.96); } }
+  :global(html.nb-open) .nb-fab { visibility: hidden; }
+
+  /* Phone: a sheet that slides up from the bottom */
+  .nb {
+    position: fixed; z-index: 70; left: 0; right: 0; bottom: 0;
+    height: min(64vh, 560px); height: min(64dvh, 560px);
+    display: flex; flex-direction: column;
+    background: var(--cream); border-top: 2px solid var(--ink);
+    box-shadow: 0 -8px 24px rgba(31, 47, 92, .12);
+    transform: translateY(100%); visibility: hidden;
+    transition: transform .28s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .28s;
+  }
+  .nb.is-open { transform: none; visibility: visible; transition: transform .28s cubic-bezier(.2, .8, .2, 1); }
+  .nb.is-dragging { transition: none; }
+
+  /* Desktop: a panel that slides in from the right, the article stays readable beside it */
+  @media (min-width: 900px) {
+    .nb {
+      top: 0; left: auto; width: 380px; height: auto;
+      border-top: 0; border-left: 2px solid var(--ink);
+      box-shadow: -8px 0 24px rgba(31, 47, 92, .12);
+      transform: translateX(100%);
+    }
+    .nb__grip { display: none !important; }
+    /* Make room so the article sits beside the notebook instead of under it */
+    :global(main) { transition: padding-right .28s cubic-bezier(.2, .8, .2, 1); }
+    :global(html.nb-open main) { padding-right: 380px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nb, .nb.is-open { transition: none; }
+    .nb-fab.is-bump { animation: none; }
+  }
+
+  .nb__grip { display: grid; place-items: center; height: 22px; touch-action: none; cursor: grab; }
+  .nb__grip span { width: 44px; height: 5px; border-radius: 3px; background: rgba(31, 47, 92, .3); }
+
+  .nb__head {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    padding: 4px 16px 12px 20px; border-bottom: 1px solid var(--line); touch-action: none;
+  }
+  @media (min-width: 900px) { .nb__head { padding-top: 20px; touch-action: auto; } }
+  .nb__title { margin: 0; font-family: var(--font-display); font-weight: 650; font-variation-settings: "SOFT" 100; font-size: 1.5rem; line-height: 1.1; }
+  .nb__article { margin: 4px 0 0; font-size: .8125rem; color: var(--muted); }
+  .nb__close { flex: none; width: 40px; height: 40px; display: grid; place-items: center; background: none; border: 0; color: var(--ink); cursor: pointer; }
+
+  .nb__body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 16px 20px 8px; }
+  .nb__label { display: block; margin: 0 0 8px; font-weight: 700; font-size: .875rem; }
+  .nb__n { color: var(--muted); font-weight: 500; }
+  .nb__note {
+    display: block; width: 100%; min-height: 120px; resize: vertical;
+    padding: 12px 14px; border: 1px solid var(--ink); background: var(--white); color: var(--ink);
+    font: 400 1rem/1.5 var(--font-body);
+    background-image: repeating-linear-gradient(transparent 0 23px, rgba(31, 47, 92, .08) 23px 24px);
+    background-position: 0 12px; background-attachment: local;
+  }
+  .nb__status { min-height: 1.4em; margin: 4px 0 14px; font-size: .8125rem; color: var(--muted); text-align: right; }
+
+  .nb__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .nb__list :global(.nb__item) {
+    position: relative; padding: 10px 64px 10px 14px;
+    background: var(--white); border: 1px solid var(--ink); border-left: 5px solid var(--green);
+  }
+  .nb__list :global(.nb__item p) { margin: 0; }
+  .nb__list :global(.nb__item-title) { font-family: var(--font-display); font-weight: 650; font-variation-settings: "SOFT" 100; font-size: 1.0625rem; line-height: 1.25; }
+  .nb__list :global(.nb__item-meaning) { font-size: .875rem; line-height: 1.45; margin-top: 2px !important; }
+  .nb__list :global(.nb__remove) {
+    position: absolute; top: 6px; right: 6px; min-height: 32px; padding: 0 10px;
+    background: none; border: 0; color: var(--muted); font: 600 .8125rem var(--font-body); cursor: pointer;
+    text-decoration: underline; text-underline-offset: 3px;
+  }
+  .nb__list :global(.nb__remove:hover) { color: var(--ink); }
+
+  .nb__empty { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px dashed var(--ink); font-size: .875rem; line-height: 1.45; }
+  .nb__empty[hidden] { display: none; }
+  .nb__empty img { width: 44px; height: auto; flex: none; }
+  .nb__empty p { margin: 0; }
+
+  .nb__foot {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px;
+    margin: 0; padding: 10px 20px calc(10px + env(safe-area-inset-bottom));
+    font-size: .75rem; color: var(--muted); border-top: 1px solid var(--line);
+  }
+  .nb__all { color: var(--ink); font-weight: 700; font-size: .875rem; text-decoration-color: var(--pink); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+
+  .nb__list :global(.nb__item.is-quote) { border-left-color: var(--pink); }
+  .nb__list :global(.nb__item.is-quote .nb__item-title) {
+    font-family: var(--font-body); font-weight: 500; font-size: .9375rem; line-height: 1.5; font-style: italic;
+  }
+
+  .nb-quote {
+    position: absolute; z-index: 65;
+    display: inline-flex; align-items: center; gap: 6px;
+    min-height: 40px; padding: 0 14px;
+    background: var(--ink); color: var(--white); border: 0;
+    box-shadow: 3px 3px 0 var(--pink);
+    font: 700 .875rem var(--font-body); cursor: pointer; white-space: nowrap;
+  }
+  .nb-quote[hidden] { display: none; }
+</style>

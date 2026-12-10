@@ -10,8 +10,10 @@ interface Props {
   phrases: Article['data']['phrases'];
   words: Article['data']['words'];
   articleLevel: Article['data']['level'];
+  slug: string;
+  articleTitle: string;
 }
-const { phrases, words, articleLevel } = Astro.props;
+const { phrases, words, articleLevel, slug, articleTitle } = Astro.props;
 
 const LEVEL_NAME: Record<string, string> = {
   A1: 'Cơ bản', A2: 'Cơ bản', B1: 'Trung cấp', B2: 'Trung cao', C1: 'Nâng cao', C2: 'Thành thạo',
@@ -39,7 +41,7 @@ const data = {
 ---
 <script type="application/json" id="gloss-data" set:html={JSON.stringify(data)} />
 
-<div class="gloss-card" id="gloss-card" role="dialog" aria-modal="false" aria-labelledby="gloss-title" hidden>
+<div class="gloss-card" id="gloss-card" role="dialog" aria-modal="false" aria-labelledby="gloss-title" data-slug={slug} data-title={articleTitle} hidden>
   <button type="button" class="gloss-card__close" aria-label="Đóng" data-gloss-close>
     <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="2"/></svg>
   </button>
@@ -51,9 +53,14 @@ const data = {
     <p lang="en" data-f="en"></p>
     <p class="gloss-card__ex-vi" data-f="vi"></p>
   </div>
+  <button type="button" class="gloss-card__save" data-gloss-save aria-pressed="false">
+    <span class="gloss-card__save-add">+ Sổ tay</span>
+    <span class="gloss-card__save-done">✓ Đã lưu vào sổ</span>
+  </button>
 </div>
 
 <script>
+  import { addItem, removeItem, has, onChange } from '../lib/notebook';
   type Entry = { title: string; sub: string; level: string; comfort: string; meaning: string; en: string; vi: string };
   const raw = document.getElementById('gloss-data')?.textContent;
   const data: { p: Record<string, Entry>; w: Record<string, Entry> } = raw ? JSON.parse(raw) : { p: {}, w: {} };
@@ -66,6 +73,28 @@ const data = {
 
   const entryFor = (el: HTMLElement) =>
     el.classList.contains('vocab') ? data.w[el.dataset.wkey ?? ''] : data.p[el.dataset.key ?? ''];
+
+  // "+ Sổ tay": save the open phrase/word to the notebook (or take it out again)
+  const saveBtn = card?.querySelector<HTMLButtonElement>('[data-gloss-save]');
+  const idFor = (el: HTMLElement) => {
+    const word = el.classList.contains('vocab');
+    return `${card!.dataset.slug}:${word ? 'word' : 'phrase'}:${word ? el.dataset.wkey : el.dataset.key}`;
+  };
+  const syncSave = () => {
+    if (saveBtn && current) saveBtn.setAttribute('aria-pressed', String(has(idFor(current))));
+  };
+  saveBtn?.addEventListener('click', () => {
+    if (!current || !card) return;
+    const e = entryFor(current);
+    const id = idFor(current);
+    if (has(id)) removeItem(id);
+    else addItem({
+      id, kind: current.classList.contains('vocab') ? 'word' : 'phrase',
+      slug: card.dataset.slug!, articleTitle: card.dataset.title!,
+      title: e.title, meaning: e.meaning, example: e.en,
+    });
+  });
+  onChange(syncSave);
 
   const fill = (e: Entry) => {
     if (!card) return;
@@ -120,6 +149,7 @@ const data = {
     card.hidden = false;
     place(el);
     current = el;
+    syncSave();
     openedByHover = viaHover;
     el.setAttribute('aria-expanded', 'true');
     el.classList.add('is-active');
@@ -162,7 +192,7 @@ const data = {
 
 <style>
   .gloss-card {
-    position: absolute; z-index: 60;
+    position: absolute; z-index: 80;
     background: var(--white); border: 2px solid var(--ink);
     padding: 16px 18px 14px;
     opacity: 0; transform: translateY(-4px);
@@ -194,4 +224,14 @@ const data = {
   .gloss-card__meaning { font-weight: 700; font-size: 1rem; margin-bottom: 12px !important; }
   .gloss-card__ex { border-top: 1px solid var(--line); padding-top: 10px; font-size: .9375rem; line-height: 1.5; }
   .gloss-card__ex-vi { color: var(--muted); margin-top: 4px !important; }
+  .gloss-card__save {
+    display: block; width: 100%; margin-top: 12px; min-height: 40px;
+    border: 1px solid var(--ink); background: var(--yellow); color: var(--ink);
+    font: 700 .875rem var(--font-body); cursor: pointer;
+  }
+  .gloss-card__save:hover { background: #ffd95c; }
+  .gloss-card__save-done { display: none; }
+  .gloss-card__save[aria-pressed='true'] { background: var(--white); }
+  .gloss-card__save[aria-pressed='true'] .gloss-card__save-add { display: none; }
+  .gloss-card__save[aria-pressed='true'] .gloss-card__save-done { display: inline; }
 </style>

@@ -16,12 +16,15 @@ export const LINKS = {
   zalo: 'https://zalo.me/g/tcitqerc0vqlw63t4yy0',
   emailForm:
     'https://docs.google.com/forms/d/e/1FAIpQLSfBJAES1OrCjVQrNDyy2O-e-6ThZBDADUvvI3kSkTozP8n16Q/viewform',
-  // PLACEHOLDER: "Tôi quan tâm" waiting-list form. Replace when the form is ready.
-  interestForm: '#',
+  // "Tôi quan tâm" button. For now the same form as emailForm (it has a question about the package).
+  // Swap in a separate waiting-list form here if one is made later.
+  interestForm:
+    'https://docs.google.com/forms/d/e/1FAIpQLSfBJAES1OrCjVQrNDyy2O-e-6ThZBDADUvvI3kSkTozP8n16Q/viewform',
   threads: 'https://www.threads.com/@hotreads_hoe',
   threadsHandle: '@hotreads_hoe',
-  // PLACEHOLDER: private Zalo group for paid members.
-  memberZalo: '#',
+  // Zalo group for paid members. For now the same as the public group;
+  // replace with a private group link once the first members join.
+  memberZalo: 'https://zalo.me/g/tcitqerc0vqlw63t4yy0',
 };
 
 export const NAV = [
