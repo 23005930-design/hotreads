@@ -1,4 +1,4 @@
-@import '@fontsource-variable/fraunces/soft.css';
+@import '@fontsource-variable/bricolage-grotesque/index.css';
 @import '@fontsource/be-vietnam-pro/vietnamese-400.css';
 @import '@fontsource/be-vietnam-pro/latin-400.css';
 @import '@fontsource/be-vietnam-pro/vietnamese-500.css';
@@ -18,7 +18,7 @@
   --line: #e9e1cf;
   --white: #ffffff;
 
-  --font-display: 'Fraunces Variable', Georgia, serif;
+  --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
   --font-body: 'Be Vietnam Pro', system-ui, sans-serif;
 
   --wrap: 1160px;
@@ -39,8 +39,6 @@ body {
   background: var(--cream);
   color: var(--ink);
   font-family: var(--font-body);
-  /* Fraunces's soft, rounded ends; other fonts ignore this setting. */
-  font-variation-settings: "SOFT" 100;
   font-size: 16px;
   line-height: 1.6;
   -webkit-tap-highlight-color: rgba(245, 169, 184, .35);
@@ -60,7 +58,7 @@ h1, h2, h3, h4 {
   letter-spacing: -.01em;
 }
 
-/* Section headings stay in sentence case: Fraunces reads best in lowercase, and Vietnamese marks crowd on capitals. */
+/* Section headings stay in sentence case: Vietnamese marks crowd on capitals. */
 .section-title { text-transform: none; }
 
 img { max-width: 100%; height: auto; display: block; }
