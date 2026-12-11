@@ -11,6 +11,9 @@ const phrase = z.object({
   example_en: z.string(),
   example_vi: z.string(),
   sentence_in_text: z.string(),
+  // New sentences for the "Ôn 2 phút" game, in situations outside the article.
+  // Mark the phrase with {{ }}: "He can't {{read the room}}."
+  review: z.array(z.string().regex(/\{\{[^{}]+\}\}/, 'review: đánh dấu cụm bằng {{ }}')).default([]),
 });
 
 // Extra vocabulary (beyond the 5 phrases). Marked in the body as [[shown text|key]].
@@ -56,6 +59,10 @@ const articles = defineCollection({
       prompt: z.string(),
       try_using: z.array(z.string()).default([]),
       sample_script: z.string().optional(),
+      // Sample answer split by PREP. Mark the article's phrases with {{ }} to highlight them.
+      sample_prep: z.object({
+        point: z.string(), reason: z.string(), example: z.string(), point_again: z.string(),
+      }).optional(),
       sample_video: z.string().nullable().optional(),
     }),
     footnote: z.string().nullable().optional(),

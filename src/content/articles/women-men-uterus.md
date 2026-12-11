@@ -24,6 +24,9 @@ phrases:
     example_en: "She picked up on my mood before I said anything."
     example_vi: "Cô ấy nhận ra tâm trạng của mình trước khi mình kịp nói gì."
     sentence_in_text: "We read faces, pick up on moods, sense when something is off."
+    review:
+      - "My mum always {{picks up on}} it when I'm stressed, even over the phone."
+      - "Examiners {{pick up on}} memorised answers very quickly."
   - key: read-the-room
     phrase: "read the room"
     base: "read the room"
@@ -32,6 +35,9 @@ phrases:
     example_en: "He told a joke at the wrong moment. He just can't read the room."
     example_vi: "Anh ấy kể chuyện cười sai lúc. Đúng là không biết nhìn không khí."
     sentence_in_text: "If they are right, then the caretaking the commenter waves away is part of why he can read the room at all."
+    review:
+      - "Everyone was upset about the exam, but he kept talking about his band 8. He really can't {{read the room}}."
+      - "Before you ask your manager for a day off, {{read the room}} first."
   - key: take-for-granted
     phrase: "take it for granted that…"
     base: "take it for granted that + mệnh đề"
@@ -40,6 +46,9 @@ phrases:
     example_en: "We often take it for granted that our parents will always be there."
     example_vi: "Mình hay mặc định rằng bố mẹ lúc nào cũng ở đó."
     sentence_in_text: "He takes it for granted that what makes women women is mostly what our bodies do."
+    review:
+      - "Many students {{take it for granted that}} they'll find a job right after graduation."
+      - "Don't {{take it for granted that}} your friends will always wait for you."
   - key: depends-on
     phrase: "It depends on sth"
     base: "depend on sth"
@@ -48,6 +57,9 @@ phrases:
     example_en: "It depends on how much time you have."
     example_vi: "Còn tuỳ vào việc bạn có bao nhiêu thời gian."
     sentence_in_text: "And the size of the gap depends on how you measure it."
+    review:
+      - "Should you live in a dorm? {{It depends on}} how much privacy you need."
+      - "My mood in the morning {{depends on}} how much sleep I got."
   - key: see-where-coming-from
     phrase: "I see where you're coming from, but…"
     base: "I see where you're coming from, but…"
@@ -56,6 +68,9 @@ phrases:
     example_en: "I see where you're coming from, but the data says otherwise."
     example_vi: "Mình hiểu vì sao bạn nghĩ vậy, nhưng số liệu lại nói khác."
     sentence_in_text: "Start with \"I see where you're coming from, but…\" and I promise to do the same."
+    review:
+      - "{{I see where you're coming from, but}} I still think group work is useful."
+      - "\"Online classes are a waste of time.\" – \"{{I see where you're coming from, but}} they save me two hours of traffic a day.\""
 words:
   - key: assumption
     word: "assumption"
@@ -142,6 +157,11 @@ speaking:
   prompt: "Talk for 60 seconds: Are some people just better at picking up on other people's feelings, or is it practice? Take a side and give one example from your own life."
   try_using: ["pick up on sth", "It depends on sth", "I see where you're coming from, but…"]
   sample_script: "I think picking up on other people's feelings is mostly practice. That's because the gap between men and women is small, and it almost disappears when men are paid to pay attention. For example, when I spend a lot of time with a friend, I start to pick up on her moods before she says anything. I see where people are coming from when they say it's natural, but it depends on how hard we try. So overall, I'd call it a skill, not a gift."
+  sample_prep:
+    point: "I think {{picking up on}} other people's feelings is mostly practice."
+    reason: "That's because the gap between men and women is small, and it almost disappears when men are paid to pay attention."
+    example: "For example, when I spend a lot of time with a friend, I start to {{pick up on}} her moods before she says anything."
+    point_again: "{{I see where}} people {{are coming from}} when they say it's natural, but {{it depends on}} how hard we try. So overall, I'd call it a skill, not a gift."
   sample_video: null
 footnote: "What \"d\" means. Cohen's d measures how far apart two groups' averages are, in units of how spread out people are. The \"54% of the time\" figure converts d = 0.15 into the chance that a randomly picked woman outscores a randomly picked man (the common-language effect size, assuming normal distributions)."
 ---

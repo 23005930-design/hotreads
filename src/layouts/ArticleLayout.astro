@@ -8,6 +8,7 @@ import ArticleCard from '../components/ArticleCard.astro';
 import Gloss from '../components/Gloss.astro';
 import SpeakingBlock from '../components/SpeakingBlock.astro';
 import Notebook from '../components/Notebook.astro';
+import Review from '../components/Review.astro';
 import { formatDate, type Article } from '../lib/articles';
 
 interface Props { article: Article; related: Article[]; hasTranslations: boolean }
@@ -72,6 +73,8 @@ const coverSrcset = /images\.unsplash\.com/.test(d.cover.src) && /[?&]w=\d+/.tes
       <Gloss phrases={d.phrases} words={d.words} articleLevel={d.level} slug={d.slug} articleTitle={d.title} />
 
       <PhraseList phrases={d.phrases} />
+
+      <Review phrases={d.phrases} body={article.body ?? ''} slug={d.slug} articleTitle={d.title} />
 
       <SpeakingBlock speaking={d.speaking} />
 

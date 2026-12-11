@@ -1,0 +1,550 @@
+---
+// Ôn 2 phút: a 5-question review game built from the article's 5 phrases.
+// Questions use the phrases' `review` sentences (new situations, outside the article);
+// an article without them falls back to the sentence in the text.
+// Two kinds for now: Xếp chữ (put the phrase's words in order) and Điền chỗ trống.
+// Everything runs in the browser; nothing is sent anywhere.
+import Mascot from './Mascot.astro';
+import type { Article } from '../lib/articles';
+
+interface Props { phrases: Article['data']['phrases']; body: string; slug: string; articleTitle: string }
+const { phrases, body, slug, articleTitle } = Astro.props;
+
+type Sentence = { text: string; start: number; end: number };
+
+// "He can't {{read the room}}." -> text without the marks, plus where the phrase sits
+const fromMarked = (raw: string): Sentence | null => {
+  const m = raw.match(/\{\{([^{}]+)\}\}/);
+  if (!m || m.index === undefined) return null;
+  const text = raw.replace(/\{\{([^{}]+)\}\}/, '$1');
+  return { text, start: m.index, end: m.index + m[1].length };
+};
+
+// Fallback: the exact words of each phrase as marked in the article body {{shown text|key}}
+const shownByKey: Record<string, string[]> = {};
+for (const m of body.matchAll(/\{\{([^}|]+)\|([a-z0-9-]+)\}\}/g)) {
+  (shownByKey[m[2]] ??= []).push(m[1]);
+}
+const fromArticle = (p: Props['phrases'][number]): Sentence[] => {
+  const s = p.sentence_in_text;
+  const shown = (shownByKey[p.key] ?? []).find((t) => s.toLowerCase().includes(t.toLowerCase()));
+  if (!shown) return [];
+  const start = s.toLowerCase().indexOf(shown.toLowerCase());
+  return [{ text: s, start, end: start + shown.length }];
+};
+
+const items = phrases.flatMap((p) => {
+  const review = (p.review ?? []).map(fromMarked).filter((x): x is Sentence => x !== null);
+  const sentences = review.length ? review : fromArticle(p);
+  if (!sentences.length) return [];
+  return [{ key: p.key, base: p.base, meaning: p.meaning_vi, example: p.example_en, sentences }];
+});
+---
+{items.length >= 3 && (
+  <section class="rv" aria-labelledby="rv-title" data-review data-slug={slug} data-title={articleTitle}>
+    <script is:inline type="application/json" data-review-items set:html={JSON.stringify(items)} />
+    <h2 id="rv-title" class="section-title">Ôn 2 phút</h2>
+
+    <div class="rv__card">
+      <button type="button" class="rv__sound" data-rv-sound aria-pressed="true" aria-label="Âm thanh" title="Bật/tắt âm thanh">🔊</button>
+
+      <!-- Start screen -->
+      <div class="rv__screen rv__start" data-screen="start">
+        <Mascot pose="wave" class="rv__cai" />
+        <div>
+          <p class="rv__lead">{Math.min(items.length, 5)} câu, khoảng 2 phút. Xếp chữ và điền chỗ trống với các cụm vừa học, trong những tình huống mới.</p>
+          <p class="rv__streak" data-rv-streak-start hidden></p>
+          <button type="button" class="btn btn--primary" data-rv-start>Bắt đầu ôn</button>
+        </div>
+      </div>
+
+      <!-- Question screen -->
+      <div class="rv__screen" data-screen="q" hidden>
+        <div class="rv__top">
+          <span class="rv__count" data-rv-count></span>
+          <span class="rv__combo" data-rv-combo aria-live="polite"></span>
+          <span class="rv__dots" aria-hidden="true" data-rv-dots></span>
+        </div>
+        <p class="rv__kind" data-rv-kind></p>
+        <p class="rv__hint" data-rv-hint></p>
+        <p class="rv__sentence" lang="en" data-rv-sentence></p>
+        <div class="rv__bank" data-rv-bank></div>
+        <div class="rv__feedback" data-rv-feedback aria-live="polite"></div>
+        <div class="rv__actions">
+          <button type="button" class="btn btn--primary" data-rv-check disabled>Kiểm tra</button>
+          <button type="button" class="btn btn--primary" data-rv-next hidden>Câu tiếp →</button>
+          <button type="button" class="rv__skip" data-rv-reset hidden>Xếp lại</button>
+        </div>
+      </div>
+
+      <!-- Result screen -->
+      <div class="rv__screen rv__end" data-screen="end" hidden>
+        <img class="rv__cai rv__cai--end" alt="" width="560" height="476" data-rv-endcai />
+        <div>
+          <p class="rv__score" data-rv-score></p>
+          <p class="rv__msg" data-rv-msg></p>
+          <p class="rv__streak" data-rv-streak-end></p>
+          <ul class="rv__missed" data-rv-missed></ul>
+          <div class="rv__actions">
+            <button type="button" class="btn btn--secondary" data-rv-save hidden>Ghi cụm sai vào Sổ tay</button>
+            <button type="button" class="btn btn--primary" data-rv-again>Chơi lại</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+)}
+
+<script>
+  import { addItem, has } from '../lib/notebook';
+
+  type Sentence = { text: string; start: number; end: number };
+  type Item = { key: string; base: string; meaning: string; example: string; sentences: Sentence[] };
+  type Q = { item: Item; s: Sentence; kind: 'shuffle' | 'blank'; answer: string; tiles: string[]; options: string[] };
+
+  // ---- Sounds: made by the browser itself (no files to download). Off switch is remembered.
+  // Picked by Uyên on 11/12/2026: tap = water drop, right = small bell, wrong = boing,
+  // 3 in a row = 3-note marimba, end = marimba + bell.
+  let ctx: AudioContext | null = null;
+  let master: AudioNode | null = null;
+  let soundOn = true;
+  try { soundOn = localStorage.getItem('hr-sound') !== 'off'; } catch {}
+  function audio(): AudioContext | null {
+    if (!soundOn) return null;
+    try {
+      ctx ??= new (window.AudioContext || (window as any).webkitAudioContext)();
+      if (ctx.state === 'suspended') ctx.resume();
+      if (!master) {
+        // a gentle lowpass takes the harsh edge off every sound
+        const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 6000;
+        const g = ctx.createGain(); g.gain.value = 0.9;
+        lp.connect(g).connect(ctx.destination);
+        master = lp;
+      }
+      return ctx;
+    } catch { return null; }
+  }
+  function env(g: GainNode, t: number, peak: number, attack: number, decay: number) {
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + attack + decay);
+  }
+  // Rounded wooden note (marimba-like): a sine plus two quiet overtones
+  function mallet(f: number, at = 0, vol = 0.3, decay = 0.35) {
+    const c = audio(); if (!c) return;
+    const t = c.currentTime + at;
+    ([[1, 1], [4, 0.12], [10, 0.03]] as const).forEach(([mul, v]) => {
+      const o = c.createOscillator(), g = c.createGain();
+      o.frequency.value = f * mul;
+      env(g, t, vol * v, 0.004, mul === 1 ? decay : decay / 4);
+      o.connect(g).connect(master!); o.start(t); o.stop(t + decay + 0.05);
+    });
+  }
+  // Small bell: FM synthesis with a short shimmer
+  function bell(f: number, at = 0, vol = 0.22, decay = 0.9) {
+    const c = audio(); if (!c) return;
+    const t = c.currentTime + at;
+    const car = c.createOscillator(), mod = c.createOscillator(), mg = c.createGain(), g = c.createGain();
+    car.frequency.value = f; mod.frequency.value = f * 3.5;
+    mg.gain.setValueAtTime(f * 2, t); mg.gain.exponentialRampToValueAtTime(1, t + decay);
+    mod.connect(mg).connect(car.frequency);
+    env(g, t, vol, 0.003, decay);
+    car.connect(g).connect(master!);
+    car.start(t); mod.start(t); car.stop(t + decay + 0.05); mod.stop(t + decay + 0.05);
+  }
+  // Pitch sweep: water drop (up) or boing (down)
+  function sweep(f1: number, f2: number, dur: number, at = 0, vol = 0.3, type: OscillatorType = 'sine') {
+    const c = audio(); if (!c) return;
+    const t = c.currentTime + at;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    env(g, t, vol, 0.003, dur);
+    o.connect(g).connect(master!); o.start(t); o.stop(t + dur + 0.05);
+  }
+  const sfx = {
+    tap: () => sweep(700, 1600, 0.09, 0, 0.22),
+    right: () => { bell(1319); bell(1760, 0.09, 0.15); },
+    wrong: () => sweep(330, 140, 0.3, 0, 0.3, 'triangle'),
+    combo: () => [784, 988, 1319].forEach((f, i) => mallet(f, i * 0.07)),
+    end: () => { [523, 659, 784].forEach((f, i) => mallet(f, i * 0.1)); bell(2093, 0.32, 0.14, 1); },
+  };
+
+  // ---- Day streak: how many days in a row this browser finished a round
+  const dayStr = (d: Date) => d.toLocaleDateString('en-CA');
+  function readStreak(): { last: string; days: number } {
+    try { return JSON.parse(localStorage.getItem('hr-review-streak') || '') ?? { last: '', days: 0 }; } catch { return { last: '', days: 0 }; }
+  }
+  function currentStreak() {
+    const s = readStreak();
+    const y = new Date(); y.setDate(y.getDate() - 1);
+    return s.last === dayStr(new Date()) || s.last === dayStr(y) ? s : { last: '', days: 0 };
+  }
+  function bumpStreak() {
+    const today = dayStr(new Date());
+    const s = currentStreak();
+    const next = s.last === today ? s : { last: today, days: s.days + 1 };
+    try { localStorage.setItem('hr-review-streak', JSON.stringify(next)); } catch {}
+    return next;
+  }
+
+  function init(root: HTMLElement) {
+    const items: Item[] = JSON.parse(root.querySelector('[data-review-items]')!.textContent || '[]');
+    const slug = root.dataset.slug!;
+    const articleTitle = root.dataset.title!;
+    const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+    const screens = root.querySelectorAll<HTMLElement>('[data-screen]');
+    const show = (name: string) => screens.forEach((s) => { s.hidden = s.dataset.screen !== name; });
+
+    const shuffle = <T,>(a: T[]) => {
+      const b = a.slice();
+      for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; }
+      return b;
+    };
+    const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
+    const words = (t: string) => t.trim().split(/\s+/).filter(Boolean);
+    const norm = (t: string) => t.toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, ' ').trim();
+    const shownOf = (s: Sentence) => s.text.slice(s.start, s.end);
+
+    // Xếp chữ: only the words of the phrase itself are tiles
+    function makeShuffle(it: Item, s: Sentence): Q {
+      const chunk = words(shownOf(s));
+      let tiles = shuffle(chunk);
+      for (let n = 0; n < 8 && tiles.join(' ') === chunk.join(' '); n++) tiles = shuffle(chunk);
+      return { item: it, s, kind: 'shuffle', answer: chunk.join(' '), tiles, options: [] };
+    }
+
+    // Điền chỗ trống: pick the phrase from 3 choices; the other two are this article's other phrases
+    function makeBlank(it: Item, s: Sentence, all: Item[]): Q {
+      const others = shuffle(all.filter((x) => x.key !== it.key)).slice(0, 2).map((x) => shownOf(pick(x.sentences)));
+      return { item: it, s, kind: 'blank', answer: shownOf(s), tiles: [], options: shuffle([shownOf(s), ...others]) };
+    }
+
+    let qs: Q[] = [];
+    let idx = 0;
+    let score = 0;
+    let combo = 0;
+    let missed: Item[] = [];
+    let picked: number[] = [];   // Xếp chữ: tile indexes in the order chosen
+    let choice: string | null = null; // Điền chỗ trống: the chosen option
+    let answered = false;
+    let lastOk = false;
+
+    const count = $('[data-rv-count]');
+    const comboEl = $('[data-rv-combo]');
+    const dots = $('[data-rv-dots]');
+    const kind = $('[data-rv-kind]');
+    const hint = $('[data-rv-hint]');
+    const sentence = $('[data-rv-sentence]');
+    const bank = $('[data-rv-bank]');
+    const feedback = $('[data-rv-feedback]');
+    const btnCheck = $<HTMLButtonElement>('[data-rv-check]');
+    const btnNext = $<HTMLButtonElement>('[data-rv-next]');
+    const btnReset = $<HTMLButtonElement>('[data-rv-reset]');
+    const btnSound = $<HTMLButtonElement>('[data-rv-sound]');
+
+    const paintSound = () => {
+      btnSound.textContent = soundOn ? '🔊' : '🔇';
+      btnSound.setAttribute('aria-pressed', String(soundOn));
+      btnSound.setAttribute('aria-label', soundOn ? 'Đang bật âm thanh' : 'Đang tắt âm thanh');
+    };
+    paintSound();
+    btnSound.addEventListener('click', () => {
+      soundOn = !soundOn;
+      try { localStorage.setItem('hr-sound', soundOn ? 'on' : 'off'); } catch {}
+      paintSound();
+      sfx.tap();
+    });
+
+    const streakStart = $('[data-rv-streak-start]');
+    const s0 = currentStreak();
+    if (s0.days > 0) { streakStart.hidden = false; streakStart.textContent = `🔥 Chuỗi ôn của bạn: ${s0.days} ngày liên tục`; }
+
+    function start() {
+      const order = shuffle(items).slice(0, 5);
+      // Half and half, in random order, so every round mixes both kinds
+      const kinds = shuffle(order.map((_, i) => (i % 2 === 0 ? 'shuffle' : 'blank')));
+      qs = order.map((it, i) => {
+        const s = pick(it.sentences);
+        return kinds[i] === 'shuffle' ? makeShuffle(it, s) : makeBlank(it, s, items);
+      });
+      idx = 0; score = 0; combo = 0; missed = [];
+      sfx.tap();
+      show('q');
+      render();
+      $('[data-screen="q"]').scrollIntoView({ block: 'nearest' });
+    }
+
+    function el(tag: string, cls: string, text?: string) {
+      const e = document.createElement(tag);
+      e.className = cls;
+      if (text !== undefined) e.textContent = text;
+      return e;
+    }
+
+    function render() {
+      const q = qs[idx];
+      picked = []; choice = null; answered = false;
+      count.textContent = `Câu ${idx + 1}/${qs.length}`;
+      dots.innerHTML = qs.map((_, i) => `<i class="${i < idx ? 'is-done' : i === idx ? 'is-now' : ''}"></i>`).join('');
+      kind.textContent = q.kind === 'shuffle' ? 'Xếp chữ' : 'Điền chỗ trống';
+      hint.textContent = (q.kind === 'shuffle' ? 'Chạm các chữ theo đúng thứ tự. ' : 'Chọn cụm hợp với câu. ') + `Gợi ý: ${q.item.meaning}`;
+      feedback.textContent = ''; feedback.className = 'rv__feedback';
+      btnCheck.hidden = false; btnNext.hidden = true;
+      btnReset.hidden = q.kind !== 'shuffle';
+      drawSentence(); drawBank(); updateCheck();
+    }
+
+    function drawSentence() {
+      const q = qs[idx];
+      const before = q.s.text.slice(0, q.s.start);
+      const after = q.s.text.slice(q.s.end);
+      sentence.replaceChildren();
+      if (before) sentence.append(before);
+      if (q.kind === 'shuffle') {
+        const slot = el('span', 'rv__slot' + (picked.length ? ' is-filled' : '') + (answered ? (lastOk ? ' is-right' : ' is-wrong') : ''));
+        if (!picked.length) slot.setAttribute('aria-label', 'Chỗ trống');
+        picked.forEach((ti, pos) => {
+          const b = el('button', 'rv__tile rv__tile--in', q.tiles[ti]) as HTMLButtonElement;
+          b.type = 'button';
+          b.disabled = answered;
+          b.setAttribute('aria-label', `Bỏ chữ “${q.tiles[ti]}” ra`);
+          b.addEventListener('click', () => { sfx.tap(); picked.splice(pos, 1); drawSentence(); drawBank(); updateCheck(); });
+          slot.append(b);
+        });
+        sentence.append(slot);
+      } else {
+        const blank = el('span', 'rv__blank' + (choice ? ' is-filled' : '') + (answered ? (lastOk ? ' is-right' : ' is-wrong') : ''), choice ?? '');
+        if (!choice) blank.setAttribute('aria-label', 'Chỗ trống');
+        sentence.append(blank);
+      }
+      if (after) sentence.append(after);
+    }
+
+    function drawBank() {
+      const q = qs[idx];
+      bank.replaceChildren();
+      if (q.kind === 'shuffle') {
+        q.tiles.forEach((t, ti) => {
+          if (picked.includes(ti)) return;
+          const b = el('button', 'rv__tile', t) as HTMLButtonElement;
+          b.type = 'button';
+          b.lang = 'en';
+          b.disabled = answered;
+          b.addEventListener('click', () => { sfx.tap(); picked.push(ti); drawSentence(); drawBank(); updateCheck(); });
+          bank.append(b);
+        });
+      } else {
+        q.options.forEach((o) => {
+          const b = el('button', 'rv__opt', o) as HTMLButtonElement;
+          b.type = 'button';
+          b.lang = 'en';
+          b.setAttribute('aria-pressed', String(o === choice));
+          b.disabled = answered;
+          if (answered && norm(o) === norm(q.answer)) b.classList.add('is-right');
+          else if (answered && o === choice) b.classList.add('is-wrong');
+          b.addEventListener('click', () => { sfx.tap(); choice = o; drawSentence(); drawBank(); updateCheck(); });
+          bank.append(b);
+        });
+      }
+    }
+
+    function updateCheck() {
+      const q = qs[idx];
+      btnCheck.disabled = q.kind === 'shuffle' ? picked.length !== q.tiles.length : !choice;
+    }
+
+    const RIGHT = ['Chuẩn luôn!', 'Đúng rồi!', 'Ngon!', 'Quá đỉnh!', 'Trí nhớ siêu phàm đó!'];
+    const WRONG = ['Suýt nữa thôi.', 'Chưa đúng nè.', 'Hụt rồi, không sao.'];
+    function check() {
+      const q = qs[idx];
+      const given = q.kind === 'shuffle' ? picked.map((i) => q.tiles[i]).join(' ') : choice ?? '';
+      const ok = norm(given) === norm(q.answer);
+      answered = true;
+      lastOk = ok;
+      if (ok) { score++; combo++; } else { combo = 0; missed.push(q.item); }
+      if (ok && combo >= 3) sfx.combo(); else if (ok) sfx.right(); else sfx.wrong();
+      comboEl.textContent = combo >= 2 ? `🔥 ${combo} câu liền` : '';
+      comboEl.classList.toggle('is-pop', combo >= 2);
+
+      feedback.className = 'rv__feedback ' + (ok ? 'is-right' : 'is-wrong');
+      const cai = el('img', 'rv__fbcai') as HTMLImageElement;
+      cai.src = `/img/cai-${ok ? 'wow' : 'but'}.webp`;
+      cai.alt = '';
+      const txt = el('div', 'rv__fbtext');
+      txt.append(el('strong', '', ok ? pick(RIGHT) : pick(WRONG)));
+      if (!ok) {
+        txt.append(el('span', 'rv__fbline', 'Câu đúng:'));
+        const en = el('span', 'rv__answer');
+        en.lang = 'en';
+        en.append(q.s.text.slice(0, q.s.start), el('b', '', q.answer), q.s.text.slice(q.s.end));
+        txt.append(en);
+      }
+      feedback.replaceChildren(cai, txt);
+      drawSentence(); drawBank();
+      btnCheck.hidden = true; btnReset.hidden = true;
+      btnNext.hidden = false;
+      btnNext.textContent = idx === qs.length - 1 ? 'Xem kết quả →' : 'Câu tiếp →';
+      btnNext.focus();
+    }
+
+    const endCai = $<HTMLImageElement>('[data-rv-endcai]');
+    const btnSave = $<HTMLButtonElement>('[data-rv-save]');
+    function finish() {
+      show('end');
+      sfx.end();
+      const total = qs.length;
+      $('[data-rv-score]').textContent = `${score}/${total} câu đúng`;
+      const pose = score === total ? 'wow' : score >= total - 2 ? 'wave' : 'think';
+      endCai.src = `/img/cai-${pose}.webp`;
+      $('[data-rv-msg]').textContent =
+        score === total ? 'Trọn vẹn! Giờ thử nói 60 giây với mấy cụm này nha.'
+        : score >= total - 2 ? 'Gần hết rồi. Mấy cụm dưới đây ôn thêm một chút là nhớ.'
+        : 'Không sao, ai cũng sai lúc mới học. Đọc lại mấy cụm này rồi chơi lại nha.';
+      const st = bumpStreak();
+      $('[data-rv-streak-end]').textContent = st.days > 1
+        ? `🔥 Chuỗi ôn: ${st.days} ngày liên tục. Mai ghé tiếp để giữ chuỗi nha.`
+        : '🔥 Chuỗi ôn: ngày 1. Mai ôn tiếp là thành 2 ngày.';
+      const list = $('[data-rv-missed]');
+      list.replaceChildren(...missed.map((m) => {
+        const li = el('li', '');
+        const b = el('strong', '', m.base); b.lang = 'en';
+        li.append(b, ` – ${m.meaning}`);
+        return li;
+      }));
+      const unsaved = missed.filter((m) => !has(`${slug}:phrase:${m.key}`));
+      btnSave.hidden = unsaved.length === 0;
+      btnSave.disabled = false;
+      btnSave.textContent = 'Ghi cụm sai vào Sổ tay';
+      $('[data-screen="end"]').scrollIntoView({ block: 'nearest' });
+    }
+
+    btnSave.addEventListener('click', () => {
+      missed.forEach((m) => addItem({
+        id: `${slug}:phrase:${m.key}`, kind: 'phrase', slug, articleTitle,
+        title: m.base, meaning: m.meaning, example: m.example,
+      }));
+      btnSave.textContent = '✓ Đã ghi vào Sổ tay';
+      btnSave.disabled = true;
+    });
+
+    $('[data-rv-start]').addEventListener('click', start);
+    $('[data-rv-again]').addEventListener('click', start);
+    btnCheck.addEventListener('click', check);
+    btnReset.addEventListener('click', () => { sfx.tap(); picked = []; drawSentence(); drawBank(); updateCheck(); });
+    btnNext.addEventListener('click', () => {
+      if (idx < qs.length - 1) { idx++; sfx.tap(); render(); } else finish();
+    });
+  }
+
+  const root = document.querySelector<HTMLElement>('[data-review]');
+  if (root) init(root);
+</script>
+
+<style>
+  .rv { margin: 48px 0; }
+  .rv__card {
+    background: var(--white); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink);
+    padding: 20px; position: relative;
+  }
+  @media (min-width: 768px) { .rv__card { padding: 28px 32px; } }
+
+  .rv__start, .rv__end { display: grid; grid-template-columns: 88px 1fr; gap: 16px; align-items: center; }
+  .rv__start[hidden], .rv__end[hidden] { display: none; }
+  @media (min-width: 768px) { .rv__start, .rv__end { grid-template-columns: 120px 1fr; gap: 24px; } }
+  :global(.rv__cai), .rv__cai--end { width: 100%; height: auto; display: block; }
+  .rv__lead { margin: 0 0 14px; }
+  .rv__start > div, .rv__end > div { padding-right: 28px; }
+
+  .rv__top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .rv__count { font-weight: 700; font-size: .9375rem; }
+  .rv__combo { font-weight: 700; font-size: .875rem; margin-left: auto; margin-right: 12px; }
+  .rv__combo.is-pop { animation: rv-pop .3s ease-out; }
+  .rv__top { padding-right: 40px; }
+  .rv__sound {
+    position: absolute; top: 10px; right: 10px; width: 40px; height: 40px;
+    font-size: 1.125rem; line-height: 1; background: none; border: 0; cursor: pointer; border-radius: 50%;
+  }
+  .rv__sound:hover { background: var(--cream); }
+  .rv__streak { font-weight: 600; margin: 0 0 12px; }
+  .rv__streak[hidden] { display: none; }
+  @media (prefers-reduced-motion: reduce) { .rv__feedback, .rv__combo.is-pop { animation: none; } }
+  .rv__dots { display: flex; gap: 6px; }
+  .rv__dots :global(i) { width: 10px; height: 10px; border: 1.5px solid var(--ink); border-radius: 50%; display: block; }
+  .rv__dots :global(i.is-done) { background: var(--ink); }
+  .rv__dots :global(i.is-now) { background: var(--yellow); }
+
+  .rv__kind { font-family: var(--font-display); font-weight: 650; font-variation-settings: "SOFT" 100; font-size: 1.25rem; margin: 0 0 4px; }
+  .rv__hint { color: var(--muted); font-size: .9375rem; margin: 0 0 14px; }
+  .rv__sentence {
+    font-size: 1.0625rem; line-height: 2.1; margin: 0 0 14px; padding: 12px 14px;
+    background: var(--cream); border: 1px solid var(--line);
+  }
+  /* The gap in the sentence: a pink line while empty, green once something is in it */
+  .rv__sentence :global(.rv__slot),
+  .rv__sentence :global(.rv__blank) {
+    display: inline-block; min-width: 6em; height: 1.5em; vertical-align: baseline;
+    margin: 0 2px; border-bottom: 3px solid var(--pink);
+    transition: border-color .15s;
+  }
+  /* Filled: flows like text, so the full stop after it stays on the same line */
+  .rv__sentence :global(.rv__slot.is-filled),
+  .rv__sentence :global(.rv__blank.is-filled) {
+    display: inline; min-width: 0; height: auto; padding: 0 0 5px;
+    border-bottom-color: #9fbd2f;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  }
+  .rv__sentence :global(.rv__slot.is-filled .rv__tile--in) { display: inline-block; margin: 0 4px 0 0; vertical-align: baseline; }
+  .rv__sentence :global(.rv__slot.is-filled .rv__tile--in:last-child) { margin-right: 0; }
+  .rv__sentence :global(.rv__blank.is-filled) { font-weight: 700; }
+  .rv__sentence :global(.is-filled.is-wrong) { border-bottom-color: var(--pink); }
+  .rv__sentence :global(.rv__blank.is-wrong) { text-decoration: line-through; }
+  .rv__sentence :global(.is-wrong .rv__tile--in) { background: var(--pink); }
+
+  .rv__bank { display: flex; flex-wrap: wrap; gap: 8px; min-height: 8px; margin-bottom: 14px; }
+  .rv__card :global(.rv__tile) {
+    font: inherit; font-size: 1rem; color: var(--ink); line-height: 1.2;
+    min-height: 40px; padding: 6px 12px; cursor: pointer;
+    background: var(--yellow); border: 1.5px solid var(--ink); box-shadow: 2px 2px 0 var(--ink);
+    transition: transform .1s;
+  }
+  .rv__card :global(.rv__tile:active) { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+  .rv__card :global(.rv__tile--in) { background: var(--green); min-height: 34px; padding: 3px 9px; box-shadow: none; }
+  .rv__card :global(.rv__tile:disabled) { cursor: default; }
+  .rv__card :global(.rv__opt) {
+    font: inherit; font-size: 1rem; color: var(--ink); text-align: left;
+    width: 100%; min-height: 44px; padding: 8px 14px; cursor: pointer;
+    background: var(--white); border: 1.5px solid var(--ink);
+  }
+  .rv__card :global(.rv__opt[aria-pressed="true"]) { background: var(--yellow); }
+  .rv__card :global(.rv__opt.is-right) { background: var(--green); font-weight: 700; }
+  .rv__card :global(.rv__opt.is-wrong) { background: var(--pink); text-decoration: line-through; }
+  .rv__card :global(.rv__opt:disabled) { cursor: default; color: var(--ink); opacity: 1; }
+
+  .rv__feedback:empty { display: none; }
+  .rv__feedback {
+    display: flex; gap: 12px; align-items: center;
+    padding: 10px 14px; margin-bottom: 14px; border-left: 4px solid var(--ink);
+    animation: rv-pop .25s ease-out;
+  }
+  .rv__feedback :global(.rv__fbcai) { width: 56px; height: auto; flex: none; }
+  .rv__feedback :global(.rv__fbline) { display: block; margin-top: 4px; font-size: .9375rem; }
+  .rv__feedback :global(.rv__answer b) { font-weight: 700; font-style: normal; background: var(--green); padding: 0 2px; }
+  @keyframes rv-pop { from { transform: scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
+  .rv__feedback.is-right { background: rgba(212, 233, 124, .5); }
+  .rv__feedback.is-wrong { background: rgba(245, 169, 184, .35); }
+  .rv__feedback :global(.rv__answer) { font-style: italic; }
+
+  .rv__actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .rv__actions [hidden] { display: none; }
+  .rv__skip { background: none; border: 0; font: inherit; color: var(--ink); text-decoration: underline; cursor: pointer; padding: 8px; }
+
+  .rv__score { font-family: var(--font-display); font-weight: 650; font-variation-settings: "SOFT" 100; font-size: 1.75rem; margin: 0 0 4px; }
+  .rv__msg { margin: 0 0 10px; }
+  .rv__missed { margin: 0 0 14px; padding-left: 1.2em; }
+  .rv__missed:empty { display: none; }
+  .rv__missed :global(li) { margin-bottom: 4px; }
+  @media (max-width: 480px) {
+    .rv__end { grid-template-columns: 1fr; }
+    .rv__cai--end { width: 96px; }
+  }
+</style>

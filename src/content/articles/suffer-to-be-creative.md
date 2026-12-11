@@ -26,6 +26,9 @@ phrases:
     example_en: "She came up with a better plan in five minutes."
     example_vi: "Cô ấy nghĩ ra một kế hoạch tốt hơn chỉ trong năm phút."
     sentence_in_text: "I had my own mini-c moment when I came up with a way to put my hair up in a bun using a pen, since there was no hair tie around."
+    review:
+      - "We had ten minutes left, so Linh {{came up with}} a quick plan for our group presentation."
+      - "I need to {{come up with}} a better excuse than \"my Wi-Fi died\" for missing class."
   - key: not-the-type
     phrase: "I'm not really the ___ type"
     base: "I'm not really the ___ type"
@@ -34,6 +37,9 @@ phrases:
     example_en: "I'm not really the morning type."
     example_vi: "Mình không phải kiểu người dậy sớm."
     sentence_in_text: "So next time you feel 'not tortured enough' to make something, or catch yourself saying 'I'm not really the creative type', ask a smaller question: what did I notice today that was new to me?"
+    review:
+      - "Thanks for the invite, but {{I'm not really the party type}}. I'd rather stay home with a movie."
+      - "{{I'm not really the group-chat type}}, so I usually reply a day late."
   - key: some-truth
     phrase: "There's some truth to sth, but…"
     base: "There's some truth to sth, but…"
@@ -42,6 +48,9 @@ phrases:
     example_en: "There's some truth to that, but practice matters more."
     example_vi: "Điều đó cũng có phần đúng, nhưng luyện tập quan trọng hơn."
     sentence_in_text: "So there's some truth to the myth, but only a little."
+    review:
+      - "Teachers say grammar matters most. {{There's some truth to that, but}} you also need to speak a lot."
+      - "People say Gen Z can't focus. {{There's some truth to it, but}} we also learn a lot from short videos."
   - key: just-because
     phrase: "Just because A doesn't mean B"
     base: "Just because A doesn't mean B"
@@ -50,6 +59,9 @@ phrases:
     example_en: "Just because it's popular doesn't mean it's good."
     example_vi: "Không phải cứ nổi tiếng là hay."
     sentence_in_text: "Just because two things show up together doesn't mean one causes the other."
+    review:
+      - "{{Just because he replies fast doesn't mean}} he likes you."
+      - "{{Just because a course is expensive doesn't mean}} it's good."
   - key: exception-not-rule
     phrase: "be the exception, not the rule"
     base: "be the exception, not the rule"
@@ -58,6 +70,9 @@ phrases:
     example_en: "Overnight success is the exception, not the rule."
     example_vi: "Thành công sau một đêm là ngoại lệ, không phải điều thường thấy."
     sentence_in_text: "Writers were the exception, not the rule, with higher risk across several conditions."
+    review:
+      - "Getting band 8 after one month of study {{is the exception, not the rule}}."
+      - "Bosses who text you at midnight should {{be the exception, not the rule}}."
 words:
   - key: stereotype
     word: "stereotype"
@@ -136,6 +151,11 @@ speaking:
   prompt: "Talk for 60 seconds: Tell us about a time you came up with a small fix for an everyday problem."
   try_using: ["come up with sth", "I'm not really the ___ type", "Just because A doesn't mean B"]
   sample_script: "I used to say I'm not really the creative type. Then one day I had no hair tie, so I came up with a way to put my hair up using a pen. Sounds silly, right? But a psychologist would call that mini-c creativity: an idea that's new to you. Just because it isn't art doesn't mean it isn't creative. So I don't think you need to suffer to be creative. You just need to notice small problems and try something. Creativity is less a gift and more a habit."
+  sample_prep:
+    point: "I used to say {{I'm not really the creative type}}, but I've changed my mind: small everyday fixes count as creativity too."
+    reason: "That's because, for psychologists, being creative just means having an idea that's new to you. {{Just because}} it isn't art {{doesn't mean}} it isn't creative."
+    example: "For example, one day I had no hair tie, so I {{came up with}} a way to put my hair up using a pen. Sounds silly, right? But it fixed my problem in ten seconds."
+    point_again: "So overall, I don't think you need to suffer to be creative. You just need to notice small problems and try something."
   sample_video: null
 footnote: null
 ---
