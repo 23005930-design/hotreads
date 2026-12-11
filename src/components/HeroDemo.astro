@@ -39,7 +39,7 @@ let n = -1;
   <div class="demo__stage">
     <div class="demo__bars" aria-hidden="true"></div>
     <p class="demo__text" lang="en">
-      {segs.map((s) => s.key ? <span class="demo__phrase" data-i={++n}>{s.text}</span> : s.text)}
+      “{segs.map((s) => s.key ? <span class="demo__phrase" data-i={++n}>{s.text}</span> : s.text)}”
     </p>
     <img class="demo__cai" src="/img/cai-wave.webp" alt="" width="560" height="514" aria-hidden="true" />
     {cards.map((p, i) => (
