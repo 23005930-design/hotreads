@@ -1,5 +1,6 @@
 ---
 import CategoryPill from './CategoryPill.astro';
+import LevelBadge from './LevelBadge.astro';
 import { articleUrl, type Article } from '../lib/articles';
 interface Props { article: Article; headingLevel?: 'h2' | 'h3' }
 const { article, headingLevel = 'h3' } = Astro.props;
@@ -16,7 +17,7 @@ const H = headingLevel;
       <H class="card__title">{d.title}</H>
       <p class="card__sub">{d.subtitle_vi}</p>
       <p class="card__meta">
-        <span class="card__level">{d.level}</span>
+        <LevelBadge level={d.level} size="sm" />
         <span>{d.read_minutes} phút đọc · {d.phrases.length} cụm từ · Nói 60 giây</span>
       </p>
       <div class="card__foot"><span class="card__cta">Đọc bài <span aria-hidden="true">→</span></span></div>
@@ -34,7 +35,6 @@ const H = headingLevel;
   .card__link:hover .card__title, .card__link:focus-visible .card__title { text-decoration-line: underline; }
   .card__sub { margin: 0; color: var(--muted); font-size: .9375rem; }
   .card__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 4px 0 0; font-size: .8125rem; color: var(--muted); }
-  .card__level { background: var(--ink); color: var(--white); font-weight: 700; padding: 1px 7px; }
   .card__foot { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; }
   .card__cta { font-weight: 700; font-size: .9375rem; }
 </style>

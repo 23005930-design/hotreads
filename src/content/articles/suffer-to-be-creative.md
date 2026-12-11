@@ -3,8 +3,7 @@ title: "Do you have to suffer to be creative?"
 slug: suffer-to-be-creative
 category: deep
 subtitle_vi: "Muốn sáng tác hay, có nhất thiết phải đau khổ?"
-level: B2
-level_note: "IELTS 6.0–7.0"
+level: B2+
 read_minutes: 3
 date: 2026-11-26
 outcome_vi: "kể về một lần bạn tự nghĩ ra cách giải quyết một chuyện nhỏ, và nói vì sao sáng tạo không cần đau khổ."

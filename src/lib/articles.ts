@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { cefrBase } from './levels';
 
 export type Article = CollectionEntry<'articles'>;
 
@@ -25,7 +26,7 @@ const LEVEL_RANK = { A1: 1, A2: 2, B1: 3, B2: 4, C1: 5, C2: 6 } as const;
 
 /** Extra words worth listing/counting: at or above the article's level. Easier ones stay hover-only. */
 export const listedWords = (a: Article) =>
-  a.data.words.filter((w) => LEVEL_RANK[w.level] >= LEVEL_RANK[a.data.level]);
+  a.data.words.filter((w) => LEVEL_RANK[w.level] >= LEVEL_RANK[cefrBase(a.data.level)]);
 
-export const isEasyWord = (wordLevel: keyof typeof LEVEL_RANK, articleLevel: keyof typeof LEVEL_RANK) =>
-  LEVEL_RANK[wordLevel] < LEVEL_RANK[articleLevel];
+export const isEasyWord = (wordLevel: keyof typeof LEVEL_RANK, articleLevel: Article['data']['level']) =>
+  LEVEL_RANK[wordLevel] < LEVEL_RANK[cefrBase(articleLevel)];

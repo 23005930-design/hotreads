@@ -3,8 +3,7 @@ title: "Are women just men with a uterus?"
 slug: women-men-uterus
 category: deep
 subtitle_vi: "Ngoài chuyện sinh con, nam và nữ khác nhau đến đâu?"
-level: B2
-level_note: "IELTS 6.5–7.0"
+level: B2+
 read_minutes: 10
 date: 2026-11-26
 outcome_vi: "nói được bạn nghĩ khả năng đọc cảm xúc là bẩm sinh hay do luyện, có lý do và ví dụ, và phản bác một ý kiến khác một cách lịch sự."

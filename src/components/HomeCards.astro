@@ -2,6 +2,7 @@
 // "Tuần này có gì đáng bàn?": newest article as a featured card, then up to 3 more.
 // Filtering happens on the client; the first visible card is always the featured one.
 import CategoryPill from './CategoryPill.astro';
+import LevelBadge from './LevelBadge.astro';
 import Mascot from './Mascot.astro';
 import { articleUrl, type Article } from '../lib/articles';
 interface Props { articles: Article[]; id?: string; max?: number }
@@ -20,7 +21,7 @@ const { articles, id = 'home-cards', max = 4 } = Astro.props;
           <h3 class="hc__title" lang="en">{a.data.title}</h3>
           <p class="hc__sub">{a.data.subtitle_vi}</p>
           <p class="hc__meta">
-            <span class="hc__level">{a.data.level}</span>
+            <LevelBadge level={a.data.level} size="sm" />
             <span>{a.data.read_minutes} phút đọc · {a.data.phrases.length} cụm từ · Nói 60 giây</span>
           </p>
           <div class="hc__foot"><span class="hc__cta">Đọc bài <span aria-hidden="true">→</span></span></div>
@@ -69,7 +70,6 @@ const { articles, id = 'home-cards', max = 4 } = Astro.props;
   .hc__link:hover .hc__title, .hc__link:focus-visible .hc__title { text-decoration-line: underline; }
   .hc__sub { margin: 0; color: var(--muted); font-size: .9375rem; }
   .hc__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 4px 0 0; font-size: .8125rem; color: var(--muted); }
-  .hc__level { background: var(--ink); color: var(--white); font-weight: 700; padding: 1px 7px; }
   .hc__foot { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; }
   .hc__cta { font-weight: 700; font-size: .9375rem; }
 

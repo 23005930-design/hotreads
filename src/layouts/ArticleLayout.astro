@@ -30,7 +30,7 @@ const coverSrcset = /images\.unsplash\.com/.test(d.cover.src) && /[?&]w=\d+/.tes
       <p class="article-head__sub">{d.subtitle_vi}</p>
       <h1 lang="en">{d.title}</h1>
       <p class="article-head__meta">
-        <LevelBadge level={d.level} note={d.level_note} />
+        <LevelBadge level={d.level} />
         <span>{d.read_minutes} phút đọc</span>
         <span aria-hidden="true">·</span>
         <span>{d.phrases.length} cụm từ</span>

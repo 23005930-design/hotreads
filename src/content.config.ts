@@ -1,4 +1,5 @@
 import { defineCollection } from 'astro:content';
+import { ARTICLE_LEVEL_CODES } from './lib/levels';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
@@ -37,8 +38,8 @@ const articles = defineCollection({
     slug: z.string().regex(/^[a-z0-9-]+$/),
     category: z.enum(['deep', 'hot']),
     subtitle_vi: z.string(),
-    level: z.enum(['B1', 'B2', 'C1']),
-    level_note: z.string().optional(),
+    // Difficulty label: B1, B2, B2+ or C1. The IELTS range shown beside it lives in src/lib/levels.ts.
+    level: z.enum(ARTICLE_LEVEL_CODES),
     read_minutes: z.number().int().positive(),
     date: z.coerce.date(),
     outcome_vi: z.string(),

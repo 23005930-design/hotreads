@@ -4,9 +4,10 @@ import FilterBar from '../../components/FilterBar.astro';
 import ArticleCard from '../../components/ArticleCard.astro';
 import Mascot from '../../components/Mascot.astro';
 import { getArticles } from '../../lib/articles';
+import { ARTICLE_LEVELS } from '../../lib/levels';
 
 const articles = await getArticles(); // newest first
-const LEVELS = ['B1', 'B2', 'C1'];
+const LEVELS = Object.entries(ARTICLE_LEVELS);
 const PAGE = 9;
 ---
 <PageLayout title="Tất cả bài viết" lead="Mỗi bài một chủ đề ai cũng có ý kiến, kèm 5 cụm từ để nói và một đề 60 giây." width="wide">
@@ -16,7 +17,7 @@ const PAGE = 9;
       <label class="visually-hidden" for="level">Trình độ</label>
       <select id="level" class="tools__select" data-level-filter>
         <option value="all">Tất cả trình độ</option>
-        {LEVELS.map((l) => <option value={l}>{l}</option>)}
+        {LEVELS.map(([code, ielts]) => <option value={code}>{code} ({ielts})</option>)}
       </select>
       <label class="visually-hidden" for="q">Tìm bài viết</label>
       <input id="q" class="tools__search" type="search" placeholder="Tìm theo tiêu đề…" autocomplete="off" data-search />
