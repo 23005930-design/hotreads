@@ -1,0 +1,429 @@
+---
+// Nói và xem lại (phase 1): speak for 60 seconds, the browser turns it into text,
+// the learner fixes misheard words, and the page counts phrases used, words and fillers.
+// "Rút thẻ" draws a random prompt + 3 phrases from all articles and the reader's Sổ tay.
+// No server: Chrome sends audio to Google for recognition, Safari to Apple. HotReads stores nothing
+// except the last word count, in this browser.
+// Browsers without speech recognition (Firefox, many in-app browsers) get the plain timer and can type.
+import Timer from './Timer.astro';
+import { getArticles } from '../lib/articles';
+import { DRAW_PROMPTS } from '../lib/speak-prompts';
+
+interface Props { targets: string[]; prompt: string }
+const { targets, prompt } = Astro.props;
+
+const deck = (await getArticles()).flatMap((a) =>
+  a.data.phrases.map((p) => ({ text: p.phrase, meaning: p.meaning_vi })),
+);
+const config = { targets, prompt, deck, prompts: DRAW_PROMPTS };
+---
+<div class="sr" data-sr>
+  <script is:inline type="application/json" data-sr-config set:html={JSON.stringify(config)} />
+
+  <!-- Choose: the article's prompt, or draw a random one -->
+  <div class="sr__modes" role="group" aria-label="Chọn đề" data-sr-modes hidden>
+    <button type="button" aria-pressed="true" data-sr-mode="article">Đề của bài</button>
+    <button type="button" aria-pressed="false" data-sr-mode="draw">🎲 Rút thẻ</button>
+  </div>
+  <div class="sr__draw" data-sr-draw hidden>
+    <p class="sr__draw-label">Đề rút thẻ</p>
+    <p class="sr__draw-q" lang="en" data-sr-draw-q></p>
+    <p class="sr__draw-hint">Dùng cả 3 cụm này trong bài nói:</p>
+    <ul class="sr__cards" data-sr-cards></ul>
+    <button type="button" class="sr__link" data-sr-redraw>🎲 Rút lại</button>
+  </div>
+
+  <!-- Without speech recognition: the plain 60-second timer -->
+  <div class="sr__fallback" data-sr-fallback>
+    <p class="sr__step">Bấm bắt đầu rồi nói to lên. Thu âm bằng điện thoại nếu bạn muốn nghe lại.</p>
+    <Timer />
+    <p class="sr__step sr__step--small" data-sr-nosupport hidden>
+      Trình duyệt này chưa đổi giọng nói thành chữ được (thử Chrome hoặc Safari).
+      <button type="button" class="sr__link" data-sr-type>Gõ lại bài nói để máy đếm cụm giúp</button>
+    </p>
+  </div>
+
+  <!-- With speech recognition -->
+  <div class="sr__mic" data-sr-micbox hidden>
+    <p class="sr__step">Bấm vào Cãi rồi nói to lên trong 60 giây. Máy đổi lời bạn nói thành chữ để bạn xem lại.</p>
+    <div class="sr__dial" data-sr-dial>
+      <button type="button" class="sr__btn" data-sr-btn aria-pressed="false">
+        <span class="sr__cai" aria-hidden="true">
+          <img src="/img/cai-think.webp" alt="" width="466" height="560" loading="lazy" decoding="async" />
+          <!-- a mic head drawn on the tip of Cãi's green pen, so the pen becomes the mic handle -->
+          <svg viewBox="0 0 466 560" class="sr__mic-head">
+            <defs><clipPath id="sr-grille"><circle cx="236" cy="296" r="27" /></clipPath></defs>
+            <circle cx="236" cy="296" r="27" fill="#fff" />
+            <g clip-path="url(#sr-grille)" stroke="#1f4e9a" stroke-width="3" opacity=".55">
+              <path d="M200 280h72M200 292h72M200 304h72M200 316h72M216 260v72M228 260v72M240 260v72M252 260v72" />
+            </g>
+            <circle cx="236" cy="296" r="27" fill="none" stroke="#1f4e9a" stroke-width="7" />
+            <path d="M216 316 l18 10" stroke="#1f4e9a" stroke-width="7" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span data-sr-btnlabel>Bắt đầu nói</span>
+      </button>
+      <p class="sr__time" aria-live="off"><span data-sr-time>60</span> giây</p>
+      <div class="sr__bar" aria-hidden="true"><span data-sr-bar></span></div>
+    </div>
+    <p class="sr__live" lang="en" data-sr-live aria-live="polite"></p>
+    <p class="sr__msg" data-sr-msg role="status"></p>
+    <p class="sr__privacy">🔒 Trên Chrome, giọng nói được gửi qua Google để đổi thành chữ (Safari thì qua Apple). HotReads không nhận và không lưu bài nói của bạn.</p>
+    <button type="button" class="sr__link" data-sr-type>Không tiện nói? Gõ bài nói vào đây</button>
+  </div>
+
+  <!-- Review -->
+  <div class="sr__review" data-sr-review hidden>
+    <h3 class="sr__title">Xem lại bài nói</h3>
+    <label class="sr__label" for="sr-text">Máy nghe sai chữ nào thì sửa lại cho đúng điều bạn đã nói:</label>
+    <textarea id="sr-text" class="sr__text" rows="6" lang="en" data-sr-text spellcheck="false"></textarea>
+    <p class="sr__preview" lang="en" data-sr-preview></p>
+    <ul class="sr__stats">
+      <li>
+        <span class="sr__stat-name">Cụm đã dùng</span>
+        <span class="sr__stat-val" data-sr-usedcount></span>
+        <span class="sr__chips" data-sr-used></span>
+      </li>
+      <li>
+        <span class="sr__stat-name">Số chữ</span>
+        <span class="sr__stat-val" data-sr-words></span>
+        <span class="sr__stat-note" data-sr-wordsnote></span>
+      </li>
+      <li>
+        <span class="sr__stat-name">Từ đệm</span>
+        <span class="sr__stat-val" data-sr-fillers></span>
+        <span class="sr__stat-note" data-sr-fillersnote></span>
+      </li>
+    </ul>
+    <p class="sr__note">Máy chỉ đếm, chưa biết bạn dùng cụm đúng nghĩa và đúng ngữ pháp hay chưa. So với bài mẫu PREP ở trên, tự chấm bên dưới, hoặc gửi bài cho Uyên chữa.</p>
+    <div class="sr__actions">
+      <button type="button" class="btn btn--primary" data-sr-again>Nói lại</button>
+      <button type="button" class="btn btn--secondary" data-sr-copy>Copy bài nói</button>
+    </div>
+    <p class="sr__msg" data-sr-copymsg role="status"></p>
+  </div>
+</div>
+
+<script>
+  import { analyze } from '../lib/speak';
+  import { load } from '../lib/notebook';
+
+  type Config = { targets: string[]; prompt: string; deck: { text: string; meaning: string }[]; prompts: string[] };
+  const SECONDS = 60;
+  const LAST_KEY = 'hr-speak-last';
+
+  const escapeHtml = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+  const shuffle = <T,>(a: T[]) => {
+    const b = a.slice();
+    for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; }
+    return b;
+  };
+
+  function legacyCopy(text: string) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+    document.body.append(ta); ta.select(); ta.setSelectionRange(0, text.length);
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch { ok = false; }
+    ta.remove();
+    return ok;
+  }
+
+  function init(root: HTMLElement) {
+    const cfg: Config = JSON.parse(root.querySelector('[data-sr-config]')!.textContent || '{}');
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+
+    const micbox = $('[data-sr-micbox]');
+    const fallback = $('[data-sr-fallback]');
+    const review = $('[data-sr-review]');
+    const btn = $<HTMLButtonElement>('[data-sr-btn]');
+    const btnLabel = $('[data-sr-btnlabel]');
+    const timeEl = $('[data-sr-time]');
+    const bar = $('[data-sr-bar]');
+    const live = $('[data-sr-live]');
+    const msg = $('[data-sr-msg]');
+    const text = $<HTMLTextAreaElement>('[data-sr-text]');
+
+    // ---- Mode: article prompt or a drawn card
+    let targets = cfg.targets;
+    let mode: 'article' | 'draw' = 'article';
+    const modes = $('[data-sr-modes]');
+    const drawBox = $('[data-sr-draw]');
+    modes.hidden = false;
+
+    function draw() {
+      // the reader's own saved phrases and words join the deck
+      const saved = load().items.filter((i) => i.kind !== 'quote').map((i) => ({ text: i.title, meaning: i.meaning }));
+      const seen = new Set<string>();
+      const pool = [...cfg.deck, ...saved].filter((c) => {
+        const k = c.text.toLowerCase();
+        if (seen.has(k)) return false;
+        seen.add(k); return true;
+      });
+      const cards = shuffle(pool).slice(0, 3);
+      targets = cards.map((c) => c.text);
+      $('[data-sr-draw-q]').textContent = `Talk for 60 seconds: ${cfg.prompts[Math.floor(Math.random() * cfg.prompts.length)]}`;
+      $('[data-sr-cards]').innerHTML = cards
+        .map((c) => `<li><span class="sr__card-en" lang="en">${escapeHtml(c.text)}</span><span class="sr__card-vi">${escapeHtml(c.meaning)}</span></li>`)
+        .join('');
+      if (!review.hidden) refresh();
+    }
+    root.querySelectorAll<HTMLButtonElement>('[data-sr-mode]').forEach((b) => b.addEventListener('click', () => {
+      mode = b.dataset.srMode as 'article' | 'draw';
+      root.querySelectorAll('[data-sr-mode]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      drawBox.hidden = mode !== 'draw';
+      if (mode === 'draw') draw(); else { targets = cfg.targets; if (!review.hidden) refresh(); }
+    }));
+    $('[data-sr-redraw]').addEventListener('click', draw);
+
+    // ---- Review: count what can be counted reliably
+    let prevWords: number | null = null;
+    try { prevWords = JSON.parse(localStorage.getItem(LAST_KEY) || 'null')?.words ?? null; } catch {}
+
+    function refresh() {
+      const raw = text.value;
+      const a = analyze(raw, targets);
+      // highlighted copy of the text: phrases green, fillers pink
+      let html = '', pos = 0;
+      for (const r of a.ranges) {
+        html += escapeHtml(raw.slice(pos, r.start));
+        html += `<mark class="sr__m sr__m--${r.kind}">${escapeHtml(raw.slice(r.start, r.end))}</mark>`;
+        pos = r.end;
+      }
+      html += escapeHtml(raw.slice(pos));
+      $('[data-sr-preview]').innerHTML = html || '<span class="sr__empty">Bài nói của bạn sẽ hiện ở đây.</span>';
+
+      const n = a.used.filter((u) => u.found).length;
+      $('[data-sr-usedcount]').textContent = `${n}/${a.used.length}`;
+      $('[data-sr-used]').innerHTML = a.used
+        .map((u) => `<span class="sr__chip ${u.found ? 'is-yes' : 'is-no'}" lang="en">${u.found ? '✓' : '✗'} ${escapeHtml(u.phrase)}</span>`)
+        .join('');
+      $('[data-sr-words]').textContent = `${a.words} chữ`;
+      // remembered for next time ("Lần trước"); the comparison above uses the count from before this round
+      if (a.words > 0) { try { localStorage.setItem(LAST_KEY, JSON.stringify({ words: a.words, at: Date.now() })); } catch {} }
+      $('[data-sr-wordsnote]').textContent = prevWords === null
+        ? 'Nói tự nhiên thường khoảng 100–150 chữ một phút.'
+        : `Lần trước: ${prevWords} chữ (${a.words - prevWords >= 0 ? '+' : ''}${a.words - prevWords}).`;
+      $('[data-sr-fillers]').textContent = String(a.fillerTotal);
+      $('[data-sr-fillersnote]').textContent = a.fillerTotal
+        ? a.fillers.map((f) => `${f.word} ×${f.count}`).join(', ') + '. Máy hay tự bỏ "um, uh", nên con số thật có thể cao hơn.'
+        : 'Không thấy từ đệm nào. Máy hay tự bỏ "um, uh", nên nghe lại bản thu nếu có.';
+    }
+    text.addEventListener('input', refresh);
+
+    function openReview(content: string) {
+      micbox.hidden = true;
+      fallback.hidden = true;
+      review.hidden = false;
+      text.value = content;
+      refresh();
+      review.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      if (!content) text.focus();
+    }
+    root.querySelectorAll('[data-sr-type]').forEach((b) => b.addEventListener('click', () => openReview('')));
+
+    $('[data-sr-again]').addEventListener('click', () => {
+      // the count just shown becomes "last time"
+      try { prevWords = JSON.parse(localStorage.getItem(LAST_KEY) || 'null')?.words ?? prevWords; } catch {}
+      review.hidden = true;
+      if (SR) { micbox.hidden = false; resetDial(); } else fallback.hidden = false;
+      (SR ? btn : fallback).scrollIntoView({ block: 'center' });
+    });
+
+    $('[data-sr-copy]').addEventListener('click', async () => {
+      const head = mode === 'draw' ? $('[data-sr-draw-q]').textContent : cfg.prompt;
+      const out = `${head}\n\n${text.value.trim()}`;
+      let ok = false;
+      try {
+        await Promise.race([navigator.clipboard.writeText(out), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 1500))]);
+        ok = true;
+      } catch { ok = legacyCopy(out); }
+      $('[data-sr-copymsg]').textContent = ok
+        ? 'Đã copy đề và bài nói. Dán vào Zalo để gửi Uyên hoặc nhóm chung nhé.'
+        : 'Máy này không cho copy tự động. Bạn bôi đen ô chữ phía trên rồi copy tay nhé.';
+    });
+
+    if (!SR) {
+      root.querySelector<HTMLElement>('[data-sr-nosupport]')!.hidden = false;
+      return;
+    }
+
+    // ---- Recording
+    micbox.hidden = false;
+    fallback.hidden = true;
+    let rec: any = null;
+    let recording = false;
+    let finalText = '';
+    let interim = '';
+    let endAt = 0;
+    let raf = 0;
+
+    function resetDial() {
+      timeEl.textContent = String(SECONDS);
+      bar.style.transform = 'scaleX(1)';
+      live.textContent = '';
+      msg.textContent = '';
+      btnLabel.textContent = 'Bắt đầu nói';
+      btn.setAttribute('aria-pressed', 'false');
+      root.classList.remove('is-recording');
+    }
+
+    function tick() {
+      const left = Math.max(0, endAt - performance.now());
+      timeEl.textContent = String(Math.ceil(left / 1000));
+      bar.style.transform = `scaleX(${left / (SECONDS * 1000)})`;
+      if (left <= 0) { stop(); return; }
+      raf = requestAnimationFrame(tick);
+    }
+
+    function startRec() {
+      rec = new SR();
+      rec.lang = 'en-US';
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.onresult = (e: any) => {
+        interim = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const t = e.results[i][0].transcript;
+          if (e.results[i].isFinal) finalText += (finalText && !finalText.endsWith(' ') ? ' ' : '') + t.trim();
+          else interim += t;
+        }
+        live.textContent = (finalText + ' ' + interim).trim();
+      };
+      rec.onerror = (e: any) => {
+        if (e.error === 'no-speech' || e.error === 'aborted') return;
+        recording = false;
+        cancelAnimationFrame(raf);
+        root.classList.remove('is-recording');
+        btnLabel.textContent = 'Bắt đầu nói';
+        btn.setAttribute('aria-pressed', 'false');
+        live.textContent = '';
+        msg.textContent = e.error === 'not-allowed' || e.error === 'service-not-allowed'
+          ? 'Bạn chưa cho web dùng micro. Bấm biểu tượng ổ khoá cạnh địa chỉ web để bật lại, hoặc gõ bài nói vào ô bên dưới.'
+          : 'Không kết nối được dịch vụ đổi giọng nói thành chữ. Bạn gõ lại bài nói để máy đếm giúp nhé.';
+      };
+      // Chrome stops listening after a pause: start again while time is left
+      rec.onend = () => { if (recording) { try { rec.start(); } catch {} } };
+      rec.start();
+    }
+
+    function start() {
+      finalText = ''; interim = '';
+      resetDial();
+      recording = true;
+      root.classList.add('is-recording');
+      btnLabel.textContent = 'Dừng lại';
+      btn.setAttribute('aria-pressed', 'true');
+      live.textContent = 'Đang nghe…';
+      try { startRec(); } catch { msg.textContent = 'Không mở được micro.'; recording = false; return; }
+      endAt = performance.now() + SECONDS * 1000;
+      raf = requestAnimationFrame(tick);
+    }
+
+    function stop() {
+      if (!recording) return;
+      recording = false;
+      cancelAnimationFrame(raf);
+      try { rec?.stop(); } catch {}
+      // give the recognizer a moment to deliver its last words
+      setTimeout(() => {
+        const said = (finalText + ' ' + interim).trim();
+        root.classList.remove('is-recording');
+        if (!said) {
+          resetDial();
+          msg.textContent = 'Máy chưa nghe được gì. Thử nói to và gần micro hơn nhé.';
+          return;
+        }
+        openReview(said);
+      }, 700);
+    }
+
+    btn.addEventListener('click', () => (recording ? stop() : start()));
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-sr]').forEach(init);
+</script>
+
+<style>
+  .sr { margin-top: 28px; }
+  .sr [hidden] { display: none !important; }
+
+  .sr__modes { display: inline-flex; border: 1.5px solid var(--ink); margin-bottom: 16px; }
+  .sr__modes button {
+    font: inherit; font-weight: 600; color: var(--ink); background: var(--white);
+    border: 0; padding: 8px 14px; min-height: 44px; cursor: pointer;
+  }
+  .sr__modes button + button { border-left: 1.5px solid var(--ink); }
+  .sr__modes button[aria-pressed="true"] { background: var(--ink); color: var(--white); }
+
+  .sr__draw { background: var(--cream); border: 1.5px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); padding: 14px 16px; margin-bottom: 18px; }
+  .sr__draw-label { font-size: .8125rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; }
+  .sr__draw-q { font-weight: 700; font-style: italic; font-size: 1.125rem; line-height: 1.45; margin: 0 0 10px; }
+  .sr__draw-hint { font-size: .9375rem; font-weight: 600; margin: 0 0 8px; }
+  .sr__cards { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 8px; }
+  @media (min-width: 640px) { .sr__cards { grid-template-columns: repeat(3, 1fr); } }
+  .sr__cards :global(li) { background: var(--yellow); border: 1.5px solid var(--ink); padding: 8px 10px; display: grid; gap: 2px; }
+  .sr__cards :global(.sr__card-en) { font-weight: 700; }
+  .sr__cards :global(.sr__card-vi) { font-size: .875rem; color: var(--muted); }
+
+  .sr__step { color: var(--muted); font-size: .9375rem; text-align: center; max-width: 42ch; margin: 0 auto 14px; }
+  .sr__step--small { margin-top: 14px; }
+  .sr__link { background: none; border: 0; padding: 6px 0; font: inherit; font-size: .9375rem; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .sr__mic { text-align: center; }
+
+  .sr__dial { display: grid; justify-items: center; gap: 10px; margin-bottom: 12px; }
+  .sr__btn {
+    /* measured so the hair tip and the corners of "Bắt đầu nói" sit the same distance (≈12px) from the rim */
+    display: grid; justify-items: center; gap: 2px; width: 148px; height: 148px; border-radius: 50%; padding: 11.5px 0 0;
+    font: inherit; font-weight: 700; font-size: .9375rem; color: var(--ink); cursor: pointer;
+    background: var(--pink); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink);
+    align-content: start; transition: transform .1s;
+  }
+  .sr__btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+  .sr__cai { position: relative; width: 68px; display: block; transform-origin: 50% 90%; animation: sr-sway 2.4s ease-in-out infinite; }
+  .sr__cai img, .sr__cai svg { width: 100%; height: auto; display: block; }
+  .sr__cai svg { position: absolute; inset: 0; }
+  /* idle: sways side to side; recording: bobs faster, like singing */
+  @keyframes sr-sway { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+  @keyframes sr-sing { 0%, 100% { transform: rotate(-9deg) translateY(0); } 25% { transform: rotate(0) translateY(-5px); } 50% { transform: rotate(9deg) translateY(0); } 75% { transform: rotate(0) translateY(-5px); } }
+  .is-recording .sr__cai { animation: sr-sing .9s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) { .sr__cai, .is-recording .sr__cai { animation: none; } }
+  .is-recording .sr__btn { background: var(--yellow); animation: sr-pulse 1.4s ease-in-out infinite; }
+  @keyframes sr-pulse { 50% { box-shadow: 4px 4px 0 var(--ink), 0 0 0 10px rgba(245, 169, 184, .45); } }
+  @media (prefers-reduced-motion: reduce) { .is-recording .sr__btn { animation: none; } }
+  .sr__time { margin: 0; font-family: var(--font-display); font-weight: 650; font-variation-settings: "SOFT" 100; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+  .sr__bar { width: min(260px, 80%); height: 6px; background: var(--line); }
+  .sr__bar span { display: block; height: 100%; background: var(--ink); transform-origin: 0 50%; }
+
+  .sr__live { min-height: 1.6em; color: var(--muted); font-style: italic; max-width: 56ch; margin: 0 auto 6px; }
+  .sr__msg { font-weight: 600; margin: 6px 0; }
+  .sr__msg:empty { display: none; }
+  .sr__privacy { font-size: .8125rem; color: var(--muted); max-width: 52ch; margin: 8px auto 2px; }
+
+  .sr__review { border-top: 1px solid var(--line); padding-top: 18px; }
+  .sr__title { font-size: 1.35rem; margin: 0 0 8px; }
+  .sr__label { display: block; font-size: .9375rem; font-weight: 600; margin-bottom: 6px; }
+  .sr__text {
+    width: 100%; font: inherit; font-size: 1rem; line-height: 1.6; color: var(--ink);
+    padding: 10px 12px; border: 1.5px solid var(--ink); background: var(--white); resize: vertical;
+  }
+  .sr__preview { background: var(--cream); border: 1px solid var(--line); padding: 12px 14px; line-height: 1.8; margin: 12px 0; white-space: pre-wrap; }
+  .sr__preview :global(.sr__m) { color: inherit; padding: 0 .1em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .sr__preview :global(.sr__m--phrase) { background: var(--marker); font-weight: 700; }
+  .sr__preview :global(.sr__m--filler) { background: rgba(245, 169, 184, .55); text-decoration: line-through; text-decoration-color: rgba(31, 47, 92, .5); }
+  .sr__preview :global(.sr__empty) { color: var(--muted); }
+
+  .sr__stats { list-style: none; margin: 0 0 12px; padding: 0; border-top: 1px solid var(--ink); }
+  .sr__stats li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+  .sr__stat-name { font-weight: 700; }
+  .sr__stat-val { font-family: var(--font-display); font-weight: 650; font-variation-settings: "SOFT" 100; font-size: 1.35rem; }
+  .sr__stat-note, .sr__chips { grid-column: 1 / -1; font-size: .875rem; color: var(--muted); }
+  .sr__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .sr__chips :global(.sr__chip) { font-size: .875rem; padding: 2px 8px; border: 1px solid var(--ink); color: var(--ink); }
+  .sr__chips :global(.is-yes) { background: var(--green); font-weight: 600; }
+  .sr__chips :global(.is-no) { background: var(--white); opacity: .75; }
+  .sr__note { font-size: .875rem; color: var(--muted); }
+  .sr__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+</style>

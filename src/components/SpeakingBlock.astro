@@ -1,5 +1,5 @@
 ---
-import Timer from './Timer.astro';
+import SpeakReview from './SpeakReview.astro';
 import Rubric from './Rubric.astro';
 import Mascot from './Mascot.astro';
 import type { Article } from '../lib/articles';
@@ -74,10 +74,7 @@ const hasSample = !!s.sample_prep;
     </ol>
   </details>
 
-  <div class="speak__timer">
-    <p class="speak__step">Bấm bắt đầu rồi nói to lên. Thu âm bằng điện thoại nếu bạn muốn nghe lại.</p>
-    <Timer />
-  </div>
+  <SpeakReview targets={s.try_using} prompt={s.prompt} />
 
   <div class="speak__rubric">
     <h3 class="speak__sub section-title">Tự chấm bài nói của bạn</h3>
@@ -137,9 +134,7 @@ const hasSample = !!s.sample_prep;
   .speak__soon .speak__details { margin-top: 6px; border-top: 1px solid var(--line); }
   .speak__prep { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 
-  .speak__timer { margin-top: 28px; text-align: center; }
   .speak__step { color: var(--muted); font-size: .9375rem; }
-  .speak__timer .speak__step { max-width: 40ch; margin-left: auto; margin-right: auto; }
   .speak__rubric { margin-top: 36px; }
   .speak__sub { font-size: 1.45rem; }
 
