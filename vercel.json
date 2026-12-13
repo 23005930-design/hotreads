@@ -2,5 +2,17 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "astro",
   "buildCommand": "npm run build",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/ve-uyen",
+      "destination": "/gioi-thieu",
+      "permanent": true
+    },
+    {
+      "source": "/ve-uyen/",
+      "destination": "/gioi-thieu",
+      "permanent": true
+    }
+  ]
 }

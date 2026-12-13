@@ -5,31 +5,52 @@ import { CATEGORIES } from '../lib/articles';
 interface Props { target: string; label?: string }
 const { target, label = 'Lọc theo chuyên mục' } = Astro.props;
 const OPTIONS = [
-  { value: 'all', label: 'Tất cả' },
-  { value: 'hot', label: CATEGORIES.hot.en },
-  { value: 'deep', label: CATEGORIES.deep.en },
+  { value: 'all', label: 'Tất cả', note: '' },
+  { value: 'hot', label: CATEGORIES.hot.en, note: CATEGORIES.hot.vi },
+  { value: 'deep', label: CATEGORIES.deep.en, note: CATEGORIES.deep.vi },
 ];
 ---
-<div class="filter" role="group" aria-label={label} data-filter={target}>
-  {OPTIONS.map((o, i) => (
-    <button type="button" data-value={o.value} aria-pressed={i === 0 ? 'true' : 'false'}>{o.label}</button>
-  ))}
+<div class="filter-wrap">
+  <div class="filter" role="group" aria-label={label} data-filter={target}>
+    {OPTIONS.map((o, i) => (
+      <button type="button" data-value={o.value} data-note={o.note} aria-pressed={i === 0 ? 'true' : 'false'}>{o.label}</button>
+    ))}
+  </div>
+  <p class="filter__note" aria-live="polite" data-filter-note></p>
 </div>
 
 <script>
   document.querySelectorAll<HTMLElement>('[data-filter]').forEach((bar) => {
     const list = document.getElementById(bar.dataset.filter!);
     if (!list) return;
-    const buttons = bar.querySelectorAll<HTMLButtonElement>('button');
-    buttons.forEach((b) => b.addEventListener('click', () => {
+    const buttons = [...bar.querySelectorAll<HTMLButtonElement>('button')];
+    const note = bar.parentElement!.querySelector<HTMLElement>('[data-filter-note]')!;
+    const pick = (b: HTMLButtonElement) => {
       buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      note.textContent = b.dataset.note ?? '';
+      note.classList.remove('is-shown');
+      void note.offsetWidth; // restart the fade each time the category changes
+      note.classList.toggle('is-shown', !!b.dataset.note);
       list.dataset.active = b.dataset.value!;
       list.dispatchEvent(new CustomEvent('filterchange', { detail: b.dataset.value }));
-    }));
+    };
+    buttons.forEach((b) => b.addEventListener('click', () => pick(b)));
+    // Menu links like /bai-viet?chuyen-muc=hot open the page with that category already chosen.
+    const wanted = new URLSearchParams(location.search).get('chuyen-muc');
+    const start = buttons.find((b) => b.dataset.value === wanted);
+    if (start) pick(start);
   });
 </script>
 
 <style>
+  .filter-wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; max-width: 100%; }
+  .filter__note {
+    margin: 0; font-weight: 500; font-size: .9375rem;
+  }
+  .filter__note.is-shown { animation: note-in .22s ease-out; }
+  @keyframes note-in { from { opacity: 0; transform: translateY(-4px); } }
+  @media (prefers-reduced-motion: reduce) { .filter__note.is-shown { animation: none; } }
+  .filter__note:empty { display: none; }
   .filter { display: inline-flex; max-width: 100%; border: 1px solid var(--ink); background: var(--white); }
   .filter button {
     flex: 1 1 auto; min-height: 44px; padding: 0 14px;

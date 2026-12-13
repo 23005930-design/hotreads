@@ -1,5 +1,5 @@
 ---
-// Home-hero demo: Cãi Cãi walks along each marked phrase, drawing the green marker behind it,
+// Home-hero demo: Bỏng walks along each marked phrase, drawing the green marker behind it,
 // then says the meaning in a speech bubble. Excerpt = article `teaser` ({{shown|key}} marks),
 // falling back to the phrases' own sentences.
 import type { Article } from '../lib/articles';
@@ -34,7 +34,7 @@ let n = -1;
 ---
 <figure class="demo" data-demo aria-label="Ví dụ cách học: cụm từ được tô và giải nghĩa">
   <figcaption class="demo__label">
-    <span class="demo__dot" aria-hidden="true"></span> Đọc thử một đoạn
+    <span class="demo__dot" aria-hidden="true"></span> Bạn sẽ học được gì từ một đoạn đọc?
   </figcaption>
   <div class="demo__stage">
     <div class="demo__bars" aria-hidden="true"></div>
@@ -68,17 +68,17 @@ let n = -1;
       return [...el.getClientRects()].filter((r) => r.width > 2)
         .map((r) => ({ left: r.left - s.left, top: r.top - s.top, width: r.width, height: r.height }));
     };
-    // Cãi walks just UNDER the line, so the words being marked stay visible.
+    // Bỏng walks just UNDER the line, so the words being marked stay visible.
     // The highlighter cap (top-right of the picture) touches the tip of the stroke.
     let caiX = 0, caiY = 0;
     const moveCai = (x: number, line: Line) => {
       caiX = Math.max(-14, Math.min(x - CAI_W * 0.9, stage.clientWidth - CAI_W + 14)); // stay inside the card
-      caiY = line.top + line.height - 2; // top of Cãi sits right below the marked line
+      caiY = line.top + line.height - 2; // top of Bỏng sits right below the marked line
       cai.style.transform = `translate(${caiX}px, ${caiY}px)`;
     };
     const clearBars = () => { barsBox.innerHTML = ''; };
-    // Bubble goes to Cãi's right (the marked words are already on the left).
-    // Not enough room: to Cãi's left, still under the line. Still no room: under Cãi.
+    // Bubble goes to Bỏng's right (the marked words are already on the left).
+    // Not enough room: to Bỏng's left, still under the line. Still no room: under Bỏng.
     const placeBubble = (i: number) => {
       const b = bubbles[i];
       const sw = stage.clientWidth;
@@ -230,7 +230,7 @@ let n = -1;
   .demo__cai.is-walking { animation: cai-bob .32s ease-in-out infinite; }
   @keyframes cai-bob { 50% { margin-top: -3px; } }
 
-  /* Speech bubble: soft pink, rounded, tail pointing up at Cãi */
+  /* Speech bubble: soft pink, rounded, tail pointing up at Bỏng */
   .demo__bubble {
     position: absolute; z-index: 2;
     background: #fde7ec; border: 1.5px solid var(--ink); border-radius: 16px;
@@ -240,13 +240,13 @@ let n = -1;
     pointer-events: none;
   }
   .demo__bubble::before, .demo__bubble::after { content: ''; position: absolute; width: 0; height: 0; border: solid transparent; }
-  /* tail pointing left at Cãi */
+  /* tail pointing left at Bỏng */
   .demo__bubble[data-tail='left']::before { left: -10px; top: 14px; border-width: 8px 10px 8px 0; border-right-color: var(--ink); }
   .demo__bubble[data-tail='left']::after { left: -7px; top: 15px; border-width: 7px 8px 7px 0; border-right-color: #fde7ec; }
-  /* tail pointing right at Cãi */
+  /* tail pointing right at Bỏng */
   .demo__bubble[data-tail='right']::before { right: -10px; top: 14px; border-width: 8px 0 8px 10px; border-left-color: var(--ink); }
   .demo__bubble[data-tail='right']::after { right: -7px; top: 15px; border-width: 7px 0 7px 8px; border-left-color: #fde7ec; }
-  /* tail pointing up at Cãi */
+  /* tail pointing up at Bỏng */
   .demo__bubble[data-tail='up']::before { top: -10px; left: var(--tail, 30px); margin-left: -9px; border-width: 0 9px 10px; border-bottom-color: var(--ink); }
   .demo__bubble[data-tail='up']::after { top: -7px; left: var(--tail, 30px); margin-left: -8px; border-width: 0 8px 8px; border-bottom-color: #fde7ec; }
   .demo__bubble.is-on { opacity: 1; transform: none; }

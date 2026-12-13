@@ -27,9 +27,17 @@ export const LINKS = {
   memberZalo: 'https://zalo.me/g/tcitqerc0vqlw63t4yy0',
 };
 
-export const NAV = [
-  { href: '/bai-viet', label: 'Bài viết' },
+// An item with `children` gets an arrow and a drop-down list (hover on desktop, tap on phones).
+export type NavItem = { href: string; label: string; children?: { href: string; label: string }[] };
+export const NAV: NavItem[] = [
+  {
+    href: '/bai-viet', label: 'Bài viết',
+    children: [
+      { href: '/bai-viet?chuyen-muc=hot', label: "What's Hot?" },
+      { href: '/bai-viet?chuyen-muc=deep', label: 'Deep Reads' },
+    ],
+  },
   { href: '/luyen-noi', label: 'Luyện nói' },
   { href: '/goi-thanh-vien', label: 'Gói thành viên' },
-  { href: '/ve-uyen', label: 'Về Uyên' },
+  { href: '/gioi-thieu', label: 'Giới thiệu' },
 ];

@@ -30,8 +30,9 @@ const STEPS = [
           <p lang="en">You've got opinions. Let's put them into words.</p>
           <Mascot pose="but" class="hero__mascot" eager />
         </div>
-        <h1>Đọc một bài. Nói được <span class="mark">quan điểm của mình</span> bằng tiếng Anh.</h1>
-        <p class="hero__sub">Mỗi tuần một chủ đề ai cũng có ý kiến, kèm những cụm từ để nói và một đề 60 giây. Dành cho bạn từ IELTS 6.0, hiểu được nhưng hay bí khi phải tự nói.</p>
+        <h1>Để tiếng Anh trở thành một cách bạn <span class="mark">nói lên suy nghĩ của mình</span>.</h1>
+        <p class="hero__sub">Có bao giờ bạn biết mình muốn nói gì, nhưng đến lúc nói tiếng Anh lại chẳng tìm được từ? Qua những bài đọc về các chủ đề gần gũi, HotReads giúp bạn khám phá thêm góc nhìn, học cách diễn đạt và thử chia sẻ quan điểm của mình trong 60 giây.</p>
+        <p class="hero__level">Phù hợp nhất với trình độ IELTS 6.0–6.5.</p>
         <div class="hero__actions">
           {latest && <a class="btn btn--primary" href={articleUrl(latest)}>Đọc bài mới nhất</a>}
           <a class="btn btn--secondary" href="#nhan-bai-moi">Nhận bài mới qua email</a>
@@ -39,6 +40,11 @@ const STEPS = [
       </div>
       {demoArticle && <div class="hero__demo"><HeroDemo article={demoArticle} /></div>}
     </div>
+  </section>
+
+  <!-- 1b. Pain point. PLACEHOLDER: copy is coming from Uyên. -->
+  <section class="wrap section" aria-label="PAIN POINT">
+    <div class="pain-ph">PAIN POINT – chờ copy</div>
   </section>
 
   <!-- 2. Học theo 3 bước -->
@@ -75,7 +81,7 @@ const STEPS = [
     <div class="who__text">
       <h2 id="who-title" class="visually-hidden">Ai đứng sau HotReads</h2>
       <p>Mình là Uyên. IELTS 7.5, từng dạy Speaking. HotReads là nơi mình giúp bạn nói ra điều bạn nghĩ.</p>
-      <a href="/ve-uyen">Đọc thêm về Uyên <span aria-hidden="true">→</span></a>
+      <a href="/gioi-thieu">Đọc thêm về Uyên <span aria-hidden="true">→</span></a>
     </div>
   </section>
 
@@ -119,9 +125,17 @@ const STEPS = [
   .hero__eyebrow p { margin: 0; font-weight: 500; max-width: 26ch; }
   .hero :global(.hero__mascot) { width: 76px; flex: none; }
   @media (min-width: 900px) { .hero :global(.hero__mascot) { width: 96px; } }
-  .hero h1 { font-size: clamp(2.1rem, 7vw, 3.9rem); max-width: 16ch; }
-  .hero__sub { font-size: 1.0625rem; max-width: 52ch; }
+  .hero h1 { font-size: clamp(2rem, 6.4vw, 3.3rem); max-width: 19ch; }
+  .hero__sub { font-size: 1.0625rem; max-width: 56ch; }
+  .hero__level { font-weight: 700; font-size: .9375rem; margin: 0; }
   .hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+
+  /* Pain point placeholder */
+  .pain-ph {
+    display: grid; place-items: center; min-height: 160px; padding: 24px;
+    border: 2px dashed var(--ink); background: var(--white);
+    font-weight: 700; letter-spacing: .04em; color: var(--muted); text-align: center;
+  }
 
   /* Steps */
   .steps__list { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }

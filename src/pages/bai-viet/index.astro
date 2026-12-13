@@ -53,7 +53,7 @@ const PAGE = 9;
   const emptyText = document.querySelector<HTMLElement>('[data-empty-text]')!;
   const count = document.querySelector<HTMLElement>('[data-count]')!;
   const PAGE = Number(list.dataset.page) || 9;
-  let cat = 'all';
+  let cat = list.dataset.active ?? 'all'; // the filter may already be set from ?chuyen-muc=
   let limit = PAGE;
 
   // strip Vietnamese accents so "dau kho" finds "đau khổ"

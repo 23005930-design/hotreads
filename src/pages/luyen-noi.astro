@@ -32,13 +32,14 @@ const short = (p: string) => p.replace(/^Talk for 60 seconds:\s*/i, '');
     <li>Bấm giờ 60 giây, thu âm hoặc quay clip bằng điện thoại.</li>
     <li>Chọn nơi gửi:
       <ul>
+        {/* Hidden 13/12/2026: the Zalo group is paused. Put this line back when it reopens.
         <li><strong>Miễn phí:</strong> gửi vào nhóm Zalo chung, các bạn khác sẽ nghe và góp ý.</li>
+        */}
         <li><strong>Có người chữa riêng:</strong> tham gia gói thành viên, Uyên nhận xét trong 24 giờ.</li>
       </ul>
     </li>
   </ol>
   <div class="send">
-    <a class="btn btn--primary" href={LINKS.zalo} target="_blank" rel="noopener">Vào nhóm Zalo</a>
     <a class="btn btn--secondary" href="/goi-thanh-vien">Xem gói thành viên</a>
   </div>
 

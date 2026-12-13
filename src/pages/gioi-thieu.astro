@@ -1,0 +1,117 @@
+---
+// Giới thiệu: (a) about HotReads + Vision & Mission, thin rule, (b) the founder.
+// All copy is the approved text from the 13/12 brief. /ve-uyen redirects here (astro.config + vercel.json).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config';
+---
+<BaseLayout
+  title="Giới thiệu"
+  description="Có rất nhiều lý do để học tiếng Anh. Với HotReads, một trong những lý do thú vị nhất là để khám phá và trò chuyện về những điều mình thực sự quan tâm."
+>
+  <div class="wrap about">
+    <!-- (a) Về HotReads -->
+    <section class="part" aria-labelledby="about-title">
+      <header class="part__head">
+        <h1 id="about-title">Về HotReads</h1>
+        <p class="part__sub">Lý do dự án ra đời, Vision &amp; Mission</p>
+      </header>
+      <div class="prose">
+        <p>Có rất nhiều lý do để học tiếng Anh. Với HotReads, một trong những lý do thú vị nhất là để khám phá và trò chuyện về những điều mình thực sự quan tâm.</p>
+        <p>Từ những hiện tượng văn hóa đang được bàn luận đến những câu hỏi về tâm lý, các mối quan hệ và cuộc sống, HotReads chọn những chủ đề gần gũi để cùng bạn tìm hiểu qua nhiều góc nhìn.</p>
+        <p>Bởi việc diễn đạt một suy nghĩ không chỉ cần đến vốn từ. Đôi khi, mình còn cần thêm kiến thức, những câu hỏi mới và cả cơ hội xem xét lại quan điểm của chính mình.</p>
+        <p>HotReads muốn kết nối những điều đó với việc học tiếng Anh, thông qua các bài đọc, những cách diễn đạt có tính ứng dụng và cơ hội thực hành bằng suy nghĩ của riêng bạn.</p>
+      </div>
+      <dl class="vm">
+        <div class="vm__item">
+          <dt lang="en">Vision</dt>
+          <dd>Để tiếng Anh không chỉ là một môn học, mà còn là một cách mỗi người khám phá thế giới và thể hiện suy nghĩ của mình.</dd>
+        </div>
+        <div class="vm__item">
+          <dt lang="en">Mission</dt>
+          <dd>Kết nối việc học tiếng Anh với những chủ đề gần gũi, giúp người học mở rộng góc nhìn, phát triển suy nghĩ và diễn đạt quan điểm của riêng mình.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <hr class="rule" />
+
+    <!-- (b) Founder -->
+    <section class="part founder" aria-labelledby="founder-title">
+      <div class="founder__photo">
+        {SITE.uyenPhoto
+          ? <img src={SITE.uyenPhoto} alt="Uyên" width="240" height="240" loading="lazy" />
+          : (
+            <svg viewBox="0 0 64 64" role="img" aria-label="Ảnh của Uyên sẽ có ở đây">
+              <circle cx="32" cy="25" r="11" fill="none" stroke="currentColor" stroke-width="3" />
+              <path d="M12 54c2.5-10 10.5-15 20-15s17.5 5 20 15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+            </svg>
+          )}
+      </div>
+      <header class="part__head founder__head">
+        <h2 id="founder-title">Chào bạn, mình là Uyên!</h2>
+        <p class="part__sub">Câu chuyện của người sáng lập</p>
+      </header>
+      <div class="prose founder__text">
+        <p>Có một điều hơi buồn cười về người tạo ra HotReads: mình từng khá chật vật với việc đọc.</p>
+        <p>Trong một thời gian dài, đọc là việc mình phải làm nhiều hơn là việc mình muốn làm. Nhưng khi nhìn lại quá trình học và sử dụng tiếng Anh của bản thân, mình nhận ra việc đọc đã ảnh hưởng rất nhiều đến cách mình suy nghĩ.</p>
+        <p>Mình học được cách nhìn một vấn đề từ nhiều phía, đặt câu hỏi với những điều tưởng chừng hiển nhiên và có thêm cơ sở để hình thành quan điểm. Mình cũng dần có nhiều điều để chia sẻ hơn trong những cuộc trò chuyện.</p>
+        <p>Đó là một trong những lý do mình tạo ra HotReads.</p>
+        <p>Mình muốn chia sẻ những điều thú vị mà mình đọc được, cùng bạn tìm hiểu những câu hỏi về cuộc sống và học cách diễn đạt suy nghĩ của mình bằng tiếng Anh.</p>
+        <p>Bản thân mình vẫn đang đọc, đang học và vẫn còn rất nhiều điều muốn tìm hiểu. HotReads cũng là một cách để mình tiếp tục làm những điều đó cùng bạn.</p>
+        <div class="actions">
+          <a class="btn btn--primary" href="/bai-viet">Đọc bài viết</a>
+          <a class="btn btn--secondary" href="/luyen-noi">Thử nói 60 giây</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .about { max-width: calc(880px + var(--gutter) * 2); padding-top: 40px; padding-bottom: 24px; }
+  @media (min-width: 900px) { .about { padding-top: 64px; } }
+
+  .part__head { margin-bottom: 22px; }
+  .part__head h1, .part__head h2 { font-size: clamp(2rem, 6.5vw, 3rem); margin: 0; }
+  .part__sub { margin: 8px 0 0; font-weight: 500; color: var(--muted); font-size: 1.0625rem; }
+
+  .prose p { font-size: 1.0625rem; line-height: 1.7; max-width: 62ch; }
+
+  .vm { display: grid; gap: 16px; margin: 28px 0 0; }
+  @media (min-width: 768px) { .vm { grid-template-columns: 1fr 1fr; gap: 20px; } }
+  .vm__item { background: var(--white); border: 1px solid var(--ink); padding: 18px 20px; }
+  .vm dt {
+    display: inline-block; font-family: var(--font-display); font-weight: 650; font-size: 1.35rem;
+    background: var(--marker); padding: 0 .1em; margin-bottom: 8px;
+  }
+  .vm dd { margin: 0; font-size: 1.0625rem; line-height: 1.6; }
+
+  .rule { border: 0; border-top: 1px solid var(--ink); margin: 48px 0; }
+  @media (min-width: 900px) { .rule { margin: 64px 0; } }
+
+  /* Founder: photo on the left. On phones the photo sits left of the heading, text runs full width below. */
+  .founder {
+    display: grid; column-gap: 18px;
+    grid-template-columns: 88px 1fr;
+    grid-template-areas: "photo head" "text text";
+    align-items: center;
+  }
+  @media (min-width: 768px) {
+    .founder {
+      column-gap: 40px; grid-template-columns: 200px 1fr;
+      grid-template-areas: "photo head" "photo text"; align-items: start;
+    }
+  }
+  .founder__photo {
+    grid-area: photo; aspect-ratio: 1; border-radius: 50%; overflow: hidden;
+    border: 1px solid var(--ink); background: var(--yellow); color: var(--ink);
+    display: grid; place-items: center;
+  }
+  .founder__photo svg { width: 62%; height: 62%; }
+  .founder__photo img { width: 100%; height: 100%; object-fit: cover; }
+  .founder__head { grid-area: head; margin-bottom: 0; }
+  .founder__head h2 { font-size: clamp(1.6rem, 5.5vw, 2.6rem); }
+  .founder__text { grid-area: text; margin-top: 20px; }
+  @media (min-width: 768px) { .founder__text { margin-top: 22px; } }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+</style>

@@ -8,7 +8,17 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     <Logo />
 
     <nav class="nav-desktop" aria-label="Menu chính">
-      {NAV.map((item) => (
+      {NAV.map((item, i) => item.children ? (
+        <div class="dd" data-dd>
+          <a href={item.href} aria-current={path.startsWith(item.href) ? 'page' : undefined}>{item.label}</a>
+          <button type="button" class="dd__btn" aria-expanded="false" aria-controls={`dd-d-${i}`} aria-label={`Mở danh sách ${item.label}`} data-dd-btn>
+            <svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          </button>
+          <ul class="dd__panel" id={`dd-d-${i}`}>
+            {item.children.map((c) => <li><a href={c.href}>{c.label}</a></li>)}
+          </ul>
+        </div>
+      ) : (
         <a href={item.href} aria-current={path.startsWith(item.href) ? 'page' : undefined}>{item.label}</a>
       ))}
       <a class="btn btn--primary btn--small" href={LINKS.emailForm} target="_blank" rel="noopener" data-email-cta>Nhận bài mới</a>
@@ -21,7 +31,19 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
   </div>
 
   <nav id="mobile-menu" class="nav-mobile" aria-label="Menu" hidden data-menu>
-    {NAV.map((item) => (
+    {NAV.map((item, i) => item.children ? (
+      <div class="mdd" data-dd>
+        <div class="mdd__row">
+          <a href={item.href} aria-current={path.startsWith(item.href) ? 'page' : undefined}>{item.label}</a>
+          <button type="button" class="dd__btn" aria-expanded="false" aria-controls={`dd-m-${i}`} aria-label={`Mở danh sách ${item.label}`} data-dd-btn>
+            <svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          </button>
+        </div>
+        <div class="mdd__panel" id={`dd-m-${i}`}>
+          <ul>{item.children.map((c) => <li><a href={c.href}>{c.label}</a></li>)}</ul>
+        </div>
+      </div>
+    ) : (
       <a href={item.href} aria-current={path.startsWith(item.href) ? 'page' : undefined}>{item.label}</a>
     ))}
     <a class="btn btn--primary" href={LINKS.emailForm} target="_blank" rel="noopener" data-email-cta>Nhận bài mới</a>
@@ -53,6 +75,24 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
   });
   menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
   window.matchMedia('(min-width: 900px)').addEventListener('change', (e) => { if (e.matches) setOpen(false); });
+
+  // Drop-downs: the arrow button toggles (tap on phones, click or keyboard on desktop).
+  // On desktop, hovering also opens it (CSS). Clicking outside or Escape closes.
+  const dds = [...document.querySelectorAll<HTMLElement>('[data-dd]')];
+  const setDd = (dd: HTMLElement, open: boolean) => {
+    dd.classList.toggle('is-open', open);
+    dd.querySelector('[data-dd-btn]')?.setAttribute('aria-expanded', String(open));
+  };
+  dds.forEach((dd) => {
+    dd.querySelector('[data-dd-btn]')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = !dd.classList.contains('is-open');
+      dds.forEach((x) => x !== dd && setDd(x, false));
+      setDd(dd, open);
+    });
+  });
+  document.addEventListener('click', (e) => dds.forEach((dd) => !dd.contains(e.target as Node) && setDd(dd, false)));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') dds.forEach((dd) => setDd(dd, false)); });
 
   // "Nhận bài mới": scroll to the email block if this page has one, else open the form
   document.querySelectorAll<HTMLAnchorElement>('[data-email-cta]').forEach((a) => {
@@ -123,4 +163,51 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
   }
   .nav-mobile a[aria-current='page'] { font-weight: 700; }
   .nav-mobile .btn { margin-top: 16px; }
+
+  /* Drop-down arrow */
+  .dd__btn {
+    display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0;
+    background: none; border: 0; color: var(--ink); cursor: pointer;
+  }
+  .dd__btn svg { transition: transform .2s ease; }
+  .is-open > .dd__btn svg, .is-open .mdd__row .dd__btn svg { transform: rotate(180deg); }
+
+  /* Desktop drop-down: hover or click opens, fades and slides in */
+  .dd { position: relative; display: flex; align-items: center; gap: 0; }
+  .dd > .dd__btn { margin-left: 2px; width: 24px; }
+  .dd__panel {
+    position: absolute; top: calc(100% + 6px); left: -16px; min-width: 190px; z-index: 60;
+    list-style: none; margin: 0; padding: 6px 0;
+    background: var(--white); border: 1px solid var(--ink);
+    opacity: 0; visibility: hidden; transform: translateY(-6px);
+    transition: opacity .18s ease, transform .18s ease, visibility 0s linear .18s;
+  }
+  /* invisible bridge so the panel doesn't close while the mouse travels down to it */
+  .dd__panel::before { content: ''; position: absolute; left: 0; right: 0; top: -8px; height: 8px; }
+  .dd.is-open .dd__panel, .dd:focus-within .dd__panel { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+  @media (hover: hover) {
+    .dd:hover .dd__panel { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+    .dd:hover > .dd__btn svg { transform: rotate(180deg); }
+  }
+  .nav-desktop .dd__panel a {
+    display: block; padding: 10px 16px; white-space: nowrap;
+    background-image: none; font-weight: 500;
+  }
+  .nav-desktop .dd__panel a:hover { background: var(--yellow); }
+
+  /* Phone drop-down: the list slides open under its item */
+  .mdd { border-bottom: 1px solid var(--line); }
+  .mdd__row { display: flex; align-items: center; justify-content: space-between; }
+  .nav-mobile .mdd__row a { flex: 1; border-bottom: 0; }
+  .mdd__row .dd__btn { width: 48px; height: 48px; }
+  .mdd__panel {
+    display: grid; grid-template-rows: 0fr; opacity: 0;
+    transition: grid-template-rows .22s ease, opacity .22s ease;
+  }
+  .mdd__panel > ul { overflow: hidden; min-height: 0; list-style: none; margin: 0; padding: 0 0 0 16px; }
+  .mdd.is-open .mdd__panel { grid-template-rows: 1fr; opacity: 1; padding-bottom: 6px; }
+  .nav-mobile .mdd__panel a { display: flex; align-items: center; text-decoration: none; min-height: 44px; border-bottom: 0; font-size: 1rem; }
+  @media (prefers-reduced-motion: reduce) {
+    .dd__panel, .mdd__panel, .dd__btn svg { transition: none; }
+  }
 </style>

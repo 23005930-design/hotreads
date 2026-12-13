@@ -52,7 +52,7 @@ const ROWS = [
     const fbEl = root.querySelector('[data-feedback]')!;
     const rows = root.querySelectorAll('fieldset').length;
     const mascot = root.querySelector<HTMLImageElement>('[data-mascot]');
-    // Cãi Cãi reacts to the score: 4–6 think, 7–9 wave, 10–12 wow
+    // Bỏng reacts to the score: 4–6 think, 7–9 wave, 10–12 wow
     const POSES: Record<string, [string, number, number]> = {
       head: ['/img/cai-head.webp', 548, 560], think: ['/img/cai-think.webp', 466, 560],
       wave: ['/img/cai-wave.webp', 560, 514], wow: ['/img/cai-wow.webp', 560, 476],
@@ -73,7 +73,7 @@ const ROWS = [
       sumEl.textContent = String(sum);
       fbEl.textContent = checked.length === rows ? FEEDBACK(sum) : `Chấm đủ 4 tiêu chí để xem nhận xét (đã chấm ${checked.length}/4).`;
       root.classList.toggle('is-done', checked.length === rows);
-      // while scoring Cãi thinks along; when all 4 are scored it reacts to the total
+      // while scoring Bỏng thinks along; when all 4 are scored it reacts to the total
       setPose(checked.length === 0 ? 'head' : checked.length < rows ? 'think' : sum >= 10 ? 'wow' : sum >= 7 ? 'wave' : 'think');
     };
     root.addEventListener('change', update);

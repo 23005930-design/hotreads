@@ -1,19 +1,46 @@
 ---
 import { LINKS } from '../config';
 import Mascot from './Mascot.astro';
+// Posts straight to the Google Form (its only question is the email, entry.936135865),
+// so answers land in that form's Responses tab, then sends the reader to /cam-on.
+const FORM_ID = LINKS.emailForm.match(/\/d\/e\/([^/]+)/)?.[1];
+const action = `https://docs.google.com/forms/d/e/${FORM_ID}/formResponse`;
+const EMAIL_ENTRY = 'entry.936135865';
 ---
 <section class="email-cta" id="nhan-bai-moi" aria-labelledby="email-cta-title">
   <div class="email-cta__inner">
     <h2 id="email-cta-title" class="section-title">Nhận bài mới mỗi tuần</h2>
     <p>Mỗi tuần một bài đọc, năm cụm từ để nói và một đề 60 giây, gửi thẳng vào hộp thư của bạn.</p>
-    <div class="email-cta__actions">
-      <a class="btn btn--primary" href={LINKS.emailForm} target="_blank" rel="noopener">Đăng ký nhận bài</a>
-      <a class="btn btn--secondary" href={LINKS.zalo} target="_blank" rel="noopener">Vào nhóm Zalo</a>
-    </div>
+    <form class="email-cta__form" action={action} method="post" target="_blank" data-email-form data-viewform={LINKS.emailForm} data-entry={EMAIL_ENTRY}>
+      <label class="visually-hidden" for="email-cta-input">Email</label>
+      <input id="email-cta-input" class="email-cta__input" type="email" name={EMAIL_ENTRY} required autocomplete="email" inputmode="email" placeholder="Email" />
+      <button class="btn btn--primary" type="submit">Đăng ký nhận bài</button>
+    </form>
     <p class="email-cta__note">Không spam. Huỷ bất cứ lúc nào.</p>
   </div>
   <Mascot pose="wave" class="email-cta__mascot" />
 </section>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-email-form]').forEach((form) => {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = form.querySelector('button')!;
+      btn.disabled = true;
+      try {
+        // Google Forms sends no CORS headers, so the reply can't be read; a network error still throws.
+        await fetch(form.action, { method: 'POST', mode: 'no-cors', body: new FormData(form) });
+        location.href = '/cam-on';
+      } catch {
+        // Offline or blocked: open the Google Form with the email already filled in.
+        const email = (form.querySelector('input') as HTMLInputElement).value;
+        const url = `${form.dataset.viewform}?usp=pp_url&${form.dataset.entry}=${encodeURIComponent(email)}`;
+        window.open(url, '_blank', 'noopener');
+        btn.disabled = false;
+      }
+    });
+  });
+</script>
 
 <style>
   .email-cta { position: relative; background: var(--yellow); border: 1px solid var(--ink); overflow: hidden; }
@@ -23,6 +50,14 @@ import Mascot from './Mascot.astro';
   .email-cta__inner { padding: 28px 20px; max-width: 640px; }
   @media (min-width: 768px) { .email-cta__inner { padding: 40px 44px; } }
   .email-cta h2 { font-size: clamp(1.6rem, 5vw, 2.2rem); }
-  .email-cta__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+  .email-cta__form { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+  .email-cta__input {
+    flex: 1 1 220px; min-width: 0; min-height: 48px; padding: 0 14px;
+    border: 1px solid var(--ink); border-radius: 0; background: var(--white); color: var(--ink);
+    font: 500 1rem var(--font-body);
+  }
+  .email-cta__input:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .email-cta__form .btn { flex: none; }
+  @media (max-width: 479px) { .email-cta__form .btn { flex: 1 1 100%; } }
   .email-cta__note { margin: 14px 0 0; font-size: .875rem; color: var(--ink); }
 </style>
