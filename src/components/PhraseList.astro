@@ -4,8 +4,8 @@ interface Props { phrases: Article['data']['phrases'] }
 const { phrases } = Astro.props;
 ---
 <section class="phrases" aria-labelledby="phrases-title">
-  <h2 id="phrases-title" class="section-title">{phrases.length} cụm để nói</h2>
-  <p class="phrases__hint">Chạm vào một dòng để xem cụm đó nằm ở đâu trong bài.</p>
+  <h2 id="phrases-title" class="section-title">{phrases.length} cụm từ có thể dùng lại</h2>
+  <p class="phrases__hint">Chạm vào một cụm từ để xem lại ngữ cảnh trong bài.</p>
   <ol class="phrases__list">
     {phrases.map((p) => (
       <li>

@@ -1,13 +1,13 @@
 ---
 import PageLayout from '../layouts/PageLayout.astro';
 const RULES = [
-  'Bất đồng thoải mái, nhưng tranh luận về ý, không nhắm vào người.',
+  'Bạn có thể bất đồng với một quan điểm, nhưng hãy tôn trọng người đưa ra quan điểm đó.',
   'Không xúc phạm giới tính, ngoại hình, vùng miền.',
   'Không quảng cáo, không spam link.',
   'Lần đầu vi phạm thì bị ẩn bình luận, lặp lại thì bị chặn.',
 ];
 ---
-<PageLayout title="Luật bình luận" lead="Phần bình luận chưa mở. Mình đăng luật trước để ai cũng biết luật chơi.">
+<PageLayout title="Luật bình luận" lead="Phần bình luận chưa mở. Đây là những nguyên tắc HotReads muốn giữ khi cùng nhau trao đổi.">
   <ol class="rules">
     {RULES.map((r, i) => (
       <li><span class="rules__n" aria-hidden="true">{i + 1}</span><span>{r}</span></li>

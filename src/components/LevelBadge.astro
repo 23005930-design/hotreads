@@ -5,7 +5,7 @@ interface Props { level: ArticleLevel; size?: 'sm' }
 const { level, size } = Astro.props;
 const note = ieltsFor(level);
 ---
-<span class:list={['level', size && `level--${size}`]} title={note ? `Phù hợp ${note}` : undefined}>
+<span class:list={['level', size && `level--${size}`]} title={note ? `Phù hợp với trình độ ${note}` : undefined}>
   <span class="level__code">{level}</span>{note && <span class="level__note">{note}</span>}
 </span>
 

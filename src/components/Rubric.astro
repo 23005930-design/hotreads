@@ -6,10 +6,10 @@ const { id = 'rubric', explain = false } = Astro.props;
 
 const ROWS = [
   { key: 'view', name: 'Quan điểm', why: 'Người nghe cần biết bạn đứng ở đâu ngay từ đầu.',
-    levels: ['Chưa nói rõ mình đứng ở đâu', 'Có quan điểm nhưng nói muộn', 'Nêu quan điểm ngay câu đầu'] },
+    levels: ['Chưa nêu rõ quan điểm', 'Quan điểm xuất hiện sau phần mở đầu', 'Nêu quan điểm ngay câu đầu'] },
   { key: 'reason', name: 'Lý do và ví dụ', why: 'Một lý do kèm một ví dụ thật làm ý của bạn đáng tin hơn.',
     levels: ['Chỉ lặp lại ý', 'Có lý do, chưa có ví dụ', 'Một lý do và một ví dụ cụ thể'] },
-  { key: 'phrases', name: 'Dùng cụm từ của bài', why: 'Dùng cụm mới ngay khi nói là cách nhớ lâu nhất.',
+  { key: 'phrases', name: 'Dùng cụm từ của bài', why: 'Dùng cụm mới trong bài nói giúp bạn luyện cách áp dụng chúng vào ngữ cảnh.',
     levels: ['Không dùng', 'Dùng 1 cụm', 'Dùng đúng ít nhất 2 cụm'] },
   { key: 'fluency', name: 'Trôi chảy', why: 'Dừng ít thì người nghe theo kịp ý bạn.',
     levels: ['Dừng tìm từ hơn 3 lần', 'Dừng 2–3 lần', 'Nói liền mạch 60 giây'] },
@@ -43,9 +43,9 @@ const ROWS = [
 
 <script>
   const FEEDBACK = (n: number) =>
-    n >= 10 ? 'Quá đỉnh. Gửi bài này cho Uyên chữa thử không?'
-    : n >= 7 ? 'Ổn áp! Lần sau thử dùng thêm một cụm của bài.'
-    : 'Bắt đầu tốt rồi, thử thêm một ví dụ nhé.';
+    n >= 10 ? 'Hay quá! Muốn nghe thêm góp ý từ Uyên không?'
+    : n >= 7 ? 'Làm tốt lắm! Lần sau thử thêm một cụm đã học nhé.'
+    : 'Mình đã bắt đầu được rồi! Lần sau thử thêm một ví dụ nha.';
 
   document.querySelectorAll<HTMLElement>('[data-rubric]').forEach((root) => {
     const sumEl = root.querySelector('[data-sum]')!;

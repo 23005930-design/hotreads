@@ -33,7 +33,7 @@ const SHOW_VIDEO_NOTICE = false;
     <p class="speak__q" lang="en">{s.prompt}</p>
     {s.try_using.length > 0 && (
       <p class="speak__try">
-        <span class="speak__try-label">Dùng ít nhất 2 cụm đã học, ví dụ:</span>
+        <span class="speak__try-label">Thử dùng ít nhất 2 cụm đã học, chẳng hạn:</span>
         {s.try_using.map((t) => <span class="speak__chip" lang="en">{t}</span>)}
       </p>
     )}
@@ -61,7 +61,7 @@ const SHOW_VIDEO_NOTICE = false;
 
   <details class="speak__details speak__prep">
     <summary>{hasSample ? 'Dàn ý PREP và bài mẫu' : 'Gợi ý dàn ý PREP'}</summary>
-    {hasSample && <p class="speak__note">Nói theo 4 bước. Mỗi bước có câu mở đầu và một câu mẫu; chữ tô xanh là cụm đã học trong bài.</p>}
+    {hasSample && <p class="speak__note">Nếu chưa biết bắt đầu từ đâu, bạn có thể tham khảo dàn ý này. Các cụm tô xanh là những cụm đã học trong bài.</p>}
     <ol class="prep-sample">
       {prep.map((step) => (
         <li>
@@ -84,8 +84,8 @@ const SHOW_VIDEO_NOTICE = false;
   <SpeakReview targets={phrases.length ? phrases : s.try_using} prompt={s.prompt} />
 
   <div class="speak__rubric">
-    <h3 class="speak__sub section-title">Tự chấm bài nói của bạn</h3>
-    <p class="speak__step">Nghe lại hoặc nhớ lại, rồi chọn điểm cho từng tiêu chí. Không có gì được lưu lại.</p>
+    <h3 class="speak__sub section-title">Tự đánh giá bài nói</h3>
+    <p class="speak__step">Nhớ lại bài vừa nói và chọn mức điểm phù hợp cho từng tiêu chí. Kết quả không được lưu.</p>
     <Rubric id={`${id}-rubric`} explain={explainRubric} />
   </div>
 

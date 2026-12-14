@@ -4,7 +4,7 @@
 import PageLayout from '../layouts/PageLayout.astro';
 import Mascot from '../components/Mascot.astro';
 ---
-<PageLayout title="Sổ tay của tôi" lead="Mọi ghi chú và cụm từ bạn đã lưu, gom theo từng bài." noindex width="narrow">
+<PageLayout title="Sổ tay của tôi" lead="Những ghi chú, cụm từ và câu bạn đã lưu được sắp xếp theo từng bài." noindex width="narrow">
   <Mascot pose="think" class="st-mascot" eager slot="head-art" />
 
   <div class="st-tools" data-st-tools hidden>
@@ -14,7 +14,7 @@ import Mascot from '../components/Mascot.astro';
       <input type="search" placeholder="Tìm cụm từ, nghĩa, ghi chú…" data-st-q />
     </label>
     <div class="st-actions">
-      <button type="button" class="btn btn--secondary btn--small" data-st-copy>Copy hết</button>
+      <button type="button" class="btn btn--secondary btn--small" data-st-copy>Sao chép sổ tay</button>
       <button type="button" class="btn btn--secondary btn--small" data-st-download>Tải về (.txt)</button>
     </div>
     <p class="st-msg" aria-live="polite" data-st-msg></p>
@@ -24,11 +24,11 @@ import Mascot from '../components/Mascot.astro';
 
   <div class="st-empty" data-st-empty hidden>
     <p><strong>Sổ còn trống.</strong></p>
-    <p>Mở một bài, bấm <strong>+ Sổ tay</strong> trong thẻ giải nghĩa, hoặc bôi đen một câu rồi bấm <strong>Ghi vào sổ</strong>. Mọi thứ sẽ hiện ở đây.</p>
+    <p>Mở một bài, bấm <strong>Lưu vào sổ tay</strong> trong thẻ giải nghĩa, hoặc bôi đen một câu rồi bấm <strong>Ghi vào sổ</strong>. Mọi thứ sẽ hiện ở đây.</p>
     <p><a class="btn btn--primary" href="/bai-viet">Chọn một bài để đọc</a></p>
   </div>
 
-  <p class="st-note">Sổ tay lưu ngay trên trình duyệt của máy này, không gửi đi đâu. Đổi máy hoặc xoá dữ liệu trình duyệt thì sổ sẽ mất, nên thỉnh thoảng bạn bấm <strong>Tải về</strong> để giữ một bản.</p>
+  <p class="st-note">Sổ tay được lưu trên trình duyệt này. Nếu đổi máy hoặc xóa dữ liệu trình duyệt, bạn có thể mất ghi chú. Hãy tải về nếu muốn giữ một bản.</p>
 </PageLayout>
 
 <script>
@@ -156,7 +156,7 @@ import Mascot from '../components/Mascot.astro';
       ]);
       ok = true;
     } catch { ok = legacyCopy(text); }
-    say(ok ? 'Đã copy cả sổ. Dán vào đâu cũng được.' : 'Máy này không cho copy tự động. Bạn thử nút Tải về nhé.');
+    say(ok ? 'Đã sao chép sổ tay.' : 'Chưa sao chép được. Bạn thử nút Tải về nhé.');
   });
   document.querySelector('[data-st-download]')?.addEventListener('click', () => {
     const blob = new Blob([asText()], { type: 'text/plain;charset=utf-8' });

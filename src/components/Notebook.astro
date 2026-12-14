@@ -26,20 +26,20 @@ const { slug, title } = Astro.props;
 
   <div class="nb__body">
     <label class="nb__label" for="nb-note">Ghi chú của bạn</label>
-    <textarea id="nb-note" class="nb__note" rows="5" placeholder="Ý nào làm bạn chú ý? Câu nào muốn nói thử? Gõ vào đây, sổ tự lưu." data-nb-note></textarea>
+    <textarea id="nb-note" class="nb__note" rows="5" placeholder="Một góc nhìn bạn thích, một câu muốn dùng lại… Ghi ở đây, sổ sẽ tự lưu." data-nb-note></textarea>
     <p class="nb__status" aria-live="polite" data-nb-status></p>
 
     <p class="nb__label">Đã lưu từ bài này <span class="nb__n" data-nb-n></span></p>
     <ul class="nb__list" data-nb-list></ul>
     <div class="nb__empty" data-nb-empty>
       <img src="/img/cai-head.webp" alt="" width="548" height="560" loading="lazy" />
-      <p>Bấm <strong>+ Sổ tay</strong> trong thẻ giải nghĩa, hoặc bôi đen một câu trong bài rồi bấm <strong>Ghi vào sổ</strong>.</p>
+      <p>Bấm <strong>Lưu vào sổ tay</strong> trong thẻ giải nghĩa, hoặc bôi đen một câu trong bài rồi bấm <strong>Ghi vào sổ</strong>.</p>
     </div>
   </div>
 
   <p class="nb__foot">
     <a href="/so-tay" class="nb__all">Xem cả sổ →</a>
-    <span>Lưu trên máy này, không gửi đi đâu.</span>
+    <span>Sổ tay chỉ được lưu trên trình duyệt này.</span>
   </p>
 </aside>
 

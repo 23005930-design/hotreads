@@ -10,7 +10,7 @@ const articles = await getArticles(); // newest first
 const LEVELS = Object.entries(ARTICLE_LEVELS);
 const PAGE = 9;
 ---
-<PageLayout title="Tất cả bài viết" lead="Mỗi bài một chủ đề ai cũng có ý kiến, kèm 5 cụm từ để nói và một đề 60 giây." width="wide">
+<PageLayout title="Tất cả bài viết" lead="Từ những chuyện đang hot đến những điều mình vẫn hay tự hỏi, mỗi bài có cụm từ hữu ích và một câu hỏi để bạn luyện nói." width="wide">
   <div class="tools">
     <FilterBar target="all-cards" />
     <div class="tools__row">
@@ -70,7 +70,7 @@ const PAGE = 9;
     more.hidden = matches.length <= limit;
     empty.hidden = matches.length > 0;
     emptyText.textContent = q || level.value !== 'all'
-      ? 'Chưa có bài nào khớp. Thử bỏ bớt bộ lọc nhé.'
+      ? 'Chưa tìm thấy bài phù hợp. Thử đổi từ khóa hoặc bỏ bớt bộ lọc nhé.'
       : 'Bài đầu tiên của chuyên mục này đang được viết. Hẹn bạn sớm nhé!';
     count.textContent = `${matches.length} bài`;
   };

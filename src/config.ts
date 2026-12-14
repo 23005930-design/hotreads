@@ -2,8 +2,8 @@
 export const SITE = {
   name: 'HotReads',
   url: 'https://hotreads.vercel.app',
-  promise: 'Read one article. Say what you think in English in 60 seconds.',
-  promiseVi: 'Đọc một bài. Nói được quan điểm của mình bằng tiếng Anh.',
+  promise: 'Hot topics. Deeper thoughts. English you can actually use.',
+  promiseVi: 'Để tiếng Anh trở thành một cách bạn nói lên suy nghĩ của mình.',
   defaultOgImage: '/img/og-2.jpg',
   contactEmail: 'phanhoang.tuuyen5@gmail.com',
   // PLACEHOLDER: Uyên's photo. Drop the file in public/img/ and put its path here, e.g. '/img/uyen.jpg'.

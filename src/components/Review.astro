@@ -52,7 +52,7 @@ const items = phrases.flatMap((p) => {
       <div class="rv__screen rv__start" data-screen="start">
         <Mascot pose="wave" class="rv__cai" />
         <div>
-          <p class="rv__lead">{Math.min(items.length, 5)} câu, khoảng 2 phút. Xếp chữ và điền chỗ trống với các cụm vừa học, trong những tình huống mới.</p>
+          <p class="rv__lead">Ôn lại các cụm vừa học qua {Math.min(items.length, 5)} câu xếp chữ và điền chỗ trống. Chỉ khoảng 2 phút thôi nè!</p>
           <p class="rv__streak" data-rv-streak-start hidden></p>
           <button type="button" class="btn btn--primary" data-rv-start>Bắt đầu ôn</button>
         </div>
@@ -72,7 +72,7 @@ const items = phrases.flatMap((p) => {
         <div class="rv__feedback" data-rv-feedback aria-live="polite"></div>
         <div class="rv__actions">
           <button type="button" class="btn btn--primary" data-rv-check disabled>Kiểm tra</button>
-          <button type="button" class="btn btn--primary" data-rv-next hidden>Câu tiếp →</button>
+          <button type="button" class="btn btn--primary" data-rv-next hidden>Câu tiếp theo →</button>
           <button type="button" class="rv__skip" data-rv-reset hidden>Xếp lại</button>
         </div>
       </div>
@@ -353,8 +353,8 @@ const items = phrases.flatMap((p) => {
       btnCheck.disabled = q.kind === 'shuffle' ? picked.length !== q.tiles.length : !choice;
     }
 
-    const RIGHT = ['Chuẩn luôn!', 'Đúng rồi!', 'Ngon!', 'Quá đỉnh!', 'Trí nhớ siêu phàm đó!'];
-    const WRONG = ['Suýt nữa thôi.', 'Chưa đúng nè.', 'Hụt rồi, không sao.'];
+    const RIGHT = ['Đúng rồi!', 'Chuẩn luôn!', 'Chính xác!', 'Hay quá!', 'Bỏng cũng chọn câu này!'];
+    const WRONG = ['Chưa đúng rồi.', 'Cùng xem đáp án nhé.', 'Cụm phù hợp là…'];
     function check() {
       const q = qs[idx];
       const given = q.kind === 'shuffle' ? picked.map((i) => q.tiles[i]).join(' ') : choice ?? '';
@@ -383,7 +383,7 @@ const items = phrases.flatMap((p) => {
       drawSentence(); drawBank();
       btnCheck.hidden = true; btnReset.hidden = true;
       btnNext.hidden = false;
-      btnNext.textContent = idx === qs.length - 1 ? 'Xem kết quả →' : 'Câu tiếp →';
+      btnNext.textContent = idx === qs.length - 1 ? 'Xem kết quả →' : 'Câu tiếp theo →';
       btnNext.focus();
     }
 
@@ -397,13 +397,13 @@ const items = phrases.flatMap((p) => {
       const pose = score === total ? 'wow' : score >= total - 2 ? 'wave' : 'think';
       endCai.src = `/img/cai-${pose}.webp`;
       $('[data-rv-msg]').textContent =
-        score === total ? 'Trọn vẹn! Giờ thử nói 60 giây với mấy cụm này nha.'
-        : score >= total - 2 ? 'Gần hết rồi. Mấy cụm dưới đây ôn thêm một chút là nhớ.'
-        : 'Không sao, ai cũng sai lúc mới học. Đọc lại mấy cụm này rồi chơi lại nha.';
+        score === total ? 'Hoàn thành rồi! Giờ thử dùng những cụm này trong bài nói nha.'
+        : score >= total - 2 ? 'Cùng xem lại những cụm này nhé.'
+        : 'Không sao nha, ôn lại cùng Bỏng nào!';
       const st = bumpStreak();
       $('[data-rv-streak-end]').textContent = st.days > 1
-        ? `🔥 Chuỗi ôn: ${st.days} ngày liên tục. Mai ghé tiếp để giữ chuỗi nha.`
-        : '🔥 Chuỗi ôn: ngày 1. Mai ôn tiếp là thành 2 ngày.';
+        ? `🔥 Đã ôn ${st.days} ngày liên tục! Mai gặp lại nhé.`
+        : '🔥 Ngày ôn đầu tiên! Mai mình ôn tiếp nha.';
       const list = $('[data-rv-missed]');
       list.replaceChildren(...missed.map((m) => {
         const li = el('li', '');

@@ -14,7 +14,7 @@ interface Props {
 
 const {
   title,
-  description = 'Mỗi tuần một chủ đề ai cũng có ý kiến, kèm những cụm từ để nói và một đề 60 giây. Dành cho bạn từ IELTS 6.0.',
+  description = 'Khám phá những chủ đề gần gũi qua bài đọc tiếng Anh, học cụm từ hữu ích và thử diễn đạt quan điểm của mình trong 60 giây.',
   image = SITE.defaultOgImage,
   type = 'website',
   noindex = false,
@@ -50,7 +50,7 @@ const ogImage = new URL(image, SITE.url).href;
     <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
   </head>
   <body>
-    <a class="skip-link" href="#main">Bỏ qua menu</a>
+    <a class="skip-link" href="#main">Đến nội dung chính</a>
     <Header />
     <main id="main">
       <slot />

@@ -56,7 +56,7 @@ const config = { targets, prompt, deck, prompts, sets };
   <!-- Working copy from the D016 brief, waiting for Copywriting Studio -->
   <div class="sr__fallback" data-sr-fallback hidden>
     <p class="sr__step">Bạn vẫn có thể luyện nói trong 60 giây và tự chấm, nhưng HotReads sẽ không chuyển lời nói thành văn bản hay đếm cụm từ.</p>
-    <p class="sr__step">Bấm bắt đầu rồi nói to lên. Thu âm bằng điện thoại nếu bạn muốn nghe lại.</p>
+    <p class="sr__step">Thử nói thành tiếng trong 60 giây nhé! Bấm Bắt đầu khi đã sẵn sàng.</p>
     <Timer />
   </div>
 
@@ -76,7 +76,7 @@ const config = { targets, prompt, deck, prompts, sets };
 
   <!-- The speaking flow (default) -->
   <div class="sr__mic" data-sr-micbox>
-    <p class="sr__step">Bấm vào “Bắt đầu nói” và thử chia sẻ suy nghĩ của bạn trong 60 giây nhé! Máy đổi lời bạn nói thành chữ để bạn xem lại.</p>
+    <p class="sr__step">Bấm vào “Bắt đầu nói” và thử chia sẻ suy nghĩ của bạn trong 60 giây nhé!</p>
     <div class="sr__dial" data-sr-dial>
       <button type="button" class="sr__btn" data-sr-btn aria-pressed="false">
         <span class="sr__cai" aria-hidden="true">
@@ -116,7 +116,7 @@ const config = { targets, prompt, deck, prompts, sets };
         <span class="sr__chips" data-sr-used></span>
       </li>
       <li>
-        <span class="sr__stat-name">Số chữ</span>
+        <span class="sr__stat-name">Số từ</span>
         <span class="sr__stat-val" data-sr-words></span>
         <span class="sr__stat-note" data-sr-wordsnote></span>
       </li>
@@ -126,7 +126,7 @@ const config = { targets, prompt, deck, prompts, sets };
         <span class="sr__stat-note" data-sr-fillersnote></span>
       </li>
     </ul>
-    <p class="sr__note">Máy chỉ đếm, chưa biết bạn dùng cụm đúng nghĩa và đúng ngữ pháp hay chưa. So với bài mẫu PREP ở trên, tự chấm bên dưới, hoặc gửi bài cho Uyên chữa.</p>
+    <p class="sr__note">Bỏng chỉ đếm số từ và cụm đã dùng, chưa kiểm tra được nghĩa hay ngữ pháp đâu. Xem lại bài mẫu PREP rồi tự chấm bên dưới nhé!</p>
     <div class="sr__actions">
       <button type="button" class="btn btn--primary" data-sr-again>Nói lại</button>
       <button type="button" class="btn btn--secondary" data-sr-copy>Copy bài nói</button>
@@ -264,12 +264,12 @@ const config = { targets, prompt, deck, prompts, sets };
       $('[data-sr-used]').innerHTML = a.used
         .map((u) => `<span class="sr__chip ${u.found ? 'is-yes' : 'is-no'}" lang="en">${u.found ? '✓' : '✗'} ${escapeHtml(u.phrase)}</span>`)
         .join('');
-      $('[data-sr-words]').textContent = `${a.words} chữ`;
+      $('[data-sr-words]').textContent = `${a.words} từ`;
       // remembered for next time ("Lần trước"); the comparison above uses the count from before this round
       if (a.words > 0) { try { localStorage.setItem(LAST_KEY, JSON.stringify({ words: a.words, at: Date.now() })); } catch {} }
       $('[data-sr-wordsnote]').textContent = prevWords === null
-        ? 'Nói tự nhiên thường khoảng 100–150 chữ một phút.'
-        : `Lần trước: ${prevWords} chữ (${a.words - prevWords >= 0 ? '+' : ''}${a.words - prevWords}).`;
+        ? '' // D017: no words-per-minute benchmark, and no other speed target in its place
+        : `Lần trước: ${prevWords} từ (${a.words - prevWords >= 0 ? '+' : ''}${a.words - prevWords}).`;
       $('[data-sr-fillers]').textContent = String(a.fillerTotal);
       $('[data-sr-fillersnote]').textContent = a.fillerTotal
         ? a.fillers.map((f) => `${f.word} ×${f.count}`).join(', ') + '. Máy hay tự bỏ "um, uh", nên con số thật có thể cao hơn.'
@@ -313,8 +313,8 @@ const config = { targets, prompt, deck, prompts, sets };
         ok = true;
       } catch { ok = legacyCopy(out); }
       $('[data-sr-copymsg]').textContent = ok
-        ? 'Đã copy đề và bài nói. Dán vào Zalo để gửi Uyên hoặc nhóm chung nhé.'
-        : 'Máy này không cho copy tự động. Bạn bôi đen ô chữ phía trên rồi copy tay nhé.';
+        ? 'Đã sao chép đề và bài nói.'
+        : 'Chưa sao chép được. Bạn có thể chọn và sao chép văn bản ở trên.';
     });
 
     // ---- Recording. Nothing touches the mic until the reader presses "Bắt đầu nói".
@@ -353,13 +353,20 @@ const config = { targets, prompt, deck, prompts, sets };
     }
 
     // ---- Error state. Kinds come from the browser where it says why.
-    type ErrKind = 'unsupported' | 'denied' | 'no-mic' | 'network' | 'init' | 'other';
+    type ErrKind = 'unsupported' | 'denied' | 'no-mic' | 'network' | 'no-speech' | 'init' | 'other';
+    // Approved C14 (14/12/2026). A kind listed here shows only this line, in place of the working-copy title and description.
+    const APPROVED: Partial<Record<ErrKind, string>> = {
+      denied: 'HotReads chưa có quyền dùng micro. Bật quyền micro trong cài đặt trình duyệt rồi thử lại nhé!',
+      network: 'Bỏng chưa kết nối được dịch vụ nhận dạng giọng nói. Thử lại nhé!',
+      'no-speech': 'Bỏng chưa nghe được gì 😭 Thử nói to hơn hoặc lại gần mic hơn nhé!',
+    };
     const HINTS: Record<ErrKind, string> = {
       // reused from the copy that was on the site before D016; the empty ones need copy from Copywriting Studio
       unsupported: 'Trình duyệt này chưa đổi giọng nói thành chữ được (thử Chrome hoặc Safari).',
-      denied: 'Bấm biểu tượng ổ khoá cạnh địa chỉ web để bật lại.',
+      denied: '',
       'no-mic': '',
-      network: 'Không kết nối được dịch vụ đổi giọng nói thành chữ.',
+      network: '',
+      'no-speech': '',
       init: '',
       other: '',
     };
@@ -381,9 +388,10 @@ const config = { targets, prompt, deck, prompts, sets };
       btn.disabled = false;
       // filled after the box is visible, so screen readers announce it
       const set = () => {
-        $('[data-sr-error-title]').textContent = 'Không thể sử dụng micro';
-        $('[data-sr-error-desc]').textContent = 'HotReads chưa kết nối được với micro của bạn. Thử kiểm tra quyền truy cập micro nhé!';
-        $('[data-sr-error-hint]').textContent = HINTS[kind];
+        const approved = APPROVED[kind];
+        $('[data-sr-error-title]').textContent = approved ? '' : 'Không thể sử dụng micro';
+        $('[data-sr-error-desc]').textContent = approved ?? 'HotReads chưa kết nối được với micro của bạn. Thử kiểm tra quyền truy cập micro nhé!';
+        $('[data-sr-error-hint]').textContent = approved ? '' : HINTS[kind];
       };
       ['[data-sr-error-title]', '[data-sr-error-desc]', '[data-sr-error-hint]'].forEach((s) => ($(s).textContent = ''));
       requestAnimationFrame(set);
@@ -479,7 +487,7 @@ const config = { targets, prompt, deck, prompts, sets };
         clearTake();
         if (!words) {
           resetDial();
-          msg.textContent = 'Máy chưa nghe được gì. Thử nói to và gần micro hơn nhé.';
+          showError('no-speech'); // offers Thử lại or the timer, as C14 asks
           return;
         }
         openReview(words);
@@ -565,7 +573,7 @@ const config = { targets, prompt, deck, prompts, sets };
   .sr__error-title { font-weight: 700; font-size: 1.125rem; margin: 0 0 6px; }
   .sr__error-desc { margin: 0 auto 6px; max-width: 46ch; }
   .sr__error-hint { color: var(--muted); font-size: .9375rem; margin: 0 auto; max-width: 46ch; }
-  .sr__error-hint:empty { display: none; }
+  .sr__error-hint:empty, .sr__error-title:empty { display: none; }
   .sr__error-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; }
   .sr__error .sr__link { margin-top: 8px; }
   .sr__error-actions .btn { white-space: normal; max-width: 100%; text-align: center; }

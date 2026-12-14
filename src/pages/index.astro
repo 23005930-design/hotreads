@@ -17,14 +17,14 @@ const demoArticle = articles.find((a) => a.data.slug === SITE.heroArticle) ?? la
 const SHOW_PAIN_POINT = false;
 
 const STEPS = [
-  { n: 1, title: 'Đọc', text: 'Một bài viết ngắn về chuyện ai cũng có ý kiến. Chạm vào cụm từ được tô để xem nghĩa.' },
-  { n: 2, title: 'Lấy cụm từ', text: 'Mỗi bài có 5 cụm từ hữu ích để bạn thử dùng trong những cuộc trò chuyện của mình.' },
-  { n: 3, title: 'Nói 60 giây', text: 'Trả lời một đề nói, tự chấm theo 4 tiêu chí, hoặc gửi cho Uyên chữa.' },
+  { n: 1, title: 'Đọc và khám phá', text: 'Đọc về những chuyện gần gũi từ nhiều góc nhìn. Chạm vào cụm từ được tô màu để xem nghĩa.' },
+  { n: 2, title: 'Học cụm từ', text: 'Mỗi bài có 5 cụm từ hữu ích để bạn thử dùng trong những cuộc trò chuyện của mình.' },
+  { n: 3, title: 'Thử nói trong 60 giây', text: 'Trả lời một câu hỏi trong 60 giây, tự chấm theo 4 tiêu chí hoặc gửi Uyên góp ý.' },
 ];
 ---
 <BaseLayout
-  title="Đọc một bài. Nói được quan điểm của mình bằng tiếng Anh."
-  description="Mỗi tuần một chủ đề ai cũng có ý kiến, kèm những cụm từ để nói và một đề 60 giây. Dành cho bạn từ IELTS 6.0, hiểu được nhưng hay bí khi phải tự nói."
+  title="Học tiếng Anh qua những điều bạn quan tâm"
+  description="Khám phá những chủ đề gần gũi qua bài đọc tiếng Anh, học cụm từ hữu ích và thử diễn đạt quan điểm của mình trong 60 giây."
 >
   <!-- 1. Hero -->
   <section class="hero">
@@ -55,7 +55,7 @@ const STEPS = [
 
   <!-- 2. Học theo 3 bước -->
   <section class="wrap section steps" aria-labelledby="steps-title">
-    <h2 id="steps-title" class="section-title">Học theo 3 bước</h2>
+    <h2 id="steps-title" class="section-title">Học cùng HotReads qua 3 bước</h2>
     <ol class="steps__list">
       {STEPS.map((s) => (
         <li class="step">

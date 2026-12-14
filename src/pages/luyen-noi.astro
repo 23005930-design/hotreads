@@ -10,20 +10,21 @@ const short = (p: string) => p.replace(/^Talk for 60 seconds:\s*/i, '');
 ---
 <PageLayout
   title="Luyện nói 60 giây"
-  lead="60 giây đủ ngắn để bạn dám bắt đầu, đủ dài để nói trọn một ý: quan điểm, một lý do, một ví dụ. Nói theo khung đó vài tuần, bạn sẽ bớt bí khi ai hỏi “What do you think?”."
+  lead="Bạn nghĩ gì về chủ đề hôm nay? Thử dành 60 giây để chia sẻ quan điểm của mình bằng tiếng Anh. Không cần nói thật nhiều, quan trọng là diễn đạt được trọn vẹn điều mình muốn nói."
 >
-  <h2 class="section-title">Vì sao nói có khung?</h2>
-  <p>Khi không có khung, mình hay nói vòng vo rồi hết giờ mà chưa nói ra ý chính. Khung rất đơn giản:</p>
-  <ol>
-    <li><strong>Quan điểm</strong> ngay câu đầu.</li>
-    <li><strong>Một lý do</strong>, kèm <strong>một ví dụ</strong> của chính bạn.</li>
-    <li><strong>Chốt lại</strong> quan điểm bằng một câu.</li>
+  <h2 class="section-title">Làm sao để diễn đạt một ý trọn vẹn?</h2>
+  <p>Có ý tưởng nhưng chưa biết bắt đầu từ đâu? PREP là một cấu trúc đơn giản giúp bạn sắp xếp suy nghĩ khi nói.</p>
+  <ol class="prep">
+    <li><strong lang="en">Point:</strong> Nêu quan điểm của mình.</li>
+    <li><strong lang="en">Reason:</strong> Giải thích vì sao mình nghĩ như vậy.</li>
+    <li><strong lang="en">Example:</strong> Đưa ra một ví dụ cụ thể.</li>
+    <li><strong lang="en">Point:</strong> Chốt lại quan điểm.</li>
   </ol>
 
   {current && (
     <div class="this-week">
       <SpeakingBlock speaking={current.data.speaking} phrases={current.data.phrases.map((p) => p.phrase)} id="de-tuan-nay" title="Đề tuần này" explainRubric />
-      <p class="this-week__src">Đề này đi kèm bài <a href={articleUrl(current)} lang="en">{current.data.title}</a>. Đọc bài trước để có cụm từ mà dùng.</p>
+      <p class="this-week__src">Đề này đi kèm bài <a href={articleUrl(current)} lang="en">{current.data.title}</a>. Bạn có thể đọc bài để tìm thêm góc nhìn và cụm từ cho bài nói.</p>
     </div>
   )}
 
