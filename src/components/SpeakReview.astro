@@ -15,7 +15,7 @@ interface Props { targets: string[]; prompt: string }
 const { targets, prompt } = Astro.props;
 
 const deck = (await getArticles()).flatMap((a) =>
-  a.data.phrases.map((p) => ({ text: p.phrase, meaning: p.meaning_vi, example: p.example_en, exampleVi: p.example_vi })),
+  a.data.phrases.map((p) => ({ text: p.phrase, meaning: p.meaning_vi })),
 );
 const config = { targets, prompt, deck, prompts: DRAW_PROMPTS };
 ---
@@ -122,8 +122,7 @@ const config = { targets, prompt, deck, prompts: DRAW_PROMPTS };
   import { analyze } from '../lib/speak';
   import { load } from '../lib/notebook';
 
-  type Card = { text: string; meaning: string; example?: string; exampleVi?: string };
-  type Config = { targets: string[]; prompt: string; deck: Card[]; prompts: string[] };
+  type Config = { targets: string[]; prompt: string; deck: { text: string; meaning: string }[]; prompts: string[] };
   const SECONDS = 60;
   const LAST_KEY = 'hr-speak-last';
 
@@ -170,7 +169,7 @@ const config = { targets, prompt, deck, prompts: DRAW_PROMPTS };
 
     function draw() {
       // the reader's own saved phrases and words join the deck
-      const saved = load().items.filter((i) => i.kind !== 'quote').map((i): Card => ({ text: i.title, meaning: i.meaning, example: i.example }));
+      const saved = load().items.filter((i) => i.kind !== 'quote').map((i) => ({ text: i.title, meaning: i.meaning }));
       const seen = new Set<string>();
       const pool = [...cfg.deck, ...saved].filter((c) => {
         const k = c.text.toLowerCase();
@@ -181,10 +180,7 @@ const config = { targets, prompt, deck, prompts: DRAW_PROMPTS };
       targets = cards.map((c) => c.text);
       $('[data-sr-draw-q]').textContent = `Talk for 60 seconds: ${cfg.prompts[Math.floor(Math.random() * cfg.prompts.length)]}`;
       $('[data-sr-cards]').innerHTML = cards
-        // the example sentence from the article data shows how the phrase sounds in a real sentence
-        .map((c) => `<li><span class="sr__card-en" lang="en">${escapeHtml(c.text)}</span><span class="sr__card-vi">${escapeHtml(c.meaning)}</span>${
-          c.example ? `<span class="sr__card-ex" lang="en">${escapeHtml(c.example)}</span>` : ''}${
-          c.example && c.exampleVi ? `<span class="sr__card-exvi">${escapeHtml(c.exampleVi)}</span>` : ''}</li>`)
+        .map((c) => `<li><span class="sr__card-en" lang="en">${escapeHtml(c.text)}</span><span class="sr__card-vi">${escapeHtml(c.meaning)}</span></li>`)
         .join('');
       if (!review.hidden) refresh();
     }
@@ -470,8 +466,6 @@ const config = { targets, prompt, deck, prompts: DRAW_PROMPTS };
   .sr__cards :global(li) { background: var(--yellow); border: 1.5px solid var(--ink); padding: 8px 10px; display: grid; gap: 2px; }
   .sr__cards :global(.sr__card-en) { font-weight: 700; }
   .sr__cards :global(.sr__card-vi) { font-size: .875rem; color: var(--muted); }
-  .sr__cards :global(.sr__card-ex) { font-size: .9375rem; font-weight: 500; margin-top: 6px; padding-top: 6px; border-top: 1px dashed rgba(31, 47, 92, .35); }
-  .sr__cards :global(.sr__card-exvi) { font-size: .8125rem; color: var(--muted); }
 
   .sr__step { color: var(--muted); font-size: .9375rem; text-align: center; max-width: 42ch; margin: 0 auto 14px; }
   .sr__step--small { margin-top: 14px; }
