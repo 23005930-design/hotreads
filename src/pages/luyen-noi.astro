@@ -22,7 +22,7 @@ const short = (p: string) => p.replace(/^Talk for 60 seconds:\s*/i, '');
 
   {current && (
     <div class="this-week">
-      <SpeakingBlock speaking={current.data.speaking} id="de-tuan-nay" title="Đề tuần này" explainRubric />
+      <SpeakingBlock speaking={current.data.speaking} phrases={current.data.phrases.map((p) => p.phrase)} id="de-tuan-nay" title="Đề tuần này" explainRubric />
       <p class="this-week__src">Đề này đi kèm bài <a href={articleUrl(current)} lang="en">{current.data.title}</a>. Đọc bài trước để có cụm từ mà dùng.</p>
     </div>
   )}

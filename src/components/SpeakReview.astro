@@ -45,7 +45,7 @@ const config = { targets, prompt, deck, prompts: DRAW_PROMPTS };
 
   <!-- With speech recognition -->
   <div class="sr__mic" data-sr-micbox hidden>
-    <p class="sr__step">Bấm vào Cãi rồi nói to lên trong 60 giây. Máy đổi lời bạn nói thành chữ để bạn xem lại.</p>
+    <p class="sr__step">Bấm vào “Bắt đầu nói” và thử chia sẻ suy nghĩ của bạn trong 60 giây nhé! Máy đổi lời bạn nói thành chữ để bạn xem lại.</p>
     <div class="sr__dial" data-sr-dial>
       <button type="button" class="sr__btn" data-sr-btn aria-pressed="false">
         <span class="sr__cai" aria-hidden="true">
@@ -75,7 +75,9 @@ const config = { targets, prompt, deck, prompts: DRAW_PROMPTS };
   <!-- Review -->
   <div class="sr__review" data-sr-review hidden>
     <h3 class="sr__title">Xem lại bài nói</h3>
-    <label class="sr__label" for="sr-text">Máy nghe sai chữ nào thì sửa lại cho đúng điều bạn đã nói:</label>
+    <!-- Two input modes, two hints (approved copy C12, 14/12/2026): one for a transcript from the mic, one for typing -->
+    <label class="sr__label" for="sr-text" data-sr-label-speech>Máy nghe chưa đúng chỗ nào thì bạn sửa lại cho khớp với những gì mình vừa nói nhé!</label>
+    <label class="sr__label" for="sr-text" data-sr-label-typed hidden>Bạn đọc lại một lượt xem đoạn này đã diễn đạt đúng ý mình chưa nhé!</label>
     <textarea id="sr-text" class="sr__text" rows="6" lang="en" data-sr-text spellcheck="false"></textarea>
     <p class="sr__preview" lang="en" data-sr-preview></p>
     <ul class="sr__stats">
@@ -213,16 +215,23 @@ const config = { targets, prompt, deck, prompts: DRAW_PROMPTS };
     }
     text.addEventListener('input', refresh);
 
-    function openReview(content: string) {
+    // source: 'speech' = transcript from the mic, 'typed' = the reader types it.
+    // Typing keeps whatever is already in the box, so switching modes never wipes text.
+    let cancelRecording = () => {};
+    function openReview(content: string, source: 'speech' | 'typed') {
+      cancelRecording();
       micbox.hidden = true;
       fallback.hidden = true;
       review.hidden = false;
-      text.value = content;
+      review.dataset.source = source;
+      $('[data-sr-label-speech]').hidden = source !== 'speech';
+      $('[data-sr-label-typed]').hidden = source !== 'typed';
+      if (source === 'speech') text.value = content;
       refresh();
       review.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-      if (!content) text.focus();
+      if (source === 'typed') text.focus();
     }
-    root.querySelectorAll('[data-sr-type]').forEach((b) => b.addEventListener('click', () => openReview('')));
+    root.querySelectorAll('[data-sr-type]').forEach((b) => b.addEventListener('click', () => openReview('', 'typed')));
 
     $('[data-sr-again]').addEventListener('click', () => {
       // the count just shown becomes "last time"
@@ -259,6 +268,15 @@ const config = { targets, prompt, deck, prompts: DRAW_PROMPTS };
     let interim = '';
     let endAt = 0;
     let raf = 0;
+
+    // Picking "Gõ bài nói" mid-recording stops the mic, so the transcript can't overwrite what is typed
+    cancelRecording = () => {
+      if (!recording) return;
+      recording = false;
+      cancelAnimationFrame(raf);
+      try { rec?.abort(); } catch {}
+      root.classList.remove('is-recording');
+    };
 
     function resetDial() {
       timeEl.textContent = String(SECONDS);
@@ -329,6 +347,8 @@ const config = { targets, prompt, deck, prompts: DRAW_PROMPTS };
       try { rec?.stop(); } catch {}
       // give the recognizer a moment to deliver its last words
       setTimeout(() => {
+        // the reader switched to typing in the meantime: keep what they typed
+        if (!review.hidden && review.dataset.source === 'typed') return;
         const said = (finalText + ' ' + interim).trim();
         root.classList.remove('is-recording');
         if (!said) {
@@ -336,7 +356,7 @@ const config = { targets, prompt, deck, prompts: DRAW_PROMPTS };
           msg.textContent = 'Máy chưa nghe được gì. Thử nói to và gần micro hơn nhé.';
           return;
         }
-        openReview(said);
+        openReview(said, 'speech');
       }, 700);
     }
 

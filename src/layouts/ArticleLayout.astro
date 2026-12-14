@@ -76,7 +76,7 @@ const coverSrcset = /images\.unsplash\.com/.test(d.cover.src) && /[?&]w=\d+/.tes
 
       <Review phrases={d.phrases} body={article.body ?? ''} slug={d.slug} articleTitle={d.title} />
 
-      <SpeakingBlock speaking={d.speaking} />
+      <SpeakingBlock speaking={d.speaking} phrases={d.phrases.map((p) => p.phrase)} />
 
       {d.footnote && (
         <aside class="footnote" aria-label="Chú thích">

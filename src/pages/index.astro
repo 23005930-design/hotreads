@@ -12,9 +12,13 @@ const articles = await getArticles();
 const latest = articles[0];
 const demoArticle = articles.find((a) => a.data.slug === SITE.heroArticle) ?? latest;
 
+// Pain point block (copy C10 in the Handbook). Stays hidden until Uyên approves the copy;
+// then put the copy in the section below and set this to true.
+const SHOW_PAIN_POINT = false;
+
 const STEPS = [
   { n: 1, title: 'Đọc', text: 'Một bài viết ngắn về chuyện ai cũng có ý kiến. Chạm vào cụm từ được tô để xem nghĩa.' },
-  { n: 2, title: 'Lấy cụm từ', text: 'Mỗi bài có 5 cụm thông dụng, xài đâu cũng được.' },
+  { n: 2, title: 'Lấy cụm từ', text: 'Mỗi bài có 5 cụm từ hữu ích để bạn thử dùng trong những cuộc trò chuyện của mình.' },
   { n: 3, title: 'Nói 60 giây', text: 'Trả lời một đề nói, tự chấm theo 4 tiêu chí, hoặc gửi cho Uyên chữa.' },
 ];
 ---
@@ -42,10 +46,12 @@ const STEPS = [
     </div>
   </section>
 
-  <!-- 1b. Pain point. PLACEHOLDER: copy is coming from Uyên. -->
-  <section class="wrap section" aria-label="PAIN POINT">
-    <div class="pain-ph">PAIN POINT – chờ copy</div>
-  </section>
+  <!-- 1b. Pain point. Hidden until the C10 copy is approved (see SHOW_PAIN_POINT). -->
+  {SHOW_PAIN_POINT && (
+    <section class="wrap section" aria-label="PAIN POINT">
+      <div class="pain-ph">PAIN POINT – chờ copy</div>
+    </section>
+  )}
 
   <!-- 2. Học theo 3 bước -->
   <section class="wrap section steps" aria-labelledby="steps-title">

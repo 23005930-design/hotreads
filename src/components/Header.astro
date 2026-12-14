@@ -1,6 +1,6 @@
 ---
 import Logo from './Logo.astro';
-import { NAV, LINKS } from '../config';
+import { NAV } from '../config';
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 ---
 <header class="site-header" data-header>
@@ -21,7 +21,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
       ) : (
         <a href={item.href} aria-current={path.startsWith(item.href) ? 'page' : undefined}>{item.label}</a>
       ))}
-      <a class="btn btn--primary btn--small" href={LINKS.emailForm} target="_blank" rel="noopener" data-email-cta>Nhận bài mới</a>
+      <a class="btn btn--primary btn--small" href="/#nhan-bai-moi" data-email-cta>Nhận bài mới</a>
     </nav>
 
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-btn>
@@ -46,7 +46,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     ) : (
       <a href={item.href} aria-current={path.startsWith(item.href) ? 'page' : undefined}>{item.label}</a>
     ))}
-    <a class="btn btn--primary" href={LINKS.emailForm} target="_blank" rel="noopener" data-email-cta>Nhận bài mới</a>
+    <a class="btn btn--primary" href="/#nhan-bai-moi" data-email-cta>Nhận bài mới</a>
   </nav>
 </header>
 
@@ -94,7 +94,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
   document.addEventListener('click', (e) => dds.forEach((dd) => !dd.contains(e.target as Node) && setDd(dd, false)));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') dds.forEach((dd) => setDd(dd, false)); });
 
-  // "Nhận bài mới": scroll to the email block if this page has one, else open the form
+  // "Nhận bài mới": scroll to the email block if this page has one, else go to the one on the home page
   document.querySelectorAll<HTMLAnchorElement>('[data-email-cta]').forEach((a) => {
     a.addEventListener('click', (e) => {
       const target = document.getElementById('nhan-bai-moi');

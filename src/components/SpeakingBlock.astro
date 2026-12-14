@@ -4,8 +4,10 @@ import Rubric from './Rubric.astro';
 import Mascot from './Mascot.astro';
 import type { Article } from '../lib/articles';
 
-interface Props { speaking: Article['data']['speaking']; id?: string; headingLevel?: 'h2' | 'h3'; title?: string; explainRubric?: boolean }
-const { speaking: s, id = 'thu-noi', headingLevel = 'h2', title = 'Thử nói trong 60 giây', explainRubric = false } = Astro.props;
+// phrases: all of the article's phrases. The tracker counts every one of them, while the prompt
+// still suggests the shorter try_using list (Task 04, 14/12/2026).
+interface Props { speaking: Article['data']['speaking']; phrases?: string[]; id?: string; headingLevel?: 'h2' | 'h3'; title?: string; explainRubric?: boolean }
+const { speaking: s, phrases = [], id = 'thu-noi', headingLevel = 'h2', title = 'Thử nói trong 60 giây', explainRubric = false } = Astro.props;
 const H = headingLevel;
 
 // PREP sample: split "{{phrase}}" marks into plain text and highlighted parts
@@ -41,7 +43,7 @@ const hasSample = !!s.sample_prep;
       </video>
     ) : (
       <div class="speak__soon">
-        <p class="speak__soon-title">Câu trả lời mẫu của Uyên sắp có</p>
+        <p class="speak__soon-title">Video trả lời mẫu của Uyên đang được chuẩn bị.</p>
         {!hasSample && s.sample_script && (
           <details class="speak__details">
             <summary>Đọc bài nói mẫu</summary>
@@ -74,7 +76,7 @@ const hasSample = !!s.sample_prep;
     </ol>
   </details>
 
-  <SpeakReview targets={s.try_using} prompt={s.prompt} />
+  <SpeakReview targets={phrases.length ? phrases : s.try_using} prompt={s.prompt} />
 
   <div class="speak__rubric">
     <h3 class="speak__sub section-title">Tự chấm bài nói của bạn</h3>

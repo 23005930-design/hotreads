@@ -5,18 +5,21 @@ import { CATEGORIES } from '../lib/articles';
 interface Props { target: string; label?: string }
 const { target, label = 'Lọc theo chuyên mục' } = Astro.props;
 const OPTIONS = [
-  { value: 'all', label: 'Tất cả', note: '' },
-  { value: 'hot', label: CATEGORIES.hot.en, note: CATEGORIES.hot.vi },
-  { value: 'deep', label: CATEGORIES.deep.en, note: CATEGORIES.deep.vi },
+  { value: 'all', label: 'Tất cả', note: '', desc: '' },
+  { value: 'hot', label: CATEGORIES.hot.en, note: CATEGORIES.hot.vi, desc: CATEGORIES.hot.desc },
+  { value: 'deep', label: CATEGORIES.deep.en, note: CATEGORIES.deep.vi, desc: CATEGORIES.deep.desc },
 ];
 ---
 <div class="filter-wrap">
   <div class="filter" role="group" aria-label={label} data-filter={target}>
     {OPTIONS.map((o, i) => (
-      <button type="button" data-value={o.value} data-note={o.note} aria-pressed={i === 0 ? 'true' : 'false'}>{o.label}</button>
+      <button type="button" data-value={o.value} data-note={o.note} data-desc={o.desc} aria-pressed={i === 0 ? 'true' : 'false'}>{o.label}</button>
     ))}
   </div>
-  <p class="filter__note" aria-live="polite" data-filter-note></p>
+  <p class="filter__note" aria-live="polite" data-filter-note>
+    <span class="filter__note-name" data-filter-name></span>
+    <span class="filter__note-desc" data-filter-desc></span>
+  </p>
 </div>
 
 <script>
@@ -27,7 +30,8 @@ const OPTIONS = [
     const note = bar.parentElement!.querySelector<HTMLElement>('[data-filter-note]')!;
     const pick = (b: HTMLButtonElement) => {
       buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      note.textContent = b.dataset.note ?? '';
+      note.querySelector('[data-filter-name]')!.textContent = b.dataset.note ?? '';
+      note.querySelector('[data-filter-desc]')!.textContent = b.dataset.desc ?? '';
       note.classList.remove('is-shown');
       void note.offsetWidth; // restart the fade each time the category changes
       note.classList.toggle('is-shown', !!b.dataset.note);
@@ -50,7 +54,9 @@ const OPTIONS = [
   .filter__note.is-shown { animation: note-in .22s ease-out; }
   @keyframes note-in { from { opacity: 0; transform: translateY(-4px); } }
   @media (prefers-reduced-motion: reduce) { .filter__note.is-shown { animation: none; } }
-  .filter__note:empty { display: none; }
+  .filter__note:not(.is-shown) { display: none; }
+  .filter__note-name { display: block; }
+  .filter__note-desc { display: block; margin-top: 2px; font-weight: 400; color: var(--muted); max-width: 46ch; }
   .filter { display: inline-flex; max-width: 100%; border: 1px solid var(--ink); background: var(--white); }
   .filter button {
     flex: 1 1 auto; min-height: 44px; padding: 0 14px;

@@ -4,8 +4,9 @@ import { cefrBase } from './levels';
 export type Article = CollectionEntry<'articles'>;
 
 export const CATEGORIES = {
-  hot: { en: "What's Hot?", vi: 'Chuyện đang hot' },
-  deep: { en: 'Deep Reads', vi: 'Những điều mình tự hỏi' },
+  // desc: approved copy C12 (14/12/2026), shown under the filter when a category is picked
+  hot: { en: "What's Hot?", vi: 'Chuyện đang hot', desc: 'Những câu chuyện và hiện tượng đang được nhiều người bàn luận.' },
+  deep: { en: 'Deep Reads', vi: 'Những điều mình tự hỏi', desc: 'Những câu hỏi về bản thân và thế giới xung quanh, không nhất thiết phải bắt đầu từ một chuyện đang hot.' },
 } as const;
 
 /** All published articles, newest first. */
