@@ -460,6 +460,9 @@ const config = { targets, prompt, deck, prompts: DRAW_PROMPTS };
   .sr__draw-hint { font-size: .9375rem; font-weight: 600; margin: 0 0 8px; }
   .sr__cards { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 8px; }
   @media (min-width: 640px) { .sr__cards { grid-template-columns: repeat(3, 1fr); } }
+  /* page layouts indent lists and space list items (PageLayout .page-body): cards opt out */
+  .sr .sr__cards { padding-left: 0; }
+  .sr .sr__cards :global(li) { margin: 0; }
   .sr__cards :global(li) { background: var(--yellow); border: 1.5px solid var(--ink); padding: 8px 10px; display: grid; gap: 2px; }
   .sr__cards :global(.sr__card-en) { font-weight: 700; }
   .sr__cards :global(.sr__card-vi) { font-size: .875rem; color: var(--muted); }
