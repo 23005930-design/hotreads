@@ -1,12 +1,34 @@
-// Bài nói mẫu 60 giây cho "Rút thẻ" (thử nghiệm 1 đề, 14/12/2026).
+// Bài nói mẫu 60 giây cho "Rút thẻ": 12 đề × 20 tổ hợp = 240 bài (14/12/2026).
 // Mỗi đề có 6 cụm. Web rút 3 trong 6 cụm, nên có 20 tổ hợp; mỗi tổ hợp có một bài mẫu theo PREP dùng đủ 3 cụm đó.
 // Cụm trong bài mẫu đánh dấu bằng {{ }}. Tên cụm phải giống hệt `phrase` trong bài đọc để lấy nghĩa tiếng Việt.
 // TRẠNG THÁI: bản nháp do Claude viết, CHƯA được Uyên duyệt.
 //
 // Khoá của mỗi bài mẫu = số thứ tự 3 cụm (tính từ 0, xếp tăng dần), ví dụ "0-2-5".
 
+import study_alone from './draw-sets/study-alone';
+import part_time_jobs from './draw-sets/part-time-jobs';
+import social_media_patience from './draw-sets/social-media-patience';
+import online_classes from './draw-sets/online-classes';
+import five_year_plan from './draw-sets/five-year-plan';
+import learn_to_cook from './draw-sets/learn-to-cook';
+import quit_something from './draw-sets/quit-something';
+import phones from './draw-sets/phones';
+import travel_alone from './draw-sets/travel-alone';
+import live_with_parents from './draw-sets/live-with-parents';
+import one_thing_or_many from './draw-sets/one-thing-or-many';
+
 export type PrepSample = { point: string; reason: string; example: string; point_again: string };
 export type DrawSet = { prompt: string; status: 'draft' | 'approved'; phrases: string[]; samples: Record<string, PrepSample> };
+
+// The other prompts live in ./draw-sets/, one file per prompt, as plain rows:
+// [key, point, reason, example, point_again]. All are drafts by Claude (14/12/2026), not yet approved.
+type RowSet = { prompt: string; phrases: string[]; rows: string[][] };
+const fromRows = (d: RowSet, status: DrawSet['status'] = 'draft'): DrawSet => ({
+  prompt: d.prompt,
+  status,
+  phrases: d.phrases,
+  samples: Object.fromEntries(d.rows.map(([k, point, reason, example, point_again]) => [k, { point, reason, example, point_again }])),
+});
 
 export const DRAW_SETS: DrawSet[] = [
   {
@@ -143,4 +165,5 @@ export const DRAW_SETS: DrawSet[] = [
       },
     },
   },
+  ...[study_alone, part_time_jobs, social_media_patience, online_classes, five_year_plan, learn_to_cook, quit_something, phones, travel_alone, live_with_parents, one_thing_or_many].map((d) => fromRows(d)),
 ];
