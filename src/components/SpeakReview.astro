@@ -10,6 +10,7 @@
 import Timer from './Timer.astro';
 import { getArticles } from '../lib/articles';
 import { DRAW_PROMPTS } from '../lib/speak-prompts';
+import { DRAW_SETS } from '../lib/draw-samples';
 
 interface Props { targets: string[]; prompt: string }
 const { targets, prompt } = Astro.props;
@@ -17,7 +18,17 @@ const { targets, prompt } = Astro.props;
 const deck = (await getArticles()).flatMap((a) =>
   a.data.phrases.map((p) => ({ text: p.phrase, meaning: p.meaning_vi })),
 );
-const config = { targets, prompt, deck, prompts: DRAW_PROMPTS };
+// Prompts with 6 phrases and a 60-second sample for every 3-phrase draw. Drafts show only on localhost (npm run dev),
+// so an unapproved sample can never reach the live site; set status: 'approved' once Uyên has approved them.
+const meaningOf = new Map(deck.map((c) => [c.text, c.meaning]));
+const sets = DRAW_SETS.filter((d) => d.status === 'approved' || import.meta.env.DEV).map((d) => ({
+  prompt: d.prompt,
+  status: d.status,
+  cards: d.phrases.map((t) => ({ text: t, meaning: meaningOf.get(t) ?? '' })),
+  samples: d.samples,
+}));
+const prompts = [...new Set([...DRAW_PROMPTS, ...sets.map((d) => d.prompt)])];
+const config = { targets, prompt, deck, prompts, sets };
 ---
 <div class="sr" data-sr>
   <script is:inline type="application/json" data-sr-config set:html={JSON.stringify(config)} />
@@ -32,6 +43,12 @@ const config = { targets, prompt, deck, prompts: DRAW_PROMPTS };
     <p class="sr__draw-q" lang="en" data-sr-draw-q></p>
     <p class="sr__draw-hint">Dùng cả 3 cụm này trong bài nói:</p>
     <ul class="sr__cards" data-sr-cards></ul>
+    <!-- 60-second sample for this exact draw; PREP step names reuse the labels of "Dàn ý PREP và bài mẫu" -->
+    {sets.length > 0 && <details class="sr__sample" data-sr-sample hidden>
+      <summary>Xem bài nói mẫu 60 giây</summary>
+      <p class="sr__sample-draft" data-sr-sample-draft hidden>Bản nháp, chưa duyệt (chỉ hiện trên localhost)</p>
+      <ol class="sr__prep" data-sr-sample-body></ol>
+    </details>}
     <button type="button" class="sr__link" data-sr-redraw>🎲 Rút lại</button>
   </div>
 
@@ -122,7 +139,16 @@ const config = { targets, prompt, deck, prompts: DRAW_PROMPTS };
   import { analyze } from '../lib/speak';
   import { load } from '../lib/notebook';
 
-  type Config = { targets: string[]; prompt: string; deck: { text: string; meaning: string }[]; prompts: string[] };
+  type Card = { text: string; meaning: string };
+  type Prep = { point: string; reason: string; example: string; point_again: string };
+  type DrawSet = { prompt: string; status: string; cards: Card[]; samples: Record<string, Prep> };
+  type Config = { targets: string[]; prompt: string; deck: Card[]; prompts: string[]; sets: DrawSet[] };
+  const PREP_STEPS: [keyof Prep, string, string, string][] = [
+    ['point', 'P', 'Point', 'Nêu quan điểm'],
+    ['reason', 'R', 'Reason', 'Đưa lý do'],
+    ['example', 'E', 'Example', 'Kể ví dụ'],
+    ['point_again', 'P', 'Point', 'Chốt lại quan điểm'],
+  ];
   const SECONDS = 60;
   const LAST_KEY = 'hr-speak-last';
 
@@ -167,7 +193,37 @@ const config = { targets, prompt, deck, prompts: DRAW_PROMPTS };
     const drawBox = $('[data-sr-draw]');
     modes.hidden = false;
 
+    const sampleBox = root.querySelector<HTMLDetailsElement>('[data-sr-sample]'); // only rendered when a prompt has samples
+    const marked = (t: string) => escapeHtml(t).replace(/\{\{(.+?)\}\}/g, '<mark class="sr__m sr__m--phrase">$1</mark>');
+
     function draw() {
+      const q = cfg.prompts[Math.floor(Math.random() * cfg.prompts.length)];
+      const set = (cfg.sets || []).find((d) => d.prompt === q);
+      let cards: Card[];
+      if (sampleBox) { sampleBox.hidden = true; sampleBox.open = false; }
+      if (set) {
+        // this prompt has its own 6 phrases: draw 3 of them and show the sample written for exactly those 3
+        const idx = shuffle([...set.cards.keys()]).slice(0, 3).sort((a, b) => a - b);
+        cards = idx.map((i) => set.cards[i]);
+        const sample = set.samples[idx.join('-')];
+        if (sample && sampleBox) {
+          $('[data-sr-sample-body]').innerHTML = PREP_STEPS.map(([k, letter, en, vi]) =>
+            `<li><p class="sr__prep-head"><span class="sr__prep-letter" aria-hidden="true">${letter}</span><span><strong lang="en">${en}</strong> · ${vi}</span></p><p class="sr__prep-text" lang="en">${marked(sample[k])}</p></li>`).join('');
+          $('[data-sr-sample-draft]').hidden = set.status !== 'draft';
+          sampleBox.hidden = false;
+        }
+      } else {
+        cards = drawFromDeck();
+      }
+      targets = cards.map((c) => c.text);
+      $('[data-sr-draw-q]').textContent = `Talk for 60 seconds: ${q}`;
+      $('[data-sr-cards]').innerHTML = cards
+        .map((c) => `<li><span class="sr__card-en" lang="en">${escapeHtml(c.text)}</span><span class="sr__card-vi">${escapeHtml(c.meaning)}</span></li>`)
+        .join('');
+      if (!review.hidden) refresh();
+    }
+
+    function drawFromDeck(): Card[] {
       // the reader's own saved phrases and words join the deck
       const saved = load().items.filter((i) => i.kind !== 'quote').map((i) => ({ text: i.title, meaning: i.meaning }));
       const seen = new Set<string>();
@@ -176,13 +232,7 @@ const config = { targets, prompt, deck, prompts: DRAW_PROMPTS };
         if (seen.has(k)) return false;
         seen.add(k); return true;
       });
-      const cards = shuffle(pool).slice(0, 3);
-      targets = cards.map((c) => c.text);
-      $('[data-sr-draw-q]').textContent = `Talk for 60 seconds: ${cfg.prompts[Math.floor(Math.random() * cfg.prompts.length)]}`;
-      $('[data-sr-cards]').innerHTML = cards
-        .map((c) => `<li><span class="sr__card-en" lang="en">${escapeHtml(c.text)}</span><span class="sr__card-vi">${escapeHtml(c.meaning)}</span></li>`)
-        .join('');
-      if (!review.hidden) refresh();
+      return shuffle(pool).slice(0, 3);
     }
     root.querySelectorAll<HTMLButtonElement>('[data-sr-mode]').forEach((b) => b.addEventListener('click', () => {
       mode = b.dataset.srMode as 'article' | 'draw';
@@ -466,6 +516,16 @@ const config = { targets, prompt, deck, prompts: DRAW_PROMPTS };
   .sr__cards :global(li) { background: var(--yellow); border: 1.5px solid var(--ink); padding: 8px 10px; display: grid; gap: 2px; }
   .sr__cards :global(.sr__card-en) { font-weight: 700; }
   .sr__cards :global(.sr__card-vi) { font-size: .875rem; color: var(--muted); }
+
+  .sr__sample { border-top: 1px solid rgba(31, 47, 92, .25); margin: 4px 0 8px; padding-top: 8px; }
+  .sr__sample summary { font-weight: 700; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+  .sr__sample-draft { display: inline-block; font-size: .8125rem; font-weight: 700; background: var(--pink); border: 1px solid var(--ink); padding: 2px 8px; margin: 0 0 8px; }
+  .sr .sr__prep { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .sr .sr__prep :global(li) { margin: 0; }
+  .sr__prep :global(.sr__prep-head) { display: flex; align-items: center; gap: 8px; margin: 0 0 2px; font-size: .9375rem; }
+  .sr__prep :global(.sr__prep-letter) { display: inline-grid; place-items: center; width: 26px; height: 26px; background: var(--ink); color: var(--white); font-weight: 700; flex: none; }
+  .sr__prep :global(.sr__prep-text) { margin: 0; line-height: 1.65; }
+  .sr__prep :global(.sr__m--phrase) { background: var(--marker); font-weight: 700; color: inherit; padding: 0 .1em; }
 
   .sr__step { color: var(--muted); font-size: .9375rem; text-align: center; max-width: 42ch; margin: 0 auto 14px; }
   .sr__step--small { margin-top: 14px; }
