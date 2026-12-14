@@ -20,6 +20,9 @@ const prep = [
   { letter: 'P', en: 'Point', vi: 'Chốt lại quan điểm', starter: '“So overall, …”', text: s.sample_prep?.point_again },
 ];
 const hasSample = !!s.sample_prep;
+// Sample videos are paused for the MVP (Uyên, 14/12/2026). The notice (copy C12 #5) stays in the code:
+// set this to true if videos come back. An article that has sample_video still shows its video.
+const SHOW_VIDEO_NOTICE = false;
 ---
 <section class="speak" id={id} aria-labelledby={`${id}-title`}>
   <Mascot pose="think" class="speak__mascot" />
@@ -36,6 +39,7 @@ const hasSample = !!s.sample_prep;
     )}
   </div>
 
+  {(s.sample_video || SHOW_VIDEO_NOTICE || (!hasSample && s.sample_script)) && (
   <div class="speak__sample">
     {s.sample_video ? (
       <video src={s.sample_video} controls preload="none" playsinline class="speak__video">
@@ -43,7 +47,7 @@ const hasSample = !!s.sample_prep;
       </video>
     ) : (
       <div class="speak__soon">
-        <p class="speak__soon-title">Video trả lời mẫu của Uyên đang được chuẩn bị.</p>
+        {SHOW_VIDEO_NOTICE && <p class="speak__soon-title">Video trả lời mẫu của Uyên đang được chuẩn bị.</p>}
         {!hasSample && s.sample_script && (
           <details class="speak__details">
             <summary>Đọc bài nói mẫu</summary>
@@ -53,6 +57,7 @@ const hasSample = !!s.sample_prep;
       </div>
     )}
   </div>
+  )}
 
   <details class="speak__details speak__prep">
     <summary>{hasSample ? 'Dàn ý PREP và bài mẫu' : 'Gợi ý dàn ý PREP'}</summary>
