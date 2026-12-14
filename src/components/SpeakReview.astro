@@ -4,7 +4,9 @@
 // "Rút thẻ" draws a random prompt + 3 phrases from all articles and the reader's Sổ tay.
 // No server: Chrome sends audio to Google for recognition, Safari to Apple. HotReads stores nothing
 // except the last word count, in this browser.
-// Browsers without speech recognition (Firefox, many in-app browsers) get the plain timer and can type.
+// D016 (14/12/2026): no typing mode. Everyone sees the mic flow. Only when the mic or speech recognition fails
+// does an error state offer "Thử lại" or speaking aloud with the plain 60-second timer (no transcript, no count).
+// The typing flow was removed; it is in git history (commit db437fe) if it is ever needed again.
 import Timer from './Timer.astro';
 import { getArticles } from '../lib/articles';
 import { DRAW_PROMPTS } from '../lib/speak-prompts';
@@ -33,18 +35,30 @@ const config = { targets, prompt, deck, prompts: DRAW_PROMPTS };
     <button type="button" class="sr__link" data-sr-redraw>🎲 Rút lại</button>
   </div>
 
-  <!-- Without speech recognition: the plain 60-second timer -->
-  <div class="sr__fallback" data-sr-fallback>
+  <!-- Speaking without a mic: only after the reader picks it from the error state. No transcript, no phrase count. -->
+  <!-- Working copy from the D016 brief, waiting for Copywriting Studio -->
+  <div class="sr__fallback" data-sr-fallback hidden>
+    <p class="sr__step">Bạn vẫn có thể luyện nói trong 60 giây và tự chấm, nhưng HotReads sẽ không chuyển lời nói thành văn bản hay đếm cụm từ.</p>
     <p class="sr__step">Bấm bắt đầu rồi nói to lên. Thu âm bằng điện thoại nếu bạn muốn nghe lại.</p>
     <Timer />
-    <p class="sr__step sr__step--small" data-sr-nosupport hidden>
-      Trình duyệt này chưa đổi giọng nói thành chữ được (thử Chrome hoặc Safari).
-      <button type="button" class="sr__link" data-sr-type>Gõ lại bài nói để máy đếm cụm giúp</button>
-    </p>
   </div>
 
-  <!-- With speech recognition -->
-  <div class="sr__mic" data-sr-micbox hidden>
+  <!-- Mic or speech recognition failed. Heading, description and the two actions are working copy (D016 brief). -->
+  <div class="sr__error" data-sr-error hidden>
+    <div role="alert" aria-atomic="true">
+      <p class="sr__error-title" data-sr-error-title></p>
+      <p class="sr__error-desc" data-sr-error-desc></p>
+      <p class="sr__error-hint" data-sr-error-hint></p>
+    </div>
+    <div class="sr__error-actions">
+      <button type="button" class="btn btn--primary" data-sr-retry>Thử lại</button>
+      <button type="button" class="btn btn--secondary" data-sr-nomic>Tiếp tục luyện nói không cần micro</button>
+    </div>
+    <button type="button" class="sr__link" data-sr-partial hidden>Xem lại phần đã nói</button>
+  </div>
+
+  <!-- The speaking flow (default) -->
+  <div class="sr__mic" data-sr-micbox>
     <p class="sr__step">Bấm vào “Bắt đầu nói” và thử chia sẻ suy nghĩ của bạn trong 60 giây nhé! Máy đổi lời bạn nói thành chữ để bạn xem lại.</p>
     <div class="sr__dial" data-sr-dial>
       <button type="button" class="sr__btn" data-sr-btn aria-pressed="false">
@@ -69,15 +83,13 @@ const config = { targets, prompt, deck, prompts: DRAW_PROMPTS };
     <p class="sr__live" lang="en" data-sr-live aria-live="polite"></p>
     <p class="sr__msg" data-sr-msg role="status"></p>
     <p class="sr__privacy">🔒 Trên Chrome, giọng nói được gửi qua Google để đổi thành chữ (Safari thì qua Apple). HotReads không nhận và không lưu bài nói của bạn.</p>
-    <button type="button" class="sr__link" data-sr-type>Không tiện nói? Gõ bài nói vào đây</button>
   </div>
 
   <!-- Review -->
   <div class="sr__review" data-sr-review hidden>
     <h3 class="sr__title">Xem lại bài nói</h3>
-    <!-- Two input modes, two hints (approved copy C12, 14/12/2026): one for a transcript from the mic, one for typing -->
-    <label class="sr__label" for="sr-text" data-sr-label-speech>Máy nghe chưa đúng chỗ nào thì bạn sửa lại cho khớp với những gì mình vừa nói nhé!</label>
-    <label class="sr__label" for="sr-text" data-sr-label-typed hidden>Bạn đọc lại một lượt xem đoạn này đã diễn đạt đúng ý mình chưa nhé!</label>
+    <!-- approved copy C12 #2. The typing hint (C12 #3) is no longer used: typing mode was removed by D016 -->
+    <label class="sr__label" for="sr-text">Máy nghe chưa đúng chỗ nào thì bạn sửa lại cho khớp với những gì mình vừa nói nhé!</label>
     <textarea id="sr-text" class="sr__text" rows="6" lang="en" data-sr-text spellcheck="false"></textarea>
     <p class="sr__preview" lang="en" data-sr-preview></p>
     <ul class="sr__stats">
@@ -215,30 +227,31 @@ const config = { targets, prompt, deck, prompts: DRAW_PROMPTS };
     }
     text.addEventListener('input', refresh);
 
-    // source: 'speech' = transcript from the mic, 'typed' = the reader types it.
-    // Typing keeps whatever is already in the box, so switching modes never wipes text.
-    let cancelRecording = () => {};
-    function openReview(content: string, source: 'speech' | 'typed') {
+    const errorBox = $('[data-sr-error]');
+    const partialBtn = $<HTMLButtonElement>('[data-sr-partial]');
+    const show = (box: 'mic' | 'error' | 'fallback' | 'review') => {
+      micbox.hidden = box !== 'mic';
+      errorBox.hidden = box !== 'error';
+      fallback.hidden = box !== 'fallback';
+      review.hidden = box !== 'review';
+    };
+    const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth') as ScrollBehavior;
+
+    function openReview(content: string) {
       cancelRecording();
-      micbox.hidden = true;
-      fallback.hidden = true;
-      review.hidden = false;
-      review.dataset.source = source;
-      $('[data-sr-label-speech]').hidden = source !== 'speech';
-      $('[data-sr-label-typed]').hidden = source !== 'typed';
-      if (source === 'speech') text.value = content;
+      show('review');
+      text.value = content;
       refresh();
-      review.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-      if (source === 'typed') text.focus();
+      review.scrollIntoView({ block: 'start', behavior: smooth() });
     }
-    root.querySelectorAll('[data-sr-type]').forEach((b) => b.addEventListener('click', () => openReview('', 'typed')));
 
     $('[data-sr-again]').addEventListener('click', () => {
       // the count just shown becomes "last time"
       try { prevWords = JSON.parse(localStorage.getItem(LAST_KEY) || 'null')?.words ?? prevWords; } catch {}
-      review.hidden = true;
-      if (SR) { micbox.hidden = false; resetDial(); } else fallback.hidden = false;
-      (SR ? btn : fallback).scrollIntoView({ block: 'center' });
+      clearTake();
+      show('mic');
+      resetDial();
+      btn.scrollIntoView({ block: 'center' });
     });
 
     $('[data-sr-copy]').addEventListener('click', async () => {
@@ -254,39 +267,98 @@ const config = { targets, prompt, deck, prompts: DRAW_PROMPTS };
         : 'Máy này không cho copy tự động. Bạn bôi đen ô chữ phía trên rồi copy tay nhé.';
     });
 
-    if (!SR) {
-      root.querySelector<HTMLElement>('[data-sr-nosupport]')!.hidden = false;
-      return;
-    }
-
-    // ---- Recording
-    micbox.hidden = false;
-    fallback.hidden = true;
+    // ---- Recording. Nothing touches the mic until the reader presses "Bắt đầu nói".
     let rec: any = null;
     let recording = false;
     let finalText = '';
     let interim = '';
     let endAt = 0;
+    let leftMs = SECONDS * 1000; // time left in this take; kept when an error pauses it
     let raf = 0;
+    let take = 0; // bumps on every start, so late events from an old recognizer are ignored
 
-    // Picking "Gõ bài nói" mid-recording stops the mic, so the transcript can't overwrite what is typed
-    cancelRecording = () => {
-      if (!recording) return;
+    const said = () => (finalText + ' ' + interim).trim();
+    function clearTake() { finalText = ''; interim = ''; leftMs = SECONDS * 1000; }
+
+    // Stops the mic and the timer without touching what was heard
+    function cancelRecording() {
+      take++;
+      if (!recording && !rec) return;
       recording = false;
       cancelAnimationFrame(raf);
-      try { rec?.abort(); } catch {}
+      const r = rec; rec = null;
+      try { r?.abort(); } catch {}
       root.classList.remove('is-recording');
-    };
+    }
 
     function resetDial() {
-      timeEl.textContent = String(SECONDS);
-      bar.style.transform = 'scaleX(1)';
-      live.textContent = '';
+      timeEl.textContent = String(Math.ceil(leftMs / 1000));
+      bar.style.transform = `scaleX(${leftMs / (SECONDS * 1000)})`;
+      live.textContent = said();
       msg.textContent = '';
       btnLabel.textContent = 'Bắt đầu nói';
       btn.setAttribute('aria-pressed', 'false');
+      btn.disabled = false;
       root.classList.remove('is-recording');
     }
+
+    // ---- Error state. Kinds come from the browser where it says why.
+    type ErrKind = 'unsupported' | 'denied' | 'no-mic' | 'network' | 'init' | 'other';
+    const HINTS: Record<ErrKind, string> = {
+      // reused from the copy that was on the site before D016; the empty ones need copy from Copywriting Studio
+      unsupported: 'Trình duyệt này chưa đổi giọng nói thành chữ được (thử Chrome hoặc Safari).',
+      denied: 'Bấm biểu tượng ổ khoá cạnh địa chỉ web để bật lại.',
+      'no-mic': '',
+      network: 'Không kết nối được dịch vụ đổi giọng nói thành chữ.',
+      init: '',
+      other: '',
+    };
+    const kindOf = (code: string): ErrKind =>
+      code === 'not-allowed' ? 'denied'
+      : code === 'audio-capture' ? 'no-mic'
+      : code === 'network' || code === 'service-not-allowed' || code === 'language-not-supported' ? 'network'
+      : 'other';
+
+    function showError(kind: ErrKind) {
+      if (recording || rec) {
+        // freeze the timer where it stopped; keep the words heard so far
+        leftMs = Math.max(0, endAt - performance.now());
+        cancelRecording();
+      }
+      root.dataset.srError = kind;
+      show('error');
+      partialBtn.hidden = !said();
+      btn.disabled = false;
+      // filled after the box is visible, so screen readers announce it
+      const set = () => {
+        $('[data-sr-error-title]').textContent = 'Không thể sử dụng micro';
+        $('[data-sr-error-desc]').textContent = 'HotReads chưa kết nối được với micro của bạn. Thử kiểm tra quyền truy cập micro nhé!';
+        $('[data-sr-error-hint]').textContent = HINTS[kind];
+      };
+      ['[data-sr-error-title]', '[data-sr-error-desc]', '[data-sr-error-hint]'].forEach((s) => ($(s).textContent = ''));
+      requestAnimationFrame(set);
+      $('[data-sr-retry]').focus({ preventScroll: true });
+      errorBox.scrollIntoView({ block: 'center', behavior: smooth() });
+    }
+
+    $('[data-sr-retry]').addEventListener('click', () => {
+      if (recording) return; // a double click must not start a second mic or timer
+      delete root.dataset.srError;
+      show('mic');
+      resetDial();
+      btn.focus({ preventScroll: true });
+      // a take that ran out while paused goes straight to review instead of starting a new one silently
+      if (leftMs < 1000) { if (said()) { openReview(said()); return; } clearTake(); }
+      start(); // continues the same take: same words, the time that was left
+    });
+
+    $('[data-sr-nomic]').addEventListener('click', () => {
+      delete root.dataset.srError;
+      show('fallback');
+      fallback.querySelector<HTMLElement>('[data-toggle]')?.focus({ preventScroll: true });
+    });
+
+    partialBtn.addEventListener('click', () => { delete root.dataset.srError; openReview(said()); });
 
     function tick() {
       const left = Math.max(0, endAt - performance.now());
@@ -296,47 +368,47 @@ const config = { targets, prompt, deck, prompts: DRAW_PROMPTS };
       raf = requestAnimationFrame(tick);
     }
 
-    function startRec() {
-      rec = new SR();
-      rec.lang = 'en-US';
-      rec.continuous = true;
-      rec.interimResults = true;
-      rec.onresult = (e: any) => {
+    function startRec(me: number) {
+      const r = new SR();
+      rec = r;
+      r.lang = 'en-US';
+      r.continuous = true;
+      r.interimResults = true;
+      r.onresult = (e: any) => {
+        if (me !== take) return;
         interim = '';
         for (let i = e.resultIndex; i < e.results.length; i++) {
           const t = e.results[i][0].transcript;
           if (e.results[i].isFinal) finalText += (finalText && !finalText.endsWith(' ') ? ' ' : '') + t.trim();
           else interim += t;
         }
-        live.textContent = (finalText + ' ' + interim).trim();
+        live.textContent = said();
       };
-      rec.onerror = (e: any) => {
-        if (e.error === 'no-speech' || e.error === 'aborted') return;
-        recording = false;
-        cancelAnimationFrame(raf);
-        root.classList.remove('is-recording');
-        btnLabel.textContent = 'Bắt đầu nói';
-        btn.setAttribute('aria-pressed', 'false');
-        live.textContent = '';
-        msg.textContent = e.error === 'not-allowed' || e.error === 'service-not-allowed'
-          ? 'Bạn chưa cho web dùng micro. Bấm biểu tượng ổ khoá cạnh địa chỉ web để bật lại, hoặc gõ bài nói vào ô bên dưới.'
-          : 'Không kết nối được dịch vụ đổi giọng nói thành chữ. Bạn gõ lại bài nói để máy đếm giúp nhé.';
+      r.onerror = (e: any) => {
+        if (me !== take || e.error === 'no-speech' || e.error === 'aborted') return;
+        // interim words would be lost with the recognizer: keep them as heard
+        if (interim.trim()) { finalText = said(); interim = ''; }
+        showError(kindOf(e.error));
       };
       // Chrome stops listening after a pause: start again while time is left
-      rec.onend = () => { if (recording) { try { rec.start(); } catch {} } };
-      rec.start();
+      r.onend = () => { if (me === take && recording) { try { r.start(); } catch { showError('init'); } } };
+      r.start();
     }
 
     function start() {
-      finalText = ''; interim = '';
+      if (recording) return; // one take, one timer, one mic at a time
+      if (!SR) { showError('unsupported'); return; }
+      cancelRecording();
+      const me = take;
       resetDial();
       recording = true;
       root.classList.add('is-recording');
       btnLabel.textContent = 'Dừng lại';
       btn.setAttribute('aria-pressed', 'true');
-      live.textContent = 'Đang nghe…';
-      try { startRec(); } catch { msg.textContent = 'Không mở được micro.'; recording = false; return; }
-      endAt = performance.now() + SECONDS * 1000;
+      if (!said()) live.textContent = 'Đang nghe…';
+      try { startRec(me); } catch { recording = false; rec = null; resetDial(); showError('init'); return; }
+      cancelAnimationFrame(raf);
+      endAt = performance.now() + leftMs;
       raf = requestAnimationFrame(tick);
     }
 
@@ -344,19 +416,23 @@ const config = { targets, prompt, deck, prompts: DRAW_PROMPTS };
       if (!recording) return;
       recording = false;
       cancelAnimationFrame(raf);
+      const me = take;
+      btn.disabled = true; // no new take during the short wait below
       try { rec?.stop(); } catch {}
       // give the recognizer a moment to deliver its last words
       setTimeout(() => {
-        // the reader switched to typing in the meantime: keep what they typed
-        if (!review.hidden && review.dataset.source === 'typed') return;
-        const said = (finalText + ' ' + interim).trim();
+        if (me !== take) return; // an error happened meanwhile
+        rec = null;
+        btn.disabled = false;
         root.classList.remove('is-recording');
-        if (!said) {
+        const words = said();
+        clearTake();
+        if (!words) {
           resetDial();
           msg.textContent = 'Máy chưa nghe được gì. Thử nói to và gần micro hơn nhé.';
           return;
         }
-        openReview(said, 'speech');
+        openReview(words);
       }, 700);
     }
 
@@ -421,6 +497,16 @@ const config = { targets, prompt, deck, prompts: DRAW_PROMPTS };
   .sr__msg { font-weight: 600; margin: 6px 0; }
   .sr__msg:empty { display: none; }
   .sr__privacy { font-size: .8125rem; color: var(--muted); max-width: 52ch; margin: 8px auto 2px; }
+
+  .sr__error { text-align: center; border: 1.5px solid var(--ink); background: var(--cream); padding: 18px 16px; margin-bottom: 8px; }
+  .sr__error-title { font-weight: 700; font-size: 1.125rem; margin: 0 0 6px; }
+  .sr__error-desc { margin: 0 auto 6px; max-width: 46ch; }
+  .sr__error-hint { color: var(--muted); font-size: .9375rem; margin: 0 auto; max-width: 46ch; }
+  .sr__error-hint:empty { display: none; }
+  .sr__error-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; }
+  .sr__error .sr__link { margin-top: 8px; }
+  .sr__error-actions .btn { white-space: normal; max-width: 100%; text-align: center; }
+  .sr__btn:disabled { cursor: default; }
 
   .sr__review { border-top: 1px solid var(--line); padding-top: 18px; }
   .sr__title { font-size: 1.35rem; margin: 0 0 8px; }
