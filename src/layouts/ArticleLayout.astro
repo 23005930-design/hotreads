@@ -254,6 +254,7 @@ const coverSrcset = /images\.unsplash\.com/.test(d.cover.src) && /[?&]w=\d+/.tes
   }
   @media (min-width: 768px) { .article-body { font-size: 20px; } }
   .article-body :global(p) { margin: 0 0 1.15em; }
+  .article-body > :global(p:last-child) { margin-bottom: 0; }
   .article-body :global(a) { text-decoration-color: var(--pink); text-decoration-thickness: 2px; text-underline-offset: 3px; }
   .article-body :global(.article-figure) { margin: 28px 0; }
   .article-body :global(.article-figure img) { max-height: 520px; width: auto; margin: 0 auto; border: 1px solid var(--ink); }
