@@ -17,9 +17,9 @@ const demoArticle = articles.find((a) => a.data.slug === SITE.heroArticle) ?? la
 const SHOW_PAIN_POINT = false;
 
 const STEPS = [
-  { n: 1, title: 'Đọc và khám phá', text: 'Đọc về những chuyện gần gũi từ nhiều góc nhìn. Chạm vào cụm từ được tô màu để xem nghĩa.' },
-  { n: 2, title: 'Học cụm từ', text: 'Mỗi bài có 5 cụm từ hữu ích để bạn thử dùng trong những cuộc trò chuyện của mình.' },
-  { n: 3, title: 'Thử nói trong 60 giây', text: 'Trả lời một câu hỏi trong 60 giây, tự chấm theo 4 tiêu chí hoặc gửi Uyên góp ý.' },
+  { n: 1, title: 'Đọc và khám phá', text: 'Đọc về những chuyện gần gũi từ nhiều góc nhìn. Chạm vào từ hoặc cụm từ được đánh dấu để xem nghĩa.' },
+  { n: 2, title: 'Khám phá cách diễn đạt', text: 'Học những cụm từ hữu ích trong ngữ cảnh bài đọc và thử dùng chúng trong những cuộc trò chuyện của mình.' },
+  { n: 3, title: 'Thử nói trong 60 giây', text: 'Khi muốn luyện nói, thử chia sẻ quan điểm của mình trong 60 giây rồi tự đánh giá theo 4 tiêu chí.' },
 ];
 ---
 <BaseLayout
@@ -55,7 +55,7 @@ const STEPS = [
 
   <!-- 2. Học theo 3 bước -->
   <section class="wrap section steps" aria-labelledby="steps-title">
-    <h2 id="steps-title" class="section-title">Học cùng HotReads qua 3 bước</h2>
+    <h2 id="steps-title" class="section-title">Đọc, khám phá và thực hành cùng HotReads</h2>
     <ol class="steps__list">
       {STEPS.map((s) => (
         <li class="step">

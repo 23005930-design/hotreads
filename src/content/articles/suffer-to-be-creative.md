@@ -6,7 +6,7 @@ subtitle_vi: "Muốn sáng tác hay, có nhất thiết phải đau khổ?"
 level: B2+
 read_minutes: 3
 date: 2026-11-26
-outcome_vi: "kể về một lần bạn tự nghĩ ra cách giải quyết một chuyện nhỏ, và nói vì sao sáng tạo không cần đau khổ."
+outcome_vi: "Kể về một lần bạn nghĩ ra cách giải quyết một vấn đề thường ngày và chia sẻ quan điểm về sự sáng tạo."
 cover:
   src: "https://images.unsplash.com/photo-1590796351790-0878afe48943?w=1600&q=75&auto=format&fit=crop"
   alt: "Bàn tay đang viết vào sổ, cạnh cây đàn guitar và một ly nước"
@@ -28,7 +28,7 @@ phrases:
   - key: bring-out-the-best
     phrase: "bring out the best in someone"
     base: "bring out the best in someone"
-    form: "brings out the best in · hiện tại đơn"
+    form: "bring out the best in + someone"
     meaning_vi: "phát huy, khơi dậy những phẩm chất tốt nhất ở một người"
     example_en: "My best friend brings out the best in me, especially when I'm doubting myself."
     example_vi: "Bạn thân giúp mình phát huy những mặt tốt nhất của bản thân, nhất là lúc mình thiếu tự tin."
@@ -39,7 +39,7 @@ phrases:
   - key: just-because
     phrase: "Just because A doesn't mean B"
     base: "Just because A doesn't mean B"
-    form: "Just because … doesn't mean · hiện tại đơn"
+    form: "Just because + mệnh đề + doesn't mean (that) + mệnh đề"
     meaning_vi: "chỉ vì A xảy ra không có nghĩa B đúng"
     example_en: "Just because your boyfriend doesn't post you on Instagram doesn't mean he's hiding you."
     example_vi: "Không phải cứ bạn trai không đăng ảnh bạn lên Instagram là anh ấy đang giấu chuyện hai người yêu nhau."
@@ -50,7 +50,7 @@ phrases:
   - key: what-i-find-interesting
     phrase: "What I find particularly interesting about X is Y"
     base: "What I find particularly interesting about X is Y"
-    form: "What I find particularly interesting about … is · hiện tại đơn"
+    form: "What I find particularly interesting about + danh từ/V-ing + is + phần giải thích"
     meaning_vi: "điều mình thấy đặc biệt thú vị ở X là Y"
     example_en: "What I find particularly interesting about dating apps is how quickly people judge each other."
     example_vi: "Điều mình thấy đặc biệt thú vị về ứng dụng hẹn hò là cách mọi người đánh giá nhau nhanh đến mức nào."
@@ -61,7 +61,7 @@ phrases:
   - key: come-up-with
     phrase: "come up with something"
     base: "come up with something"
-    form: "came up with · quá khứ đơn"
+    form: "come up with + danh từ"
     meaning_vi: "nghĩ ra ý tưởng, giải pháp, kế hoạch"
     example_en: "I had to come up with an excuse for why I hadn't started my assignment."
     example_vi: "Mình phải nghĩ ra một lý do để giải thích vì sao vẫn chưa bắt đầu làm bài tập."
@@ -72,7 +72,7 @@ phrases:
   - key: hadnt-occurred
     phrase: "It hadn't occurred to me that…"
     base: "It hadn't occurred to me that…"
-    form: "hadn't occurred · quá khứ hoàn thành"
+    form: "It hadn't occurred to + người + that + mệnh đề"
     meaning_vi: "trước đó, mình chưa từng nghĩ rằng…"
     example_en: "It hadn't occurred to me that my parents might be just as confused about adulthood as I am."
     example_vi: "Trước đó mình chưa từng nghĩ bố mẹ cũng có thể bối rối về cuộc sống trưởng thành chẳng kém gì mình."
@@ -86,56 +86,59 @@ words:
   - key: heartbreak
     word: "heartbreak"
     kind: word
-    pos: "noun"
+    pos: "Danh từ"
     meaning_vi: "nỗi đau khi tình yêu tan vỡ; nỗi đau buồn sâu sắc"
     example_en: "My Spotify Wrapped was basically a record of my heartbreak."
     example_vi: "Spotify Wrapped của mình chẳng khác gì nhật ký thất tình."
   - key: tortured-artist
     word: "tortured artist"
     kind: phrase
-    pos: "noun phrase"
+    pos: "Cụm danh từ"
     meaning_vi: "hình tượng người nghệ sĩ có đời sống nhiều đau khổ, thường được cho là có liên quan đến tài năng sáng tạo"
     example_en: "My friend says every great breakup album needs a tortured artist behind it."
     example_vi: "Bạn mình bảo album thất tình nào hay cũng phải có một nghệ sĩ từng đau khổ đứng sau."
   - key: prerequisite
     word: "prerequisite"
     kind: word
-    pos: "noun, formal"
+    pos: "Danh từ"
     meaning_vi: "điều kiện tiên quyết, điều cần có trước khi đạt một mục tiêu"
     example_en: "Apparently, having five years of experience is a prerequisite for an entry-level job these days."
     example_vi: "Hóa ra thời nay muốn xin việc ở vị trí mới vào nghề cũng phải có năm năm kinh nghiệm."
   - key: stereotype
     word: "stereotype"
     kind: word
-    pos: "noun"
+    pos: "Danh từ"
+    level: C1
     meaning_vi: "quan niệm rập khuôn về một nhóm hoặc kiểu người"
     example_en: "My dad still believes in the stereotype that arts students will end up unemployed."
     example_vi: "Bố mình vẫn tin vào định kiến rằng học ngành nghệ thuật rồi sẽ thất nghiệp."
   - key: flaw
     word: "flaw"
     kind: word
-    pos: "noun, text: flaws"
+    pos: "Danh từ"
+    level: C1
     meaning_vi: "lỗ hổng, thiếu sót, điểm yếu"
     example_en: "The only flaw in our group project was that nobody wanted to be the group leader."
     example_vi: "Điểm bất ổn duy nhất của bài tập nhóm là chẳng ai muốn làm nhóm trưởng."
   - key: psychiatric
     word: "psychiatric"
     kind: word
-    pos: "adjective, specialist"
+    pos: "Tính từ"
+    level: C1
     meaning_vi: "thuộc lĩnh vực tâm thần học, liên quan đến rối loạn tâm thần và chẩn đoán, điều trị. psychiatric thường mang sắc thái y khoa, lâm sàng; psychological rộng hơn, liên quan đến tâm lý, suy nghĩ và cảm xúc."
     example_en: "The hospital provides psychiatric care."
     example_vi: "Bệnh viện cung cấp dịch vụ chăm sóc sức khỏe tâm thần."
   - key: bipolar-disorder
     word: "bipolar disorder"
     kind: phrase
-    pos: "noun, specialist"
+    pos: "Danh từ"
     meaning_vi: "rối loạn lưỡng cực, rối loạn khí sắc đặc trưng bởi giai đoạn hưng cảm hoặc hưng cảm nhẹ; cũng có thể có giai đoạn trầm cảm"
     example_en: "Bipolar disorder involves more than ordinary mood changes."
     example_vi: "Rối loạn lưỡng cực không đơn thuần là những thay đổi tâm trạng thông thường."
   - key: diagnosis
     word: "diagnosis"
     kind: word
-    pos: "noun, text: diagnoses (plural)"
+    pos: "Danh từ"
     meaning_vi: "sự chẩn đoán hoặc kết luận chẩn đoán bệnh"
     example_en: "A diagnosis can help someone understand their symptoms and get appropriate support."
     example_vi: "Kết quả chẩn đoán có thể giúp một người hiểu các triệu chứng của mình và nhận được sự hỗ trợ phù hợp."
@@ -143,13 +146,13 @@ words:
 teaser: "I had my own little moment of creativity when I {{came up with|come-up-with}} a way to put my hair up in a bun using a pen because I couldn't find a hair tie. {{It hadn't occurred to me that|hadnt-occurred}} something like that could count as creativity."
 speaking:
   prompt: "Talk for 60 seconds: Tell us about a time you came up with a small fix for an everyday problem."
-  try_using: ["come up with sth", "I'm not really the ___ type", "Just because A doesn't mean B"]
-  sample_script: "I used to say I'm not really the creative type. Then one day I had no hair tie, so I came up with a way to put my hair up using a pen. Sounds silly, right? But a psychologist would call that mini-c creativity: an idea that's new to you. Just because it isn't art doesn't mean it isn't creative. So I don't think you need to suffer to be creative. You just need to notice small problems and try something. Creativity is less a gift and more a habit."
+  try_using: ["come up with something", "It hadn't occurred to me that…", "Just because A doesn't mean B"]
+  sample_script: "I think finding a simple solution to an everyday problem can be a creative act in itself. Just because an idea doesn't lead to a work of art doesn't mean it isn't creative. Sometimes, all you need is a new way of using something you already have. For example, one day I couldn't find a hair tie, so I came up with a way to put my hair up using a pen. It worked, and I could use the same trick again whenever I needed to. It hadn't occurred to me that something so simple could count as creativity. Now I can see why small, practical ideas are worth paying attention to."
   sample_prep:
-    point: "I used to say {{I'm not really the creative type}}, but I've changed my mind: small everyday fixes count as creativity too."
-    reason: "That's because, for psychologists, being creative just means having an idea that's new to you. {{Just because}} it isn't art {{doesn't mean}} it isn't creative."
-    example: "For example, one day I had no hair tie, so I {{came up with}} a way to put my hair up using a pen. Sounds silly, right? But it fixed my problem in ten seconds."
-    point_again: "So overall, I don't think you need to suffer to be creative. You just need to notice small problems and try something."
+    point: "I think finding a simple solution to an everyday problem can be a creative act in itself."
+    reason: "{{Just because}} an idea doesn't lead to a work of art {{doesn't mean}} it isn't creative. Sometimes, all you need is a new way of using something you already have."
+    example: "For example, one day I couldn't find a hair tie, so I {{came up with}} a way to put my hair up using a pen. It worked, and I could use the same trick again whenever I needed to."
+    point_again: "{{It hadn't occurred to me that}} something so simple could count as creativity. Now I can see why small, practical ideas are worth paying attention to."
   sample_video: null
 # A2 learning layer (D026; Thinking prompts and hint match Handbook §20.5, D037). Not approved for public yet:
 # with approved: false it shows only on localhost.

@@ -63,7 +63,7 @@ const config = { targets, prompt, deck, prompts, sets };
   <!-- Speaking without a mic: only after the reader picks it from the error state. No transcript, no phrase count. -->
   <!-- Working copy from the D016 brief, waiting for Copywriting Studio -->
   <div class="sr__fallback" data-sr-fallback hidden>
-    <p class="sr__step">Bạn vẫn có thể luyện nói trong 60 giây và tự chấm, nhưng HotReads sẽ không chuyển lời nói thành văn bản hay đếm cụm từ.</p>
+    <p class="sr__step">Luyện nói với đồng hồ 60 giây. Ở chế độ này, lời nói không được chuyển thành chữ và số cụm từ đã dùng không được đếm.</p>
     <p class="sr__step">Thử nói thành tiếng trong 60 giây nhé! Bấm Bắt đầu khi đã sẵn sàng.</p>
     <Timer />
     <!-- Working copy (A2 / D026): the way back to the mic after choosing the timer -->
@@ -380,21 +380,17 @@ const config = { targets, prompt, deck, prompts, sets };
 
     // ---- Error state. Kinds come from the browser where it says why.
     type ErrKind = 'unsupported' | 'denied' | 'no-mic' | 'network' | 'no-speech' | 'init' | 'other';
-    // Approved C14 (14/12/2026). A kind listed here shows only this line, in place of the working-copy title and description.
-    const APPROVED: Partial<Record<ErrKind, string>> = {
-      denied: 'HotReads chưa có quyền dùng micro. Bật quyền micro trong cài đặt trình duyệt rồi thử lại nhé!',
-      network: 'Bỏng chưa kết nối được dịch vụ nhận dạng giọng nói. Thử lại nhé!',
-      'no-speech': 'Bỏng chưa nghe được gì 😭 Thử nói to hơn hoặc lại gần mic hơn nhé!',
-    };
-    const HINTS: Record<ErrKind, string> = {
-      // reused from the copy that was on the site before D016; the empty ones need copy from Copywriting Studio
-      unsupported: 'Trình duyệt này chưa đổi giọng nói thành chữ được (thử Chrome hoặc Safari).',
-      denied: '',
-      'no-mic': '',
-      network: '',
-      'no-speech': '',
-      init: '',
-      other: '',
+    // Approved copy: C14 (14/12/2026) for denied; C16 RECOVERY D04–D10 (approved D039, 16/12/2026) for the rest.
+    // network / no-speech use the C16 versions without Bỏng's name, because the error box has no Bỏng image (D036).
+    // A kind with an empty title shows its one line only.
+    const COPY: Record<ErrKind, { title: string; desc: string }> = {
+      denied: { title: '', desc: 'HotReads chưa có quyền dùng micro. Bật quyền micro trong cài đặt trình duyệt rồi thử lại nhé!' },
+      network: { title: '', desc: 'Chưa kết nối được dịch vụ nhận dạng giọng nói. Thử lại nhé!' },
+      'no-speech': { title: '', desc: 'Chưa nghe được gì 😭 Thử nói to hơn hoặc lại gần mic hơn nhé!' },
+      unsupported: { title: 'Trình duyệt chưa hỗ trợ nhận dạng giọng nói.', desc: 'Thử mở HotReads bằng một trình duyệt khác hoặc tiếp tục luyện nói không cần micro.' },
+      'no-mic': { title: 'Chưa tìm thấy micro.', desc: 'Kiểm tra micro đã được kết nối rồi thử lại nhé!' },
+      init: { title: 'Chưa bật được micro.', desc: 'Thử lại nhé!' },
+      other: { title: 'Chưa thể bắt đầu hoặc tiếp tục nhận dạng giọng nói.', desc: 'Thử lại hoặc tiếp tục luyện nói không cần micro nhé!' },
     };
     const kindOf = (code: string): ErrKind =>
       code === 'not-allowed' ? 'denied'
@@ -414,10 +410,10 @@ const config = { targets, prompt, deck, prompts, sets };
       btn.disabled = false;
       // filled after the box is visible, so screen readers announce it
       const set = () => {
-        const approved = APPROVED[kind];
-        $('[data-sr-error-title]').textContent = approved ? '' : 'Không thể sử dụng micro';
-        $('[data-sr-error-desc]').textContent = approved ?? 'HotReads chưa kết nối được với micro của bạn. Thử kiểm tra quyền truy cập micro nhé!';
-        $('[data-sr-error-hint]').textContent = approved ? '' : HINTS[kind];
+        const c = COPY[kind];
+        $('[data-sr-error-title]').textContent = c.title;
+        $('[data-sr-error-desc]').textContent = c.desc;
+        $('[data-sr-error-hint]').textContent = '';
       };
       ['[data-sr-error-title]', '[data-sr-error-desc]', '[data-sr-error-hint]'].forEach((s) => ($(s).textContent = ''));
       requestAnimationFrame(set);

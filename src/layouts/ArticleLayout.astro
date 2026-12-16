@@ -59,7 +59,7 @@ const coverSrcset = /images\.unsplash\.com/.test(d.cover.src) && /[?&]w=\d+/.tes
             <button type="button" aria-pressed="true" data-mode-btn="read"><span aria-hidden="true">▤</span> Read</button>
             <button type="button" aria-pressed="false" data-mode-btn="learn"><span aria-hidden="true">✧</span> Learn</button>
           </div>
-          <p class="mode-switch__micro" data-mode-micro>Đọc và khám phá góc nhìn mới. · Learn: phát triển ý và diễn đạt.</p>
+          <p class="mode-switch__micro" data-mode-micro>Đọc và khám phá những góc nhìn mới.</p>
         </div>
       )}
       <div class="outcome" data-learn-only={learn ? '' : undefined} hidden={!!learn}>
@@ -89,7 +89,7 @@ const coverSrcset = /images\.unsplash\.com/.test(d.cover.src) && /[?&]w=\d+/.tes
       {learn ? (
         <>
           <div class="learn-invite" data-learn-invite>
-            <p class="learn-invite__q">Muốn thử phát triển suy nghĩ của mình và diễn đạt bằng tiếng Anh?</p>
+            <p class="learn-invite__q">Muốn tìm hiểu sâu hơn và thử diễn đạt suy nghĩ của mình bằng tiếng Anh?</p>
             <button type="button" class="btn btn--primary" data-learn-open>Học cùng bài viết này →</button>
           </div>
           <LearnLayer learn={learn} phraseCount={d.phrases.length}>

@@ -13,32 +13,32 @@ const tr = learn.transfer;
 // Older transfer data (question + hint only) keeps the previous box.
 const trFinal = !!(tr && tr.cta && tr.invite);
 const steps = [
-  { id: 'learn-thinking', label: 'Thinking' },
-  { id: 'learn-language', label: 'Language' },
-  { id: 'learn-express', label: 'Express' },
-  ...(learn.transfer ? [{ id: 'learn-transfer', label: 'Take It Further' }] : []),
+  { id: 'learn-thinking', label: 'Khám phá góc nhìn', en: false },
+  { id: 'learn-language', label: 'Cách diễn đạt', en: false },
+  { id: 'learn-express', label: 'Chia sẻ quan điểm', en: false },
+  ...(learn.transfer ? [{ id: 'learn-transfer', label: 'New topic. Same thinking skill.', en: true }] : []),
 ];
 ---
 <div class="learn" id="hoc-cung-bai" data-learn hidden>
   <div class="learn__head" tabindex="-1" data-learn-head>
     <p class="learn__eyebrow">
-      Learning Toolkit
+      Học cùng bài viết này
       {!learn.approved && <span class="learn__draft">Nội dung mới · chưa duyệt public</span>}
     </p>
-    <h2 class="learn__title section-title" lang="en">Explore your own ideas.</h2>
+    <h2 class="learn__title section-title">Khám phá thêm góc nhìn, tìm cách diễn đạt và thử chia sẻ suy nghĩ của mình.</h2>
     <p>{learn.outcome_vi}</p>
     <nav class="learn__jumps" aria-label="Các phần học">
-      {steps.map((s) => <a href={`#${s.id}`} data-learn-jump lang="en">{s.label}</a>)}
+      {steps.map((s) => <a href={`#${s.id}`} data-learn-jump lang={s.en ? 'en' : undefined}>{s.label}</a>)}
     </nav>
     <button type="button" class="learn__link" data-learn-reread>↑ Xem lại bài đọc</button>
   </div>
 
   <section class="learn__step" id="learn-thinking" aria-labelledby="learn-thinking-title">
     <p class="learn__eyebrow">01</p>
-    <h2 id="learn-thinking-title" class="learn__h section-title" lang="en">Thinking Toolkit</h2>
+    <h2 id="learn-thinking-title" class="learn__h section-title">Khám phá góc nhìn</h2>
     <p class="learn__q" lang="en">{t.question}</p>
     <p class="learn__vi">{t.question_vi}</p>
-    <p>Thử tự nghĩ 30–45 giây và chọn một ý.</p>
+    <p>Thử nghĩ về câu hỏi và chọn một ý bạn muốn khám phá thêm.</p>
     {t.prompts.length > 0 && (
       <ol class="learn__prompts">
         {t.prompts.map((p) => (
@@ -47,37 +47,36 @@ const steps = [
       </ol>
     )}
     <details class="learn__hint">
-      <summary>Gợi ý nếu cần</summary>
+      <summary>Xem gợi ý nếu cần</summary>
       <p lang="en">{t.hint_en}</p>
       <p>{t.hint_vi}</p>
       {t.hint_more_vi && (
         <details class="learn__hint learn__hint--more">
-          <summary>Vẫn bí?</summary>
+          <summary>Chưa biết bắt đầu từ đâu?</summary>
           <p>{t.hint_more_vi}</p>
         </details>
       )}
-      <button type="button" class="learn__link" data-learn-reread>Đọc lại bài để tìm thêm chất liệu</button>
+      <button type="button" class="learn__link" data-learn-reread>Đọc lại bài để tìm thêm ý tưởng</button>
     </details>
   </section>
 
   <section class="learn__step" id="learn-language" aria-labelledby="learn-language-title">
     <p class="learn__eyebrow">02</p>
-    <h2 id="learn-language-title" class="learn__h section-title" lang="en">Language Toolkit</h2>
-    <p>Chọn 1–2 cụm phù hợp với ý của bạn, không cần dùng cả {phraseCount}.</p>
+    <h2 id="learn-language-title" class="learn__h section-title">Cách diễn đạt</h2>
+    <p>Chọn 1–2 cụm phù hợp với ý bạn muốn diễn đạt.</p>
     <slot name="language" />
   </section>
 
   <section class="learn__step" id="learn-express" aria-labelledby="learn-express-title">
     <p class="learn__eyebrow">03</p>
-    <h2 id="learn-express-title" class="learn__h section-title" lang="en">Express Your Opinion</h2>
+    <h2 id="learn-express-title" class="learn__h section-title">Chia sẻ quan điểm</h2>
     <slot name="express" />
   </section>
 
   {tr && trFinal && (
     <section class="learn__step" id="learn-transfer" aria-labelledby="learn-transfer-title">
       <p class="learn__eyebrow">04 · Tùy chọn</p>
-      <h2 id="learn-transfer-title" class="learn__h section-title" lang="en">Take It Further</h2>
-      {tr.title && <p class="learn__q" lang="en">{tr.title}</p>}
+      <h2 id="learn-transfer-title" class="learn__h section-title" lang="en">{tr.title ?? 'New topic. Same thinking skill.'}</h2>
       {/* D035: always the default invitation. No existing state can confirm the reader expressed an idea in English. */}
       <p>{tr.invite}</p>
       <button type="button" class="btn btn--secondary learn__cta" aria-expanded="false" aria-controls="learn-transfer-task" data-learn-transfer-open>{tr.cta}</button>
@@ -107,7 +106,7 @@ const steps = [
   {tr && !trFinal && (
     <section class="learn__step" id="learn-transfer" aria-labelledby="learn-transfer-title">
       <p class="learn__eyebrow">04 · Tùy chọn</p>
-      <h2 id="learn-transfer-title" class="learn__h section-title" lang="en">Take It Further</h2>
+      <h2 id="learn-transfer-title" class="learn__h section-title" lang="en">New topic. Same thinking skill.</h2>
       <details class="learn__hint" data-learn-transfer>
         <summary>Thử vận dụng vào chủ đề khác</summary>
         <p class="learn__q" lang="en">{learn.transfer.question}</p>
@@ -136,8 +135,8 @@ const steps = [
     const top = document.querySelector<HTMLElement>('[data-article-top]');
     const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth') as ScrollBehavior;
     const MICRO = {
-      read: 'Đọc và khám phá góc nhìn mới. · Learn: phát triển ý và diễn đạt.',
-      learn: 'Đọc, khám phá cách diễn đạt và thực hành.',
+      read: 'Đọc và khám phá những góc nhìn mới.',
+      learn: 'Khám phá thêm góc nhìn, phát triển ý và luyện cách diễn đạt bằng tiếng Anh.',
     };
     let mode: 'read' | 'learn' = 'read';
 
