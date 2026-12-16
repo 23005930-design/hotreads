@@ -4,7 +4,9 @@
 //  2. "> vi: ..." right after a paragraph -> hidden Vietnamese translation for "Song ngữ" mode.
 //  3. A paragraph that only holds an image -> <figure> with the alt text as caption.
 //     Images whose src starts with PLACEHOLDER are removed until the real file arrives.
+//  4. External source links get a small icon after the text, glued to the last word so it never wraps alone (D033).
 import { visit, SKIP } from 'unist-util-visit';
+import { EXT_ICON, isExternal, splitLast } from './ext-icon.mjs';
 
 const MARK = /\{\{([^{}|]+)\|([a-z0-9-]+)\}\}|\[\[([^\[\]|]+)\|([a-z0-9-]+)\]\]/g;
 
@@ -113,6 +115,20 @@ export default function remarkHotReads() {
         });
         return [SKIP, index + 1];
       }
+    });
+
+    // 4. External link icon
+    visit(tree, 'link', (node) => {
+      if (!isExternal(node.url) || !node.children.length) return;
+      const lastNode = node.children[node.children.length - 1];
+      if (lastNode.type === 'text') {
+        const [head, word] = splitLast(lastNode.value);
+        const glued = { type: 'html', value: `<span class="ext">${esc(word)}${EXT_ICON}</span>` };
+        node.children.splice(-1, 1, ...(head ? [{ type: 'text', value: head }] : []), glued);
+      } else {
+        node.children.push({ type: 'html', value: `<span class="ext">${EXT_ICON}</span>` });
+      }
+      return SKIP;
     });
 
     fm.has_translations = hasTranslations;

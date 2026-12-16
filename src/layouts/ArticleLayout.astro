@@ -11,6 +11,7 @@ import Notebook from '../components/Notebook.astro';
 import Review from '../components/Review.astro';
 import LearnLayer from '../components/LearnLayer.astro';
 import { formatDate, type Article } from '../lib/articles';
+import { EXT_ICON, splitLast } from '../plugins/ext-icon.mjs';
 
 interface Props { article: Article; related: Article[]; hasTranslations: boolean }
 const { article, related, hasTranslations } = Astro.props;
@@ -46,7 +47,7 @@ const coverSrcset = /images\.unsplash\.com/.test(d.cover.src) && /[?&]w=\d+/.tes
           Dựa trên:{' '}
           {d.sources.map((s, i) => (
             <>
-              {s.url ? <a href={s.url} target="_blank" rel="noopener">{s.label}</a> : <span>{s.label}</span>}
+              {s.url ? <a href={s.url} target="_blank" rel="noopener">{splitLast(s.label)[0]}<span class="ext">{splitLast(s.label)[1]}<Fragment set:html={EXT_ICON} /></span></a> : <span>{s.label}</span>}
               {i < d.sources.length - 1 && '; '}
             </>
           ))}
@@ -253,6 +254,12 @@ const coverSrcset = /images\.unsplash\.com/.test(d.cover.src) && /[?&]w=\d+/.tes
   .article-body :global(p) { margin: 0 0 .9em; }
   .article-body > :global(p:last-child) { margin-bottom: 0; }
   .article-body :global(a) { text-decoration-color: var(--pink); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  /* External source links (D033): pink underline stays; a small icon in the link's own colour sits after the
+     last word. The last word and icon never break apart, so the icon cannot drop to a line on its own. */
+  .article-body :global(.ext), .article-head__sources :global(.ext) { white-space: nowrap; }
+  .article-body :global(.ext-ico), .article-head__sources :global(.ext-ico) {
+    display: inline-block; width: .7em; height: .7em; margin-left: .2em; vertical-align: baseline;
+  }
   .article-body :global(.article-figure) { margin: 28px 0; }
   .article-body :global(.article-figure img) { max-height: 520px; width: auto; margin: 0 auto; border: 1px solid var(--ink); }
   .article-body :global(.article-figure figcaption) { font-family: var(--font-body); letter-spacing: normal; font-size: .8125rem; line-height: 1.5; color: var(--muted); margin-top: 8px; text-align: center; }
