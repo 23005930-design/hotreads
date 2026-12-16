@@ -3,6 +3,11 @@ import PageLayout from '../layouts/PageLayout.astro';
 import Mascot from '../components/Mascot.astro';
 import { LINKS } from '../config';
 
+// D041 (17/12/2026): The 99K membership page is paused for the MVP. Code and data stay; anyone opening the old URL goes to the article list.
+// To bring the page back, set PAUSED to false and put it back in NAV (src/config.ts) and vercel.json.
+const PAUSED = true;
+if (PAUSED) return Astro.redirect('/bai-viet', 302);
+
 const formReady = LINKS.interestForm !== '#';
 const PERKS = [
   'Mỗi tuần gửi 1 bài nói 60 giây theo đề của tuần.',

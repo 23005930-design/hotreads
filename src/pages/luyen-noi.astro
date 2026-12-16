@@ -4,6 +4,11 @@ import SpeakingBlock from '../components/SpeakingBlock.astro';
 import { getArticles, articleUrl, formatDate } from '../lib/articles';
 import { LINKS } from '../config';
 
+// D041 (17/12/2026): The stand-alone speaking page (with Rút thẻ and past prompts) is paused for the MVP. Code and data stay; anyone opening the old URL goes to the article list.
+// To bring the page back, set PAUSED to false and put it back in NAV (src/config.ts) and vercel.json.
+const PAUSED = true;
+if (PAUSED) return Astro.redirect('/bai-viet', 302);
+
 const articles = await getArticles();
 const [current, ...past] = articles;
 const short = (p: string) => p.replace(/^Talk for 60 seconds:\s*/i, '');

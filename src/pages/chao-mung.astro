@@ -4,6 +4,10 @@ import PageLayout from '../layouts/PageLayout.astro';
 import Mascot from '../components/Mascot.astro';
 import { LINKS } from '../config';
 const zaloReady = LINKS.memberZalo !== '#';
+// D041 (17/12/2026): The members' welcome page is paused for the MVP. Code and data stay; anyone opening the old URL goes to the article list.
+// To bring the page back, set PAUSED to false and put it back in NAV (src/config.ts) and vercel.json.
+const PAUSED = true;
+if (PAUSED) return Astro.redirect('/bai-viet', 302);
 ---
 <PageLayout title="Chào mừng thành viên" h1="Chào mừng bạn vào nhóm!" lead="Đây là cách gửi bài nói và nhận nhận xét mỗi tuần." noindex>
   <Mascot pose="wave" class="welcome__mascot" eager slot="head-art" />

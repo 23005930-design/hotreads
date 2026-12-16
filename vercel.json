@@ -13,6 +13,36 @@
       "source": "/ve-uyen/",
       "destination": "/gioi-thieu",
       "permanent": true
+    },
+    {
+      "source": "/luyen-noi",
+      "destination": "/bai-viet",
+      "permanent": false
+    },
+    {
+      "source": "/luyen-noi/",
+      "destination": "/bai-viet",
+      "permanent": false
+    },
+    {
+      "source": "/goi-thanh-vien",
+      "destination": "/bai-viet",
+      "permanent": false
+    },
+    {
+      "source": "/goi-thanh-vien/",
+      "destination": "/bai-viet",
+      "permanent": false
+    },
+    {
+      "source": "/chao-mung",
+      "destination": "/bai-viet",
+      "permanent": false
+    },
+    {
+      "source": "/chao-mung/",
+      "destination": "/bai-viet",
+      "permanent": false
     }
   ]
 }

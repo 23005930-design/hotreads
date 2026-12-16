@@ -91,20 +91,7 @@ const STEPS = [
     </div>
   </section>
 
-  <!-- 5. Paid package teaser -->
-  <section class="wrap section" aria-labelledby="pkg-title">
-    <div class="pkg">
-      <h2 id="pkg-title" class="section-title">Muốn có người nghe và chữa bài nói?</h2>
-      <ul class="pkg__list">
-        <li>Mỗi tuần gửi 1 bài nói 60 giây theo đề của tuần.</li>
-        <li>Nhận xét riêng trong 24 giờ (trừ Chủ nhật), chấm theo 4 tiêu chí.</li>
-        <li>Một lỗi ưu tiên cần sửa và một câu nói lại mẫu cho bạn.</li>
-      </ul>
-      <a class="btn btn--primary" href="/goi-thanh-vien">Xem gói thành viên</a>
-    </div>
-  </section>
-
-  <!-- 6. Email CTA -->
+  <!-- 5. Email CTA (the paid package teaser was removed under D041, 17/12/2026) -->
   <section class="wrap section">
     <EmailCTA />
   </section>
@@ -170,7 +157,4 @@ const STEPS = [
   @media (max-width: 479px) { .who { align-items: flex-start; } .who__photo { width: 88px; height: 88px; } .who__placeholder { font-size: 2.2rem; } }
 
   /* Package teaser */
-  .pkg { background: var(--white); border: 1px solid var(--ink); padding: 24px 20px; }
-  @media (min-width: 768px) { .pkg { padding: 36px 40px; } }
-  .pkg__list { padding-left: 1.2em; margin: 0 0 20px; display: grid; gap: 6px; }
 </style>

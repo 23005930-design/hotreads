@@ -37,7 +37,6 @@ export const NAV: NavItem[] = [
       { href: '/bai-viet?chuyen-muc=deep', label: 'Deep Reads' },
     ],
   },
-  { href: '/luyen-noi', label: 'Luyện nói' },
-  { href: '/goi-thanh-vien', label: 'Gói thành viên' },
+  // D041 (17/12/2026): 'Luyện nói' (/luyen-noi) and 'Gói thành viên' (/goi-thanh-vien) are hidden for the MVP.
   { href: '/gioi-thieu', label: 'Giới thiệu' },
 ];
