@@ -201,25 +201,23 @@ const coverSrcset = /images\.unsplash\.com/.test(d.cover.src) && /[?&]w=\d+/.tes
   .article-body .gloss:hover { background-image: linear-gradient(transparent 40%, var(--green) 40%, var(--green) 92%, transparent 92%); }
   .article-body .gloss.is-flash { outline: 2px solid var(--ink); outline-offset: 2px; }
 
-  /* A2 Read mode: the same marks, quieter. Learn (and articles without the switch) keep the green marker. */
-  [data-article-mode='read'] .article-body .gloss {
-    background-image: none;
-    text-decoration-line: underline; text-decoration-style: dotted; text-decoration-thickness: 2px;
-    text-decoration-color: rgba(31, 47, 92, .55); text-underline-offset: 4px;
-  }
-  [data-article-mode='read'] .article-body .gloss:hover { text-decoration-color: var(--ink); }
-
-  /* Extra vocabulary: plain solid underline, lighter than the green phrase marker */
+  /* Look-up marker (D032): thin solid underline in a soft grey-blue, never dotted or dashed.
+     Used for phrases in Read and for vocabulary everywhere. Learn (and articles without the switch)
+     keep the green marker on application phrases. Hover/active only darken the line: no movement, no resize. */
+  [data-article-mode='read'] .article-body .gloss,
   .article-body .vocab {
     cursor: pointer;
     text-decoration-line: underline;
     text-decoration-style: solid;
-    text-decoration-thickness: 2px;
+    text-decoration-thickness: 1px;
     text-decoration-color: rgba(31, 47, 92, .45);
-    text-underline-offset: 4px;
+    text-underline-offset: 3px;
     transition: text-decoration-color .15s;
   }
-  .article-body .vocab:hover, .article-body .vocab.is-active { text-decoration-color: var(--ink); }
+  [data-article-mode='read'] .article-body .gloss { background-image: none; }
+  [data-article-mode='read'] .article-body .gloss:hover, [data-article-mode='read'] .article-body .gloss.is-active,
+  .article-body .vocab:hover, .article-body .vocab.is-active { text-decoration-color: rgba(31, 47, 92, .85); }
+  .article-body .gloss:focus-visible, .article-body .vocab:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 2px; }
 </style>
 
 <style>
