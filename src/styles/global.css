@@ -1,14 +1,6 @@
 @import '@fontsource-variable/bricolage-grotesque/index.css';
 @import '@fontsource/lora/vietnamese-400.css';
 @import '@fontsource/lora/latin-400.css';
-@import '@fontsource/be-vietnam-pro/vietnamese-400.css';
-@import '@fontsource/be-vietnam-pro/latin-400.css';
-@import '@fontsource/be-vietnam-pro/vietnamese-500.css';
-@import '@fontsource/be-vietnam-pro/latin-500.css';
-@import '@fontsource/be-vietnam-pro/vietnamese-700.css';
-@import '@fontsource/be-vietnam-pro/latin-700.css';
-@import '@fontsource/be-vietnam-pro/vietnamese-700-italic.css';
-@import '@fontsource/be-vietnam-pro/latin-700-italic.css';
 
 :root {
   --yellow: #ffe382;
@@ -20,9 +12,10 @@
   --line: #e9e1cf;
   --white: #ffffff;
 
+  /* Two-font system (D030): Bricolage Grotesque for brand, headings and all UI; Lora for article text */
   --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
-  --font-body: 'Be Vietnam Pro', system-ui, sans-serif;
-  --font-reading: 'Lora', Georgia, serif; /* article text only (D028) */
+  --font-body: 'Bricolage Grotesque Variable', system-ui, sans-serif; /* UI text */
+  --font-reading: 'Lora', Georgia, serif; /* article text, EN and VI (D028/D029) */
 
   --wrap: 1160px;
   --gutter: clamp(16px, 4vw, 32px);
