@@ -247,19 +247,18 @@ const coverSrcset = /images\.unsplash\.com/.test(d.cover.src) && /[?&]w=\d+/.tes
   .article-main > :global(section), .article-main > :global(aside) { margin-top: 56px; }
   .article-main :global(section h2) { font-size: clamp(1.6rem, 5vw, 2.1rem); }
 
-  /* Article typography approved in D028: Lora for the English text and its Vietnamese translation */
+  /* Article typography: Lora for the English text and its Vietnamese translation (D028; size and spacing D029) */
   .article-body {
-    font-family: var(--font-reading); font-weight: 400; font-size: 18px; line-height: 1.85;
+    font-family: var(--font-reading); font-weight: 400; font-size: 18px; line-height: 1.65;
     letter-spacing: .15px; word-spacing: 0; text-align: left; hyphens: none; -webkit-hyphens: none;
   }
-  @media (min-width: 768px) { .article-body { font-size: 20px; } }
-  .article-body :global(p) { margin: 0 0 1.15em; }
+  .article-body :global(p) { margin: 0 0 .9em; }
   .article-body > :global(p:last-child) { margin-bottom: 0; }
   .article-body :global(a) { text-decoration-color: var(--pink); text-decoration-thickness: 2px; text-underline-offset: 3px; }
   .article-body :global(.article-figure) { margin: 28px 0; }
   .article-body :global(.article-figure img) { max-height: 520px; width: auto; margin: 0 auto; border: 1px solid var(--ink); }
   .article-body :global(.article-figure figcaption) { font-family: var(--font-body); letter-spacing: normal; font-size: .8125rem; line-height: 1.5; color: var(--muted); margin-top: 8px; text-align: center; }
-  .article-body :global(.tr) { color: var(--muted); border-left: 3px solid var(--pink); padding-left: 14px; font-size: .9375rem; line-height: 1.85; display: none; margin-top: -.5em; }
+  .article-body :global(.tr) { color: var(--muted); border-left: 3px solid var(--pink); padding-left: 14px; font-size: .9375rem; line-height: 1.65; display: none; margin-top: -.5em; }
   .article-body.is-bilingual :global(.tr) { display: block; }
 
   .lang-toggle {

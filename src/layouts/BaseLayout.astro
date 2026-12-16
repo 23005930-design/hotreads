@@ -48,6 +48,22 @@ const ogImage = new URL(image, SITE.url).href;
 
     <link rel="icon" type="image/png" href="/img/favicon.png" />
     <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    {import.meta.env.DEV && (
+      <script is:inline>
+        // Localhost-only preview, not a decision (D029 "Proposed"): two-font system, Bricolage Grotesque replaces
+        // Be Vietnam Pro for all UI text; article text stays Lora. ?preview-fonts=2 turns it on for this tab,
+        // ?preview-fonts=off turns it off.
+        (() => {
+          const v = new URLSearchParams(location.search).get('preview-fonts');
+          if (v === '2') sessionStorage.setItem('hr-preview-fonts', '2');
+          if (v === 'off') sessionStorage.removeItem('hr-preview-fonts');
+          if (sessionStorage.getItem('hr-preview-fonts') === '2') {
+            document.documentElement.style.setProperty('--font-body', "'Bricolage Grotesque Variable', system-ui, sans-serif");
+            document.documentElement.dataset.previewFonts = '2';
+          }
+        })();
+      </script>
+    )}
   </head>
   <body>
     <a class="skip-link" href="#main">Đến nội dung chính</a>
