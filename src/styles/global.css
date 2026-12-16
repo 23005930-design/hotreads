@@ -1,4 +1,6 @@
 @import '@fontsource-variable/bricolage-grotesque/index.css';
+@import '@fontsource/lora/vietnamese-400.css';
+@import '@fontsource/lora/latin-400.css';
 @import '@fontsource/be-vietnam-pro/vietnamese-400.css';
 @import '@fontsource/be-vietnam-pro/latin-400.css';
 @import '@fontsource/be-vietnam-pro/vietnamese-500.css';
@@ -20,6 +22,7 @@
 
   --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
   --font-body: 'Be Vietnam Pro', system-ui, sans-serif;
+  --font-reading: 'Lora', Georgia, serif; /* article text only (D028) */
 
   --wrap: 1160px;
   --gutter: clamp(16px, 4vw, 32px);
