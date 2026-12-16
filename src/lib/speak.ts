@@ -75,13 +75,17 @@ export function phraseRegex(phrase: string): RegExp | null {
   while (toks.length > 2 && /^(but|that)$/i.test(toks[toks.length - 1])) tail.unshift(toks.pop()!);
   if (!toks.length) return null;
 
+  // "Just because A doesn't mean B": A may run to 12 words (D038 sample, "an idea doesn't lead to a work of art"
+  // is 9). A technical limit of this matcher only, not a rule about correct English. Every other gap stays at 8.
+  const justBecause = toks.length > 2 && toks[0].toLowerCase() === 'just' && toks[1].toLowerCase() === 'because';
   let src = '';
   let needSep = false;
   toks.forEach((t, i) => {
     const lw = t.toLowerCase();
     if (isGap(t) || isObj(t)) {
       // a few free words in between (the "A" in "Just because A doesn't mean B")
-      src += `(?:${SEP}${WORD}){1,${isGap(t) ? 8 : 4}}?`;
+      const max = isGap(t) ? (justBecause && i === 2 ? 12 : 8) : 4;
+      src += `(?:${SEP}${WORD}){1,${max}}?`;
       needSep = true;
       return;
     }
