@@ -1,7 +1,7 @@
 ---
 // Sổ tay: a notebook that slides in from the right (desktop) or up from the bottom (phone).
-// One notebook across articles (D023/D026): the note box writes to this article as before, and the list below
-// shows everything in the notebook, from every article, newest first. Same storage as before (hr-notebook v1).
+// One notebook, several pages (D027): "Chung" plus one page per article that has notes or saved items.
+// The reader picks the page; it stays chosen across articles. Same storage as before (hr-notebook v1).
 // Free notes per article + phrases/words saved from the gloss card ("Lưu vào sổ tay")
 // + sentences the reader highlights in the article ("Ghi vào sổ").
 // Stored only in this browser (see src/lib/notebook.ts).
@@ -19,7 +19,6 @@ const { slug, title } = Astro.props;
   <header class="nb__head" data-nb-drag>
     <div>
       <p class="nb__title" id="nb-title">Sổ tay</p>
-      <p class="nb__article" lang="en">{title}</p>
     </div>
     <button type="button" class="nb__close" aria-label="Đóng sổ tay" data-nb-close>
       <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="2"/></svg>
@@ -27,16 +26,21 @@ const { slug, title } = Astro.props;
   </header>
 
   <div class="nb__body">
+    <!-- Page selector (D027). "Trang", "Chung" and "(bài đang đọc)" are working copy, waiting for Copywriting -->
+    <label class="nb__label" for="nb-page">Trang</label>
+    <select id="nb-page" class="nb__page" data-nb-page></select>
+
     <label class="nb__label" for="nb-note">Ghi chú của bạn</label>
     <textarea id="nb-note" class="nb__note" rows="5" placeholder="Một góc nhìn bạn thích, một câu muốn dùng lại… Ghi ở đây, sổ sẽ tự lưu." data-nb-note></textarea>
     <p class="nb__status" aria-live="polite" data-nb-status></p>
 
-    <!-- Working copy (A2 / D026): was "Đã lưu từ bài này" when the list showed one article only -->
-    <p class="nb__label">Trong sổ <span class="nb__n" data-nb-n></span></p>
+    <div data-nb-saved>
+    <p class="nb__label">Đã lưu từ bài này <span class="nb__n" data-nb-n></span></p>
     <ul class="nb__list" data-nb-list></ul>
     <div class="nb__empty" data-nb-empty>
       <img src="/img/cai-head.webp" alt="" width="548" height="560" loading="lazy" />
       <p>Bấm <strong>Lưu vào sổ tay</strong> trong thẻ giải nghĩa, hoặc bôi đen một câu trong bài rồi bấm <strong>Ghi vào sổ</strong>.</p>
+    </div>
     </div>
   </div>
 
@@ -52,7 +56,7 @@ const { slug, title } = Astro.props;
 </button>
 
 <script>
-  import { load, onChange, addItem, removeItem, getNote, setNote, quoteId } from '../lib/notebook';
+  import { load, onChange, addItem, removeItem, getNote, setNote, quoteId, getPage, setPage, GENERAL, GENERAL_TITLE } from '../lib/notebook';
   import { keepPlace } from '../lib/keep-place';
 
   const panel = document.getElementById('notebook') as HTMLElement | null;
@@ -67,19 +71,45 @@ const { slug, title } = Astro.props;
     const n = panel.querySelector<HTMLElement>('[data-nb-n]')!;
     const count = fab.querySelector<HTMLElement>('[data-nb-count]')!;
     const closeBtn = panel.querySelector<HTMLButtonElement>('[data-nb-close]')!;
+    const pageSel = panel.querySelector<HTMLSelectElement>('[data-nb-page]')!;
+    const saved = panel.querySelector<HTMLElement>('[data-nb-saved]')!;
     let isOpen = false;
 
-    // Everything in the notebook: saved phrases/words/quotes from every article, plus the notes written on
-    // other articles (this article's note is the box above). Newest first.
+    // Pages (D027): "Chung", then the article being read, then every other article that already has a note or
+    // saved items, newest first. No empty page is made for articles the reader never wrote in.
+    let page = getPage();
+    const pageTitle = (nb: ReturnType<typeof load>, p: string) =>
+      p === GENERAL ? GENERAL_TITLE
+      : p === slug ? title
+      : nb.notes[p]?.articleTitle || nb.items.find((i) => i.slug === p)?.articleTitle || p;
+
+    const renderPages = () => {
+      const nb = load();
+      const last = new Map<string, number>();
+      Object.entries(nb.notes).forEach(([s, v]) => { if (s !== GENERAL && v.text.trim()) last.set(s, Math.max(last.get(s) ?? 0, v.updatedAt ?? 0)); });
+      nb.items.forEach((i) => last.set(i.slug, Math.max(last.get(i.slug) ?? 0, i.savedAt ?? 0)));
+      last.delete(slug);
+      const others = [...last.entries()].sort((x, y) => y[1] - x[1]).map(([s]) => s);
+      // the chosen page stays listed even if it was emptied meanwhile
+      if (page !== GENERAL && page !== slug && !others.includes(page)) others.unshift(page);
+      const opts = [GENERAL, slug, ...others].map((p) => {
+        const o = document.createElement('option');
+        o.value = p;
+        o.textContent = p === slug ? `${title} (bài đang đọc)` : pageTitle(nb, p);
+        return o;
+      });
+      pageSel.replaceChildren(...opts);
+      pageSel.value = page;
+    };
+
+    // Saved phrases/words/quotes of the chosen article page (each keeps the article it came from)
     const render = () => {
       const nb = load();
-      type Row = { at: number; el: HTMLLIElement };
-      const from = (s: string, t: string) => {
-        if (s === slug) return null;
-        const p = document.createElement('p'); p.className = 'nb__item-from'; p.lang = 'en'; p.textContent = t;
-        return p;
-      };
-      const rows: Row[] = nb.items.map((i) => {
+      renderPages();
+      const isArticle = page !== GENERAL;
+      saved.hidden = !isArticle;
+      const items = isArticle ? nb.items.filter((i) => i.slug === page) : [];
+      list.replaceChildren(...items.map((i) => {
         const li = document.createElement('li');
         li.className = 'nb__item';
         if (i.kind === 'quote') li.classList.add('is-quote');
@@ -93,31 +123,29 @@ const { slug, title } = Astro.props;
           const m = document.createElement('p'); m.className = 'nb__item-meaning'; m.textContent = i.meaning;
           li.append(m);
         }
-        const f = from(i.slug, i.articleTitle);
-        if (f) li.append(f);
         li.append(x);
-        return { at: i.savedAt ?? 0, el: li };
-      });
-      Object.entries(nb.notes).forEach(([s, note]) => {
-        if (s === slug || !note.text.trim()) return;
-        const li = document.createElement('li');
-        li.className = 'nb__item is-note';
-        const t = document.createElement('p'); t.className = 'nb__item-note'; t.textContent = note.text;
-        li.append(t, from(s, note.articleTitle)!);
-        rows.push({ at: note.updatedAt ?? 0, el: li });
-      });
-      rows.sort((a, b) => b.at - a.at);
-      list.replaceChildren(...rows.map((r) => r.el));
-      empty.hidden = rows.length > 0;
-      n.textContent = rows.length ? `(${rows.length})` : '';
-      // the badge on the button keeps counting what was saved from this article, as before
+        return li;
+      }));
+      empty.hidden = items.length > 0;
+      n.textContent = items.length ? `(${items.length})` : '';
+      // the badge on the button keeps counting what was saved from the article being read, as before
       const here = nb.items.filter((i) => i.slug === slug).length;
       count.textContent = String(here);
       count.hidden = here === 0;
     };
 
+    // Desktop drawer starts under the site header, so the menu stays visible and usable (D027)
+    const header = document.querySelector<HTMLElement>('[data-header]');
+    const placeDrawer = () => panel.style.setProperty('--nb-top', `${header ? Math.max(0, Math.round(header.getBoundingClientRect().bottom)) : 0}px`);
+    let placing = false;
+    const onMove = () => { if (isOpen && !placing) { placing = true; requestAnimationFrame(() => { placing = false; placeDrawer(); }); } };
+    window.addEventListener('scroll', onMove, { passive: true });
+    window.addEventListener('resize', onMove);
+    header?.addEventListener('transitionend', onMove);
+
     const setOpen = (open: boolean) => {
       isOpen = open;
+      if (open) placeDrawer();
       panel.classList.toggle('is-open', open);
       panel.inert = !open;
       panel.style.transform = '';
@@ -128,21 +156,37 @@ const { slug, title } = Astro.props;
       else fab.focus({ preventScroll: true });
     };
 
-    fab.addEventListener('click', () => setOpen(!isOpen));
-    closeBtn.addEventListener('click', () => setOpen(false));
+    fab.addEventListener('click', () => { if (isOpen) flush(); setOpen(!isOpen); });
+    closeBtn.addEventListener('click', () => { flush(); setOpen(false); });
     document.addEventListener('keydown', (e) => {
       // Esc closes the gloss card first; only close the notebook when no card is open
-      if (e.key === 'Escape' && isOpen && document.getElementById('gloss-card')?.hidden !== false) setOpen(false);
+      if (e.key === 'Escape' && isOpen && document.getElementById('gloss-card')?.hidden !== false) { flush(); setOpen(false); }
     });
 
-    // Notes save themselves a moment after typing stops
-    note.value = getNote(slug);
+    // Notes save themselves a moment after typing stops, to the page they were typed on
+    note.value = getNote(page);
     let t = 0;
+    let pending: (() => void) | null = null;
+    const flush = () => { clearTimeout(t); const f = pending; pending = null; f?.(); };
     note.addEventListener('input', () => {
       status.textContent = '';
       clearTimeout(t);
-      t = window.setTimeout(() => { setNote(slug, title, note.value); status.textContent = 'Đã lưu'; }, 500);
+      const p = page, text = note.value, pt = pageTitle(load(), p);
+      pending = () => { setNote(p, pt, text); status.textContent = 'Đã lưu'; };
+      t = window.setTimeout(flush, 500);
     });
+
+    // The reader picks the page. It stays chosen across articles, Read/Learn and closing the panel.
+    pageSel.addEventListener('change', () => {
+      const next = pageSel.value; // read first: saving the old page re-renders the selector
+      flush();
+      page = next;
+      setPage(page);
+      note.value = getNote(page);
+      status.textContent = '';
+      render();
+    });
+    window.addEventListener('pagehide', flush);
 
     // A small bounce on the button when something is saved while the notebook is closed
     let last = load().items.length;
@@ -251,7 +295,7 @@ const { slug, title } = Astro.props;
   /* Desktop: a panel that slides in from the right, the article stays readable beside it */
   @media (min-width: 900px) {
     .nb {
-      top: 0; left: auto; width: 380px; height: auto;
+      top: var(--nb-top, 0px); left: auto; width: 380px; height: auto;
       border-top: 0; border-left: 2px solid var(--ink);
       box-shadow: -8px 0 24px rgba(31, 47, 92, .12);
       transform: translateX(100%);
@@ -275,7 +319,15 @@ const { slug, title } = Astro.props;
   }
   @media (min-width: 900px) { .nb__head { padding-top: 20px; touch-action: auto; } }
   .nb__title { margin: 0; font-family: var(--font-display); font-weight: 650; font-variation-settings: "SOFT" 100; font-size: 1.5rem; line-height: 1.1; }
-  .nb__article { margin: 4px 0 0; font-size: .8125rem; color: var(--muted); }
+  .nb__page {
+    display: block; width: 100%; min-height: 44px; margin: 0 0 16px; padding: 8px 36px 8px 12px;
+    border: 1px solid var(--ink); background: var(--white); color: var(--ink); font: 600 .9375rem var(--font-body);
+    appearance: none; -webkit-appearance: none; text-overflow: ellipsis;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231f2f5c' stroke-width='2'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center;
+  }
+  .nb__page:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  [data-nb-saved][hidden] { display: none; }
   .nb__close { flex: none; width: 40px; height: 40px; display: grid; place-items: center; background: none; border: 0; color: var(--ink); cursor: pointer; }
 
   .nb__body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 16px 20px 8px; }
@@ -318,9 +370,6 @@ const { slug, title } = Astro.props;
   .nb__all { color: var(--ink); font-weight: 700; font-size: .875rem; text-decoration-color: var(--pink); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 
   .nb__list :global(.nb__item.is-quote) { border-left-color: var(--pink); }
-  .nb__list :global(.nb__item.is-note) { border-left-color: var(--yellow); padding-right: 14px; }
-  .nb__list :global(.nb__item-note) { white-space: pre-wrap; font-size: .9375rem; line-height: 1.5; }
-  .nb__list :global(.nb__item-from) { font-size: .75rem; color: var(--muted); margin-top: 4px !important; }
   .nb__list :global(.nb__item.is-quote .nb__item-title) {
     font-family: var(--font-body); font-weight: 500; font-size: .9375rem; line-height: 1.5; font-style: italic;
   }

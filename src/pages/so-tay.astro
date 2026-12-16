@@ -32,7 +32,7 @@ import Mascot from '../components/Mascot.astro';
 </PageLayout>
 
 <script>
-  import { load, onChange, removeItem, type SavedItem } from '../lib/notebook';
+  import { load, onChange, removeItem, GENERAL, GENERAL_TITLE, type SavedItem } from '../lib/notebook';
 
   const list = document.querySelector<HTMLElement>('[data-st-list]')!;
   const empty = document.querySelector<HTMLElement>('[data-st-empty]')!;
@@ -53,7 +53,10 @@ import Mascot from '../components/Mascot.astro';
     };
     Object.entries(nb.notes).forEach(([slug, n]) => { const g = get(slug, n.articleTitle); g.note = n.text; g.last = Math.max(g.last, n.updatedAt); });
     nb.items.forEach((i) => { const g = get(i.slug, i.articleTitle); g.items.push(i); g.last = Math.max(g.last, i.savedAt); });
-    return [...map.values()].sort((a, b) => b.last - a.last);
+    // The "Chung" page (D027) comes first and is not an article
+    const g = map.get(GENERAL);
+    if (g) g.title = GENERAL_TITLE;
+    return [...map.values()].sort((a, b) => (a.slug === GENERAL ? -1 : b.slug === GENERAL ? 1 : b.last - a.last));
   };
 
   const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text = '') => {
@@ -74,8 +77,9 @@ import Mascot from '../components/Mascot.astro';
 
       const sec = el('section', 'st-group');
       const h = el('h2', 'st-group__title');
-      const a = el('a', '', g.title); a.href = `/bai-viet/${g.slug}`; a.lang = 'en';
-      h.append(a); sec.append(h);
+      if (g.slug === GENERAL) h.textContent = g.title;
+      else { const a = el('a', '', g.title); a.href = `/bai-viet/${g.slug}`; a.lang = 'en'; h.append(a); }
+      sec.append(h);
 
       if (g.note && (showNote || !term)) {
         const n = el('div', 'st-group__note');
@@ -115,7 +119,8 @@ import Mascot from '../components/Mascot.astro';
     const d = new Date();
     const lines = [`HotReads · Sổ tay (${d.toLocaleDateString('vi-VN')})`, ''];
     groups().forEach((g) => {
-      lines.push(`== ${g.title} ==`, `hotreads.vercel.app/bai-viet/${g.slug}`);
+      lines.push(`== ${g.title} ==`);
+      if (g.slug !== GENERAL) lines.push(`hotreads.vercel.app/bai-viet/${g.slug}`);
       if (g.note) lines.push('', 'Ghi chú:', g.note);
       const words = g.items.filter((i) => i.kind !== 'quote');
       const quotes = g.items.filter((i) => i.kind === 'quote');

@@ -15,8 +15,15 @@ export type SavedItem = {
 type Notebook = {
   v: 1;
   items: SavedItem[];
+  // One page of notes per article slug, plus the "Chung" page under GENERAL (D027).
   notes: Record<string, { text: string; articleTitle: string; updatedAt: number }>;
+  // The page the reader last chose in the Sổ tay panel. Optional: notebooks saved before D027 simply don't have it.
+  page?: string;
 };
+
+// The "Chung" page. Article slugs only use a-z, 0-9 and "-", so this key can never clash with an article.
+export const GENERAL = '_chung';
+export const GENERAL_TITLE = 'Chung';
 
 const KEY = 'hr-notebook';
 const EVENT = 'notebook:change';
@@ -29,7 +36,12 @@ export function load(): Notebook {
     if (!raw) return empty();
     const nb = JSON.parse(raw);
     if (nb?.v !== 1) return empty();
-    return { v: 1, items: Array.isArray(nb.items) ? nb.items : [], notes: nb.notes ?? {} };
+    return {
+      v: 1,
+      items: Array.isArray(nb.items) ? nb.items : [],
+      notes: nb.notes ?? {},
+      ...(typeof nb.page === 'string' ? { page: nb.page } : {}),
+    };
   } catch {
     return empty();
   }
@@ -64,6 +76,16 @@ export function setNote(slug: string, articleTitle: string, text: string) {
   if (text.trim()) nb.notes[slug] = { text, articleTitle, updatedAt: Date.now() };
   else delete nb.notes[slug];
   save(nb);
+}
+
+// The Sổ tay page last chosen (kept across articles, Read/Learn and closing the panel). First use: Chung.
+export const getPage = () => load().page ?? GENERAL;
+
+export function setPage(page: string) {
+  const nb = load();
+  if (nb.page === page) return;
+  nb.page = page;
+  try { localStorage.setItem(KEY, JSON.stringify(nb)); } catch { /* blocked: the choice lasts for this visit */ }
 }
 
 // A short stable id for a highlighted sentence, so saving it twice does nothing
