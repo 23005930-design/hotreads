@@ -43,6 +43,21 @@
       "source": "/chao-mung/",
       "destination": "/bai-viet",
       "permanent": false
+    },
+    {
+      "source": "/legacy",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/legacy/",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/legacy/:path*",
+      "destination": "/",
+      "permanent": false
     }
   ]
 }
