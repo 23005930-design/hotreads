@@ -141,6 +141,9 @@ const SHOW_VIDEO_NOTICE = false;
   .speak__soon .speak__details { margin-top: 6px; border-top: 1px solid var(--line); }
   .speak__prep { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 
+  /* Rút thẻ: only the drawn prompt and its own requirements are on screen */
+  .speak[data-draw] .speak__prompt, .speak[data-draw] .speak__sample, .speak[data-draw] .speak__prep { display: none; }
+
   .speak__step { color: var(--muted); font-size: .9375rem; }
   .speak__rubric { margin-top: 36px; }
   .speak__sub { font-size: 1.45rem; }

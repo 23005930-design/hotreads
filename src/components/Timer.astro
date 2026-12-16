@@ -83,7 +83,14 @@ const C = 2 * Math.PI * R;
       raf = requestAnimationFrame(tick);
     };
 
+    // A fresh run (not a resume) is a new speaking turn: SpeakReview clears the old self-check score
+    const newTake = () => root.dispatchEvent(new CustomEvent('timer:newtake', { bubbles: true }));
+    const pause = () => { if (state === 'running') { state = 'paused'; cancelAnimationFrame(raf); setLabel(); } };
+    // A2: the article switched back to Read. Pause, never reset.
+    document.addEventListener('learn:leave', pause);
+
     toggle.addEventListener('click', () => {
+      if (state === 'idle') newTake();
       if (state === 'running') {
         state = 'paused';
         cancelAnimationFrame(raf);
@@ -98,6 +105,7 @@ const C = 2 * Math.PI * R;
     });
 
     restart.addEventListener('click', () => {
+      if (state !== 'idle') newTake();
       cancelAnimationFrame(raf);
       remainingMs = total * 1000;
       state = 'idle';

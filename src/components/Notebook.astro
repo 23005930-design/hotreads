@@ -1,6 +1,8 @@
 ---
 // Sổ tay: a notebook that slides in from the right (desktop) or up from the bottom (phone).
-// Free notes per article + phrases/words saved from the gloss card ("+ Sổ tay")
+// One notebook across articles (D023/D026): the note box writes to this article as before, and the list below
+// shows everything in the notebook, from every article, newest first. Same storage as before (hr-notebook v1).
+// Free notes per article + phrases/words saved from the gloss card ("Lưu vào sổ tay")
 // + sentences the reader highlights in the article ("Ghi vào sổ").
 // Stored only in this browser (see src/lib/notebook.ts).
 interface Props { slug: string; title: string }
@@ -29,7 +31,8 @@ const { slug, title } = Astro.props;
     <textarea id="nb-note" class="nb__note" rows="5" placeholder="Một góc nhìn bạn thích, một câu muốn dùng lại… Ghi ở đây, sổ sẽ tự lưu." data-nb-note></textarea>
     <p class="nb__status" aria-live="polite" data-nb-status></p>
 
-    <p class="nb__label">Đã lưu từ bài này <span class="nb__n" data-nb-n></span></p>
+    <!-- Working copy (A2 / D026): was "Đã lưu từ bài này" when the list showed one article only -->
+    <p class="nb__label">Trong sổ <span class="nb__n" data-nb-n></span></p>
     <ul class="nb__list" data-nb-list></ul>
     <div class="nb__empty" data-nb-empty>
       <img src="/img/cai-head.webp" alt="" width="548" height="560" loading="lazy" />
@@ -50,6 +53,7 @@ const { slug, title } = Astro.props;
 
 <script>
   import { load, onChange, addItem, removeItem, getNote, setNote, quoteId } from '../lib/notebook';
+  import { keepPlace } from '../lib/keep-place';
 
   const panel = document.getElementById('notebook') as HTMLElement | null;
   const fab = document.querySelector<HTMLButtonElement>('[data-nb-open]');
@@ -65,9 +69,17 @@ const { slug, title } = Astro.props;
     const closeBtn = panel.querySelector<HTMLButtonElement>('[data-nb-close]')!;
     let isOpen = false;
 
+    // Everything in the notebook: saved phrases/words/quotes from every article, plus the notes written on
+    // other articles (this article's note is the box above). Newest first.
     const render = () => {
-      const items = load().items.filter((i) => i.slug === slug);
-      list.replaceChildren(...items.map((i) => {
+      const nb = load();
+      type Row = { at: number; el: HTMLLIElement };
+      const from = (s: string, t: string) => {
+        if (s === slug) return null;
+        const p = document.createElement('p'); p.className = 'nb__item-from'; p.lang = 'en'; p.textContent = t;
+        return p;
+      };
+      const rows: Row[] = nb.items.map((i) => {
         const li = document.createElement('li');
         li.className = 'nb__item';
         if (i.kind === 'quote') li.classList.add('is-quote');
@@ -81,13 +93,27 @@ const { slug, title } = Astro.props;
           const m = document.createElement('p'); m.className = 'nb__item-meaning'; m.textContent = i.meaning;
           li.append(m);
         }
+        const f = from(i.slug, i.articleTitle);
+        if (f) li.append(f);
         li.append(x);
-        return li;
-      }));
-      empty.hidden = items.length > 0;
-      n.textContent = items.length ? `(${items.length})` : '';
-      count.textContent = String(items.length);
-      count.hidden = items.length === 0;
+        return { at: i.savedAt ?? 0, el: li };
+      });
+      Object.entries(nb.notes).forEach(([s, note]) => {
+        if (s === slug || !note.text.trim()) return;
+        const li = document.createElement('li');
+        li.className = 'nb__item is-note';
+        const t = document.createElement('p'); t.className = 'nb__item-note'; t.textContent = note.text;
+        li.append(t, from(s, note.articleTitle)!);
+        rows.push({ at: note.updatedAt ?? 0, el: li });
+      });
+      rows.sort((a, b) => b.at - a.at);
+      list.replaceChildren(...rows.map((r) => r.el));
+      empty.hidden = rows.length > 0;
+      n.textContent = rows.length ? `(${rows.length})` : '';
+      // the badge on the button keeps counting what was saved from this article, as before
+      const here = nb.items.filter((i) => i.slug === slug).length;
+      count.textContent = String(here);
+      count.hidden = here === 0;
     };
 
     const setOpen = (open: boolean) => {
@@ -96,7 +122,8 @@ const { slug, title } = Astro.props;
       panel.inert = !open;
       panel.style.transform = '';
       fab.setAttribute('aria-expanded', String(open));
-      document.documentElement.classList.toggle('nb-open', open);
+      // Desktop: the drawer narrows the article column, so hold the line being read in place while it slides
+      keepPlace(() => document.documentElement.classList.toggle('nb-open', open), 360);
       if (open) closeBtn.focus({ preventScroll: true });
       else fab.focus({ preventScroll: true });
     };
@@ -291,6 +318,9 @@ const { slug, title } = Astro.props;
   .nb__all { color: var(--ink); font-weight: 700; font-size: .875rem; text-decoration-color: var(--pink); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 
   .nb__list :global(.nb__item.is-quote) { border-left-color: var(--pink); }
+  .nb__list :global(.nb__item.is-note) { border-left-color: var(--yellow); padding-right: 14px; }
+  .nb__list :global(.nb__item-note) { white-space: pre-wrap; font-size: .9375rem; line-height: 1.5; }
+  .nb__list :global(.nb__item-from) { font-size: .75rem; color: var(--muted); margin-top: 4px !important; }
   .nb__list :global(.nb__item.is-quote .nb__item-title) {
     font-family: var(--font-body); font-weight: 500; font-size: .9375rem; line-height: 1.5; font-style: italic;
   }

@@ -66,6 +66,25 @@ const articles = defineCollection({
       }).optional(),
       sample_video: z.string().nullable().optional(),
     }),
+    // A2 learning layer (D024–D026). An article with `learn` gets the Read/Learn switch; one without keeps the old layout.
+    // approved: false = new content not yet approved for public, shown only on localhost (npm run dev).
+    learn: z.object({
+      approved: z.boolean().default(false),
+      outcome_vi: z.string(),
+      thinking: z.object({
+        question: z.string(),
+        question_vi: z.string(),
+        prompts: z.array(z.object({ en: z.string(), vi: z.string() })).default([]),
+        hint_en: z.string(),
+        hint_vi: z.string(),
+        hint_more_vi: z.string().optional(),
+      }),
+      transfer: z.object({
+        question: z.string(),
+        question_vi: z.string(),
+        hint: z.string(),
+      }).optional(),
+    }).optional(),
     footnote: z.string().nullable().optional(),
     draft: z.boolean().optional(),
   }),

@@ -77,9 +77,14 @@ const ROWS = [
       setPose(checked.length === 0 ? 'head' : checked.length < rows ? 'think' : sum >= 10 ? 'wow' : sum >= 7 ? 'wave' : 'think');
     };
     root.addEventListener('change', update);
-    root.querySelector('[data-reset]')?.addEventListener('click', () => {
+    const clear = () => {
       root.querySelectorAll<HTMLInputElement>('input').forEach((i) => (i.checked = false));
       update();
+    };
+    root.querySelector('[data-reset]')?.addEventListener('click', clear);
+    // A new speaking turn started in the same Speaking Challenge: the old score is not this turn's result
+    root.closest('.speak')?.addEventListener('speak:newtake', () => {
+      if (root.querySelector('input:checked')) clear();
     });
   });
 </script>

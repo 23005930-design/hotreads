@@ -9,11 +9,15 @@ import Gloss from '../components/Gloss.astro';
 import SpeakingBlock from '../components/SpeakingBlock.astro';
 import Notebook from '../components/Notebook.astro';
 import Review from '../components/Review.astro';
+import LearnLayer from '../components/LearnLayer.astro';
 import { formatDate, type Article } from '../lib/articles';
 
 interface Props { article: Article; related: Article[]; hasTranslations: boolean }
 const { article, related, hasTranslations } = Astro.props;
 const d = article.data;
+// A2 Read/Learn (D024–D026): only articles with a learning layer get the switch. Others keep the old layout,
+// with every learning feature still on the page. Unapproved layers show only on localhost.
+const learn = d.learn && (d.learn.approved || import.meta.env.DEV) ? d.learn : null;
 
 // Unsplash covers can be fetched at any width: phones get a small file, big screens the full one.
 const sized = (w: number) => d.cover.src.replace(/([?&])w=\d+/, `$1w=${w}`);
@@ -24,8 +28,8 @@ const coverSrcset = /images\.unsplash\.com/.test(d.cover.src) && /[?&]w=\d+/.tes
 <BaseLayout title={d.title} description={d.subtitle_vi} image={d.cover.src} type="article">
   <div class="progress" aria-hidden="true" data-progress><span></span></div>
 
-  <article class="article">
-    <header class="article-head wrap-article">
+  <article class="article" data-article-mode={learn ? 'read' : undefined}>
+    <header class="article-head wrap-article" data-article-top tabindex="-1">
       <CategoryPill category={d.category} />
       <p class="article-head__sub">{d.subtitle_vi}</p>
       <h1 lang="en">{d.title}</h1>
@@ -48,7 +52,16 @@ const coverSrcset = /images\.unsplash\.com/.test(d.cover.src) && /[?&]w=\d+/.tes
           ))}
         </p>
       )}
-      <div class="outcome">
+      {learn && (
+        <div class="mode-switch">
+          <div class="mode-switch__btns" role="group" aria-label="Chế độ">
+            <button type="button" aria-pressed="true" data-mode-btn="read"><span aria-hidden="true">▤</span> Read</button>
+            <button type="button" aria-pressed="false" data-mode-btn="learn"><span aria-hidden="true">✧</span> Learn</button>
+          </div>
+          <p class="mode-switch__micro" data-mode-micro>Đọc và khám phá góc nhìn mới. · Learn: phát triển ý và diễn đạt.</p>
+        </div>
+      )}
+      <div class="outcome" data-learn-only={learn ? '' : undefined} hidden={!!learn}>
         <p><strong>Sau khi đọc, bạn có thể thử nói về:</strong> {d.outcome_vi}</p>
       </div>
     </header>
@@ -72,11 +85,31 @@ const coverSrcset = /images\.unsplash\.com/.test(d.cover.src) && /[?&]w=\d+/.tes
       </div>
       <Gloss phrases={d.phrases} words={d.words} articleLevel={d.level} slug={d.slug} articleTitle={d.title} />
 
-      <PhraseList phrases={d.phrases} />
+      {learn ? (
+        <>
+          <div class="learn-invite" data-learn-invite>
+            <p class="learn-invite__q">Muốn thử phát triển suy nghĩ của mình và diễn đạt bằng tiếng Anh?</p>
+            <button type="button" class="btn btn--primary" data-learn-open>Học cùng bài viết này →</button>
+          </div>
+          <LearnLayer learn={learn} phraseCount={d.phrases.length}>
+            <Fragment slot="language">
+              <PhraseList phrases={d.phrases} />
+              <Review phrases={d.phrases} body={article.body ?? ''} slug={d.slug} articleTitle={d.title} />
+            </Fragment>
+            <Fragment slot="express">
+              <SpeakingBlock speaking={d.speaking} phrases={d.phrases.map((p) => p.phrase)} headingLevel="h3" />
+            </Fragment>
+          </LearnLayer>
+        </>
+      ) : (
+        <>
+          <PhraseList phrases={d.phrases} />
 
-      <Review phrases={d.phrases} body={article.body ?? ''} slug={d.slug} articleTitle={d.title} />
+          <Review phrases={d.phrases} body={article.body ?? ''} slug={d.slug} articleTitle={d.title} />
 
-      <SpeakingBlock speaking={d.speaking} phrases={d.phrases.map((p) => p.phrase)} />
+          <SpeakingBlock speaking={d.speaking} phrases={d.phrases.map((p) => p.phrase)} />
+        </>
+      )}
 
       {d.footnote && (
         <aside class="footnote" aria-label="Chú thích">
@@ -168,6 +201,14 @@ const coverSrcset = /images\.unsplash\.com/.test(d.cover.src) && /[?&]w=\d+/.tes
   .article-body .gloss:hover { background-image: linear-gradient(transparent 40%, var(--green) 40%, var(--green) 92%, transparent 92%); }
   .article-body .gloss.is-flash { outline: 2px solid var(--ink); outline-offset: 2px; }
 
+  /* A2 Read mode: the same marks, quieter. Learn (and articles without the switch) keep the green marker. */
+  [data-article-mode='read'] .article-body .gloss {
+    background-image: none;
+    text-decoration-line: underline; text-decoration-style: dotted; text-decoration-thickness: 2px;
+    text-decoration-color: rgba(31, 47, 92, .55); text-underline-offset: 4px;
+  }
+  [data-article-mode='read'] .article-body .gloss:hover { text-decoration-color: var(--ink); }
+
   /* Extra vocabulary: plain solid underline, lighter than the green phrase marker */
   .article-body .vocab {
     cursor: pointer;
@@ -228,6 +269,23 @@ const coverSrcset = /images\.unsplash\.com/.test(d.cover.src) && /[?&]w=\d+/.tes
   .lang-toggle button + button { border-left: 1px solid var(--ink); }
   @media (max-width: 599px) { .lang-toggle button { min-height: 36px; padding: 0 10px; font-size: .8125rem; } }
   .lang-toggle button[aria-pressed='true'] { background: var(--ink); color: var(--white); }
+
+  .article-head:focus { outline: none; }
+  .mode-switch { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 22px 0 8px; text-align: center; }
+  .mode-switch__btns { display: grid; grid-template-columns: 1fr 1fr; width: min(100%, 300px); border: 1.5px solid var(--ink); background: var(--white); }
+  .mode-switch__btns button {
+    min-height: 46px; border: 0; background: var(--white); color: var(--ink); cursor: pointer;
+    font: 700 1rem var(--font-body); display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .mode-switch__btns button + button { border-left: 1.5px solid var(--ink); }
+  .mode-switch__btns button[aria-pressed='true'] { background: var(--ink); color: var(--white); }
+  .mode-switch__btns button:focus-visible { outline: 3px solid var(--pink); outline-offset: -5px; }
+  .mode-switch__micro { margin: 0; font-size: .875rem; color: var(--muted); }
+  .outcome[hidden] { display: none; }
+
+  .learn-invite { background: var(--green); border: 1.5px solid var(--ink); padding: 20px 18px; margin-top: 40px; }
+  .learn-invite[hidden] { display: none; }
+  .learn-invite__q { font-family: var(--font-display); font-weight: 650; font-variation-settings: "SOFT" 100; font-size: 1.3rem; line-height: 1.25; margin: 0 0 14px; }
 
   .footnote { border-top: 1px solid var(--ink); padding-top: 14px; font-size: .875rem; color: var(--muted); }
 

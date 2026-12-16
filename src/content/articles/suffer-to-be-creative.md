@@ -156,6 +156,26 @@ speaking:
     example: "For example, one day I had no hair tie, so I {{came up with}} a way to put my hair up using a pen. Sounds silly, right? But it fixed my problem in ten seconds."
     point_again: "So overall, I don't think you need to suffer to be creative. You just need to notice small problems and try something."
   sample_video: null
+# A2 learning layer (D026). Content verbatim from Handbook tab 05, section 13. Not approved for public yet:
+# with approved: false it shows only on localhost.
+learn:
+  approved: false
+  outcome_vi: "Tự tìm một yếu tố ảnh hưởng đến sáng tạo, giải thích và xét giới hạn; diễn đạt ý riêng bằng tiếng Anh."
+  thinking:
+    question: "Apart from suffering, what else might inspire someone to create something?"
+    question_vi: "Ngoài đau khổ, điều gì khác có thể khơi nguồn sáng tạo?"
+    prompts:
+      - en: "How might it lead to creativity? Can you think of an example?"
+        vi: "Điều đó có thể dẫn đến sáng tạo bằng cách nào? Bạn nghĩ được ví dụ nào không?"
+      - en: "When might your explanation not hold true?"
+        vi: "Trong trường hợp nào cách giải thích của bạn có thể không còn đúng?"
+    hint_en: "Think of something you feel, experience or need."
+    hint_vi: "Thử nghĩ đến một cảm xúc, một trải nghiệm hoặc một nhu cầu."
+    hint_more_vi: "Nghĩ một tình huống thường ngày, rồi tự hỏi yếu tố nào khiến người đó muốn tạo ra thứ gì mới."
+  transfer:
+    question: "Does getting good grades necessarily mean someone is intelligent?"
+    question_vi: "Điểm cao có nhất thiết đồng nghĩa với thông minh không?"
+    hint: "What else might explain the result? When might the connection not hold?"
 footnote: null
 ---
 

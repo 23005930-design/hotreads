@@ -58,6 +58,8 @@ const config = { targets, prompt, deck, prompts, sets };
     <p class="sr__step">Bạn vẫn có thể luyện nói trong 60 giây và tự chấm, nhưng HotReads sẽ không chuyển lời nói thành văn bản hay đếm cụm từ.</p>
     <p class="sr__step">Thử nói thành tiếng trong 60 giây nhé! Bấm Bắt đầu khi đã sẵn sàng.</p>
     <Timer />
+    <!-- Working copy (A2 / D026): the way back to the mic after choosing the timer -->
+    <button type="button" class="sr__link" data-sr-backmic>🎙 Thử lại với micro</button>
   </div>
 
   <!-- Mic or speech recognition failed. Heading, description and the two actions are working copy (D016 brief). -->
@@ -193,6 +195,14 @@ const config = { targets, prompt, deck, prompts, sets };
     const drawBox = $('[data-sr-draw]');
     modes.hidden = false;
 
+    // The Speaking Challenge section around this box: the rubric listens here, and the article prompt/PREP
+    // are hidden while a drawn card is the prompt (only one prompt's requirements on screen).
+    const block = root.closest<HTMLElement>('.speak') ?? root;
+    // A new turn starts: the self-check score of the last turn must not look like this turn's result.
+    // Retry after an error and pause/resume continue the same turn, so they do not send this.
+    const newTake = () => block.dispatchEvent(new CustomEvent('speak:newtake', { bubbles: true }));
+    root.addEventListener('timer:newtake', (e) => { e.stopPropagation(); newTake(); });
+
     const sampleBox = root.querySelector<HTMLDetailsElement>('[data-sr-sample]'); // only rendered when a prompt has samples
     const marked = (t: string) => escapeHtml(t).replace(/\{\{(.+?)\}\}/g, '<mark class="sr__m sr__m--phrase">$1</mark>');
 
@@ -238,6 +248,7 @@ const config = { targets, prompt, deck, prompts, sets };
       mode = b.dataset.srMode as 'article' | 'draw';
       root.querySelectorAll('[data-sr-mode]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
       drawBox.hidden = mode !== 'draw';
+      block.toggleAttribute('data-draw', mode === 'draw');
       if (mode === 'draw') draw(); else { targets = cfg.targets; if (!review.hidden) refresh(); }
     }));
     $('[data-sr-redraw]').addEventListener('click', draw);
@@ -301,6 +312,7 @@ const config = { targets, prompt, deck, prompts, sets };
       clearTake();
       show('mic');
       resetDial();
+      newTake();
       btn.scrollIntoView({ block: 'center' });
     });
 
@@ -316,6 +328,11 @@ const config = { targets, prompt, deck, prompts, sets };
         ? 'Đã sao chép đề và bài nói.'
         : 'Chưa sao chép được. Bạn có thể chọn và sao chép văn bản ở trên.';
     });
+
+    // The prompt cannot change in the middle of a turn
+    function setLocked(on: boolean) {
+      root.querySelectorAll<HTMLButtonElement>('[data-sr-mode], [data-sr-redraw]').forEach((b) => (b.disabled = on));
+    }
 
     // ---- Recording. Nothing touches the mic until the reader presses "Bắt đầu nói".
     let rec: any = null;
@@ -333,6 +350,7 @@ const config = { targets, prompt, deck, prompts, sets };
     // Stops the mic and the timer without touching what was heard
     function cancelRecording() {
       take++;
+      setLocked(false);
       if (!recording && !rec) return;
       recording = false;
       cancelAnimationFrame(raf);
@@ -416,6 +434,19 @@ const config = { targets, prompt, deck, prompts, sets };
       fallback.querySelector<HTMLElement>('[data-toggle]')?.focus({ preventScroll: true });
     });
 
+    $('[data-sr-backmic]').addEventListener('click', () => {
+      // the timer turn is left behind: reset it so it never keeps running hidden
+      fallback.querySelector<HTMLButtonElement>('[data-restart]')?.click();
+      clearTake();
+      show('mic');
+      resetDial();
+      btn.focus({ preventScroll: true });
+    });
+
+    // A2: switching the article back to Read. A running mic turn ends into its review (nothing is lost);
+    // the fallback timer pauses itself (Timer.astro).
+    document.addEventListener('learn:leave', () => { if (recording) stop(); });
+
     partialBtn.addEventListener('click', () => { delete root.dataset.srError; openReview(said()); });
 
     function tick() {
@@ -458,8 +489,10 @@ const config = { targets, prompt, deck, prompts, sets };
       if (!SR) { showError('unsupported'); return; }
       cancelRecording();
       const me = take;
+      if (!said() && leftMs >= SECONDS * 1000) newTake(); // a fresh turn, not a retry of a paused one
       resetDial();
       recording = true;
+      setLocked(true);
       root.classList.add('is-recording');
       btnLabel.textContent = 'Dừng lại';
       btn.setAttribute('aria-pressed', 'true');
@@ -473,6 +506,7 @@ const config = { targets, prompt, deck, prompts, sets };
     function stop() {
       if (!recording) return;
       recording = false;
+      setLocked(false);
       cancelAnimationFrame(raf);
       const me = take;
       btn.disabled = true; // no new take during the short wait below

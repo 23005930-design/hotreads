@@ -1,0 +1,228 @@
+---
+// A2 learning layer (D024–D026): shown after the article in Learn mode, hidden in Read.
+// The article itself never changes between modes. Language and Express reuse the existing
+// PhraseList, Ôn 2 phút and Speaking Challenge, passed in through the slots.
+// Labels here are working copy from prototype v0.4 / Handbook tab 05 §13 (localhost only, waiting for founder review).
+import type { Article } from '../lib/articles';
+type Learn = NonNullable<Article['data']['learn']>;
+interface Props { learn: Learn; phraseCount: number }
+const { learn, phraseCount } = Astro.props;
+const t = learn.thinking;
+const steps = [
+  { id: 'learn-thinking', label: 'Thinking' },
+  { id: 'learn-language', label: 'Language' },
+  { id: 'learn-express', label: 'Express' },
+  ...(learn.transfer ? [{ id: 'learn-transfer', label: 'Take It Further' }] : []),
+];
+---
+<div class="learn" id="hoc-cung-bai" data-learn hidden>
+  <div class="learn__head" tabindex="-1" data-learn-head>
+    <p class="learn__eyebrow">
+      Learning Toolkit
+      {!learn.approved && <span class="learn__draft">Nội dung mới · chưa duyệt public</span>}
+    </p>
+    <h2 class="learn__title section-title" lang="en">Explore your own ideas.</h2>
+    <p>{learn.outcome_vi}</p>
+    <nav class="learn__jumps" aria-label="Các phần học">
+      {steps.map((s) => <a href={`#${s.id}`} data-learn-jump lang="en">{s.label}</a>)}
+    </nav>
+    <button type="button" class="learn__link" data-learn-reread>↑ Xem lại bài đọc</button>
+  </div>
+
+  <section class="learn__step" id="learn-thinking" aria-labelledby="learn-thinking-title">
+    <p class="learn__eyebrow">01</p>
+    <h2 id="learn-thinking-title" class="learn__h section-title" lang="en">Thinking Toolkit</h2>
+    <p class="learn__q" lang="en">{t.question}</p>
+    <p class="learn__vi">{t.question_vi}</p>
+    <p>Thử tự nghĩ 30–45 giây và chọn một ý.</p>
+    {t.prompts.length > 0 && (
+      <ol class="learn__prompts">
+        {t.prompts.map((p) => (
+          <li><span lang="en">{p.en}</span><span class="learn__vi">{p.vi}</span></li>
+        ))}
+      </ol>
+    )}
+    <details class="learn__hint">
+      <summary>Gợi ý nếu cần</summary>
+      <p lang="en">{t.hint_en}</p>
+      <p>{t.hint_vi}</p>
+      {t.hint_more_vi && (
+        <details class="learn__hint learn__hint--more">
+          <summary>Vẫn bí?</summary>
+          <p>{t.hint_more_vi}</p>
+        </details>
+      )}
+      <button type="button" class="learn__link" data-learn-reread>Đọc lại bài để tìm thêm chất liệu</button>
+    </details>
+  </section>
+
+  <section class="learn__step" id="learn-language" aria-labelledby="learn-language-title">
+    <p class="learn__eyebrow">02</p>
+    <h2 id="learn-language-title" class="learn__h section-title" lang="en">Language Toolkit</h2>
+    <p>Chọn 1–2 cụm phù hợp với ý của bạn, không cần dùng cả {phraseCount}.</p>
+    <slot name="language" />
+  </section>
+
+  <section class="learn__step" id="learn-express" aria-labelledby="learn-express-title">
+    <p class="learn__eyebrow">03</p>
+    <h2 id="learn-express-title" class="learn__h section-title" lang="en">Express Your Opinion</h2>
+    <slot name="express" />
+  </section>
+
+  {learn.transfer && (
+    <section class="learn__step" id="learn-transfer" aria-labelledby="learn-transfer-title">
+      <p class="learn__eyebrow">04 · Tùy chọn</p>
+      <h2 id="learn-transfer-title" class="learn__h section-title" lang="en">Take It Further</h2>
+      <details class="learn__hint" data-learn-transfer>
+        <summary>Thử vận dụng vào chủ đề khác</summary>
+        <p class="learn__q" lang="en">{learn.transfer.question}</p>
+        <p class="learn__vi">{learn.transfer.question_vi}</p>
+        <p>Tự nghĩ một ý, lý do, ví dụ hoặc ngoại lệ trước khi xem gợi ý.</p>
+        <button type="button" class="learn__link" aria-expanded="false" aria-controls="learn-transfer-hint" data-learn-transfer-hint>Xem gợi ý nếu cần</button>
+        <p id="learn-transfer-hint" lang="en" hidden>{learn.transfer.hint}</p>
+      </details>
+    </section>
+  )}
+
+  <button type="button" class="btn btn--secondary learn__exit" data-learn-exit>← Về chế độ Read</button>
+</div>
+
+<script>
+  import { keepPlace } from '../lib/keep-place';
+
+  const article = document.querySelector<HTMLElement>('[data-article-mode]');
+  const layer = document.querySelector<HTMLElement>('[data-learn]');
+  if (article && layer) {
+    const head = layer.querySelector<HTMLElement>('[data-learn-head]')!;
+    const switchBtns = document.querySelectorAll<HTMLButtonElement>('[data-mode-btn]');
+    const micro = document.querySelector<HTMLElement>('[data-mode-micro]');
+    const invite = document.querySelector<HTMLElement>('[data-learn-invite]');
+    const readOnlyHidden = document.querySelectorAll<HTMLElement>('[data-learn-only]');
+    const top = document.querySelector<HTMLElement>('[data-article-top]');
+    const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth') as ScrollBehavior;
+    const MICRO = {
+      read: 'Đọc và khám phá góc nhìn mới. · Learn: phát triển ý và diễn đạt.',
+      learn: 'Đọc, khám phá cách diễn đạt và thực hành.',
+    };
+    let mode: 'read' | 'learn' = 'read';
+
+    const apply = (next: 'read' | 'learn') => {
+      mode = next;
+      article.dataset.articleMode = next;
+      layer.hidden = next !== 'learn';
+      if (invite) invite.hidden = next === 'learn';
+      readOnlyHidden.forEach((el) => (el.hidden = next !== 'learn'));
+      switchBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.modeBtn === next)));
+      if (micro) micro.textContent = MICRO[next];
+      // the URL stays the same page; #learn only lets a reload or a shared link reopen Learn
+      history.replaceState(history.state, '', next === 'learn' ? '#learn' : location.pathname + location.search);
+    };
+
+    // Switching never scrolls to the toolkit and never resets a speaking turn.
+    const setMode = (next: 'read' | 'learn') => {
+      if (next === mode) return;
+      const wasInLayer = next === 'read' && layer.getBoundingClientRect().top < window.innerHeight / 2;
+      // a running mic turn is stopped into its review, a running timer pauses; nothing is wiped
+      if (next === 'read') document.dispatchEvent(new CustomEvent('learn:leave'));
+      keepPlace(() => apply(next));
+      // leaving Learn from inside the toolkit: land on the end of the article instead of a blank spot
+      if (wasInLayer && invite) invite.scrollIntoView({ block: 'center', behavior: 'instant' as ScrollBehavior });
+    };
+
+    switchBtns.forEach((b) => b.addEventListener('click', () => setMode(b.dataset.modeBtn as 'read' | 'learn')));
+
+    // End-of-article invitation: opens Learn and moves to the toolkit right below it
+    invite?.querySelector('[data-learn-open]')?.addEventListener('click', () => {
+      setMode('learn');
+      head.scrollIntoView({ block: 'start', behavior: smooth() });
+      head.focus({ preventScroll: true });
+    });
+
+    // Read the article again without leaving Learn
+    layer.querySelectorAll('[data-learn-reread]').forEach((b) => b.addEventListener('click', () => {
+      top?.scrollIntoView({ block: 'start', behavior: smooth() });
+      top?.focus({ preventScroll: true });
+    }));
+
+    layer.querySelector('[data-learn-exit]')?.addEventListener('click', () => {
+      setMode('read');
+      document.querySelector<HTMLButtonElement>('[data-mode-btn="read"]')?.focus({ preventScroll: true });
+    });
+
+    layer.querySelectorAll<HTMLAnchorElement>('[data-learn-jump]').forEach((a) => a.addEventListener('click', (e) => {
+      e.preventDefault();
+      const target = document.getElementById(a.getAttribute('href')!.slice(1));
+      if (!target) return;
+      const box = target.querySelector<HTMLDetailsElement>('[data-learn-transfer]');
+      if (box) box.open = true;
+      target.scrollIntoView({ block: 'start', behavior: smooth() });
+    }));
+
+    const hintBtn = layer.querySelector<HTMLButtonElement>('[data-learn-transfer-hint]');
+    hintBtn?.addEventListener('click', () => {
+      const hint = document.getElementById('learn-transfer-hint')!;
+      hint.hidden = !hint.hidden;
+      hintBtn.setAttribute('aria-expanded', String(!hint.hidden));
+    });
+
+    // A link or reload with #learn opens Learn. A fresh visit goes to the toolkit; a reload keeps its place.
+    if (location.hash === '#learn') {
+      apply('learn');
+      const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+      if (nav?.type !== 'reload' && nav?.type !== 'back_forward') {
+        requestAnimationFrame(() => { head.scrollIntoView({ block: 'start' }); head.focus({ preventScroll: true }); });
+      }
+    } else {
+      apply('read');
+    }
+  }
+</script>
+
+<style>
+  .learn { margin-top: 48px; }
+  .learn[hidden] { display: none; }
+  .learn__head {
+    background: var(--white); border: 1.5px solid var(--ink); box-shadow: 4px 4px 0 var(--green);
+    padding: 20px 18px; scroll-margin-top: calc(var(--header-h) + 16px);
+  }
+  @media (min-width: 768px) { .learn__head { padding: 26px 30px; } }
+  .learn__head:focus { outline: none; }
+  .learn__head:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .learn__head > p { margin: 0 0 10px; }
+  .learn__eyebrow {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+    margin: 0 0 6px; font-size: .8125rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+  }
+  .learn__draft { letter-spacing: 0; text-transform: none; font-weight: 600; background: var(--yellow); color: var(--ink); padding: 2px 8px; border: 1px solid var(--ink); }
+  .learn__title { font-size: clamp(1.7rem, 5.5vw, 2.3rem); margin: 0 0 10px; }
+  .learn__jumps { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 6px; }
+  .learn__jumps a {
+    display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px;
+    border: 1px solid var(--ink); background: var(--cream); color: var(--ink);
+    font-weight: 600; font-size: .875rem; text-decoration: none;
+  }
+  .learn__jumps a:hover { background: var(--yellow); }
+  .learn__link {
+    background: none; border: 0; padding: 8px 0; min-height: 44px; cursor: pointer;
+    font: 600 .9375rem var(--font-body); color: var(--ink);
+    text-decoration: underline; text-decoration-color: var(--pink); text-decoration-thickness: 2px; text-underline-offset: 4px;
+  }
+
+  .learn__step { border-top: 1px solid var(--ink); margin-top: 48px; padding-top: 22px; scroll-margin-top: calc(var(--header-h) + 16px); }
+  .learn__h { font-size: clamp(1.6rem, 5vw, 2.1rem); margin: 0 0 12px; }
+  .learn__q { font-weight: 700; font-size: 1.125rem; line-height: 1.45; margin: 0 0 4px; }
+  .learn__vi { display: block; color: var(--muted); font-size: .9375rem; margin: 0 0 12px; }
+  .learn__prompts { padding-left: 22px; margin: 0 0 16px; display: grid; gap: 10px; }
+  .learn__prompts .learn__vi { margin: 2px 0 0; }
+
+  .learn__hint { border: 1px solid var(--ink); background: var(--white); margin: 10px 0; padding: 0 14px; }
+  .learn__hint > summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 700; }
+  .learn__hint > p { margin: 0 0 10px; }
+  .learn__hint--more { background: var(--cream); }
+  .learn__hint p[hidden] { display: none; }
+
+  /* The reused components sit flush inside their step */
+  .learn__step > :global(section) { margin-top: 40px; }
+  .learn__step :global(.speak) { margin-top: 84px !important; }
+  .learn__exit { margin-top: 40px; }
+</style>
