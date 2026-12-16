@@ -46,9 +46,14 @@ const EMAIL_ENTRY = 'entry.936135865';
   .email-cta { position: relative; background: var(--yellow); border: 1px solid var(--ink); overflow: hidden; }
   .email-cta :global(.email-cta__mascot) { position: absolute; right: 10px; bottom: 10px; width: 84px; }
   .email-cta__note { max-width: calc(100% - 90px); }
-  @media (min-width: 768px) { .email-cta :global(.email-cta__mascot) { width: 150px; right: 36px; bottom: 50%; transform: translateY(50%); } .email-cta__note { max-width: none; } .email-cta__inner { padding-right: 210px; } }
   .email-cta__inner { padding: 28px 20px; max-width: 640px; }
-  @media (min-width: 768px) { .email-cta__inner { padding: 40px 44px; } }
+  /* Wide: Bỏng stands in its own column on the right; the text and form keep clear of it.
+     (The padding-right used to sit before the padding shorthand, which overrode it, so Bỏng covered the text and button.) */
+  @media (min-width: 768px) {
+    .email-cta :global(.email-cta__mascot) { width: 150px; right: 36px; bottom: 50%; transform: translateY(50%); }
+    .email-cta__note { max-width: none; }
+    .email-cta__inner { padding: 40px 210px 40px 44px; max-width: 806px; } /* text column stays 552px wide where there is room, as before */
+  }
   .email-cta h2 { font-size: clamp(1.6rem, 5vw, 2.2rem); }
   .email-cta__form { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
   .email-cta__input {

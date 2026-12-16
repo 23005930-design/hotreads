@@ -31,7 +31,15 @@ const coverSrcset = /images\.unsplash\.com/.test(d.cover.src) && /[?&]w=\d+/.tes
 
   <article class="article" data-article-mode={learn ? 'read' : undefined}>
     <header class="article-head wrap-article" data-article-top tabindex="-1">
-      <CategoryPill category={d.category} />
+      <div class="article-head__top">
+        <CategoryPill category={d.category} />
+        {hasTranslations && (
+          <div class="lang-toggle" role="group" aria-label="Cách hiển thị bài">
+            <button type="button" aria-pressed="true" data-lang="en">English</button>
+            <button type="button" aria-pressed="false" data-lang="bi">Song ngữ</button>
+          </div>
+        )}
+      </div>
       <p class="article-head__sub">{d.subtitle_vi}</p>
       <h1 lang="en">{d.title}</h1>
       <p class="article-head__meta">
@@ -74,12 +82,6 @@ const coverSrcset = /images\.unsplash\.com/.test(d.cover.src) && /[?&]w=\d+/.tes
 
     <div class="wrap-article article-main">
       <div class="article-text">
-      {hasTranslations && (
-        <div class="lang-toggle" role="group" aria-label="Cách hiển thị bài">
-          <button type="button" aria-pressed="true" data-lang="en">English</button>
-          <button type="button" aria-pressed="false" data-lang="bi">Song ngữ</button>
-        </div>
-      )}
       <div class="article-body" lang="en" data-article-body>
         <slot />
       </div>
@@ -266,17 +268,18 @@ const coverSrcset = /images\.unsplash\.com/.test(d.cover.src) && /[?&]w=\d+/.tes
   .article-body :global(.tr) { color: var(--muted); border-left: 3px solid var(--pink); padding-left: 14px; font-size: .9375rem; line-height: 1.65; display: none; margin-top: -.5em; }
   .article-body.is-bilingual :global(.tr) { display: block; }
 
+  /* English / Song ngữ (17/12/2026): in the article header, on the category row, right-aligned to the title column.
+     Not sticky. Smaller than Read/Learn. On a narrow screen it drops to the next line when the row is full. */
+  .article-head__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
   .lang-toggle {
-    position: sticky; top: calc(var(--header-h) + 12px); z-index: 20;
-    display: flex; width: max-content; margin: 0 0 20px auto;
+    display: flex; width: max-content; margin: 0 0 0 auto;
     border: 1px solid var(--ink); background: var(--white);
   }
   .lang-toggle button {
-    min-height: 40px; padding: 0 14px; border: 0; background: var(--white); color: var(--ink);
-    font: 700 .875rem var(--font-body); cursor: pointer;
+    min-height: 32px; padding: 0 10px; border: 0; background: var(--white); color: var(--ink);
+    font: 700 .8125rem var(--font-body); cursor: pointer;
   }
   .lang-toggle button + button { border-left: 1px solid var(--ink); }
-  @media (max-width: 599px) { .lang-toggle button { min-height: 36px; padding: 0 10px; font-size: .8125rem; } }
   .lang-toggle button[aria-pressed='true'] { background: var(--ink); color: var(--white); }
 
   .article-head:focus { outline: none; }
