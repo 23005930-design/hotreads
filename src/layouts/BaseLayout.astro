@@ -20,6 +20,8 @@ const {
   noindex = false,
 } = Astro.props;
 
+// Vercel Preview deployments (branch previews) are for internal review: keep every page out of search engines.
+const isPreview = process.env.VERCEL_ENV === 'preview';
 const fullTitle = title ? `${title} · HotReads` : `HotReads · ${SITE.promise}`;
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
 const ogImage = new URL(image, SITE.url).href;
@@ -34,7 +36,7 @@ const ogImage = new URL(image, SITE.url).href;
     <link rel="canonical" href={canonical} />
     <!-- Article covers come from Unsplash: open the connection early -->
     <link rel="preconnect" href="https://images.unsplash.com" />
-    {noindex && <meta name="robots" content="noindex" />}
+    {isPreview ? <meta name="robots" content="noindex, nofollow" /> : noindex && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#fffaf0" />
 
     <meta property="og:site_name" content="HotReads" />

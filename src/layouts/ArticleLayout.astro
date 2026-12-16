@@ -17,8 +17,10 @@ interface Props { article: Article; related: Article[]; hasTranslations: boolean
 const { article, related, hasTranslations } = Astro.props;
 const d = article.data;
 // A2 Read/Learn (D024–D026): only articles with a learning layer get the switch. Others keep the old layout,
-// with every learning feature still on the page. Unapproved layers show only on localhost.
-const learn = d.learn && (d.learn.approved || import.meta.env.DEV) ? d.learn : null;
+// with every learning feature still on the page. Unapproved layers show only on localhost
+// and on Vercel Preview deployments (branch previews for founder/Product review). Never on production.
+const showDrafts = import.meta.env.DEV || process.env.VERCEL_ENV === 'preview';
+const learn = d.learn && (d.learn.approved || showDrafts) ? d.learn : null;
 
 // Unsplash covers can be fetched at any width: phones get a small file, big screens the full one.
 const sized = (w: number) => d.cover.src.replace(/([?&])w=\d+/, `$1w=${w}`);

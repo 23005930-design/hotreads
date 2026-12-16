@@ -29,7 +29,9 @@ const RETIRED_MEANINGS: [string, string][] = [
   ['be the exception, not the rule', 'trường hợp ngoại lệ, không phải điều thường thấy'],
 ];
 const meaningOf = new Map([...RETIRED_MEANINGS, ...deck.map((c) => [c.text, c.meaning] as [string, string])]);
-const sets = DRAW_SETS.filter((d) => d.status === 'approved' || import.meta.env.DEV).map((d) => ({
+// Draft sets show on localhost and on Vercel Preview deployments only, never on production.
+const showDrafts = import.meta.env.DEV || process.env.VERCEL_ENV === 'preview';
+const sets = DRAW_SETS.filter((d) => d.status === 'approved' || showDrafts).map((d) => ({
   prompt: d.prompt,
   status: d.status,
   cards: d.phrases.map((t) => ({ text: t, meaning: meaningOf.get(t) ?? '' })),
