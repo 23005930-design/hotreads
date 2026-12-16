@@ -20,7 +20,15 @@ const deck = (await getArticles()).flatMap((a) =>
 );
 // Prompts with 6 phrases and a 60-second sample for every 3-phrase draw. Drafts show only on localhost (npm run dev),
 // so an unapproved sample can never reach the live site; set status: 'approved' once Uyên has approved them.
-const meaningOf = new Map(deck.map((c) => [c.text, c.meaning]));
+// Phrases retired from "suffer to be creative" by D037 are still used by the draft draw sets:
+// keep their approved meanings (verbatim from the article before D037) so those cards don't lose them.
+const RETIRED_MEANINGS: [string, string][] = [
+  ['come up with sth', 'nghĩ ra (ý tưởng, cách giải quyết, lý do)'],
+  ["I'm not really the ___ type", 'mình không phải kiểu người ___'],
+  ["There's some truth to sth, but…", 'điều đó cũng có phần đúng, nhưng…'],
+  ['be the exception, not the rule', 'trường hợp ngoại lệ, không phải điều thường thấy'],
+];
+const meaningOf = new Map([...RETIRED_MEANINGS, ...deck.map((c) => [c.text, c.meaning] as [string, string])]);
 const sets = DRAW_SETS.filter((d) => d.status === 'approved' || import.meta.env.DEV).map((d) => ({
   prompt: d.prompt,
   status: d.status,

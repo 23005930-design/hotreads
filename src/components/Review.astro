@@ -10,14 +10,23 @@ import type { Article } from '../lib/articles';
 interface Props { phrases: Article['data']['phrases']; body: string; slug: string; articleTitle: string }
 const { phrases, body, slug, articleTitle } = Astro.props;
 
-type Sentence = { text: string; start: number; end: number };
+// gaps: where the phrase sits. A split frame has more than one gap:
+// "{{Just because}} it's popular {{doesn't mean}} it's good." -> two gaps (D037).
+type Sentence = { text: string; gaps: [number, number][] };
 
-// "He can't {{read the room}}." -> text without the marks, plus where the phrase sits
+// "He can't {{read the room}}." -> text without the marks, plus where each marked part sits
 const fromMarked = (raw: string): Sentence | null => {
-  const m = raw.match(/\{\{([^{}]+)\}\}/);
-  if (!m || m.index === undefined) return null;
-  const text = raw.replace(/\{\{([^{}]+)\}\}/, '$1');
-  return { text, start: m.index, end: m.index + m[1].length };
+  const gaps: [number, number][] = [];
+  let text = '';
+  let last = 0;
+  for (const m of raw.matchAll(/\{\{([^{}]+)\}\}/g)) {
+    text += raw.slice(last, m.index);
+    gaps.push([text.length, text.length + m[1].length]);
+    text += m[1];
+    last = m.index! + m[0].length;
+  }
+  if (!gaps.length) return null;
+  return { text: text + raw.slice(last), gaps };
 };
 
 // Fallback: the exact words of each phrase as marked in the article body {{shown text|key}}
@@ -30,7 +39,7 @@ const fromArticle = (p: Props['phrases'][number]): Sentence[] => {
   const shown = (shownByKey[p.key] ?? []).find((t) => s.toLowerCase().includes(t.toLowerCase()));
   if (!shown) return [];
   const start = s.toLowerCase().indexOf(shown.toLowerCase());
-  return [{ text: s, start, end: start + shown.length }];
+  return [{ text: s, gaps: [[start, start + shown.length]] }];
 };
 
 const items = phrases.flatMap((p) => {
@@ -98,7 +107,7 @@ const items = phrases.flatMap((p) => {
 <script>
   import { addItem, has } from '../lib/notebook';
 
-  type Sentence = { text: string; start: number; end: number };
+  type Sentence = { text: string; gaps: [number, number][] };
   type Item = { key: string; base: string; meaning: string; example: string; sentences: Sentence[] };
   type Q = { item: Item; s: Sentence; kind: 'shuffle' | 'blank'; answer: string; tiles: string[]; options: string[] };
 
@@ -203,11 +212,25 @@ const items = phrases.flatMap((p) => {
     const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
     const words = (t: string) => t.trim().split(/\s+/).filter(Boolean);
     const norm = (t: string) => t.toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, ' ').trim();
-    const shownOf = (s: Sentence) => s.text.slice(s.start, s.end);
+    // the marked parts in order; a split frame reads "Just because … doesn't mean"
+    const partsOf = (s: Sentence) => s.gaps.map(([a, b]) => s.text.slice(a, b));
+    const shownOf = (s: Sentence) => partsOf(s).join(' … ');
+    // the sentence as plain-text pieces and gaps, in order
+    const pieces = (s: Sentence) => {
+      const out: ({ text: string } | { gap: number })[] = [];
+      let at = 0;
+      s.gaps.forEach(([a, b], i) => {
+        if (a > at) out.push({ text: s.text.slice(at, a) });
+        out.push({ gap: i });
+        at = b;
+      });
+      if (at < s.text.length) out.push({ text: s.text.slice(at) });
+      return out;
+    };
 
     // Xếp chữ: only the words of the phrase itself are tiles
     function makeShuffle(it: Item, s: Sentence): Q {
-      const chunk = words(shownOf(s));
+      const chunk = words(partsOf(s).join(' '));
       let tiles = shuffle(chunk);
       for (let n = 0; n < 8 && tiles.join(' ') === chunk.join(' '); n++) tiles = shuffle(chunk);
       return { item: it, s, kind: 'shuffle', answer: chunk.join(' '), tiles, options: [] };
@@ -296,28 +319,38 @@ const items = phrases.flatMap((p) => {
 
     function drawSentence() {
       const q = qs[idx];
-      const before = q.s.text.slice(0, q.s.start);
-      const after = q.s.text.slice(q.s.end);
+      const state = answered ? (lastOk ? ' is-right' : ' is-wrong') : '';
+      // Xếp chữ: chosen tiles fill the gaps in order, each gap taking as many words as it holds
+      const sizes = partsOf(q.s).map((p) => words(p).length);
+      const startOf = (g: number) => sizes.slice(0, g).reduce((n, x) => n + x, 0);
+      // Điền chỗ trống: a split option ("Just because … doesn't mean") fills one gap per part
+      const chosen = choice ? choice.split(' … ') : [];
       sentence.replaceChildren();
-      if (before) sentence.append(before);
-      if (q.kind === 'shuffle') {
-        const slot = el('span', 'rv__slot' + (picked.length ? ' is-filled' : '') + (answered ? (lastOk ? ' is-right' : ' is-wrong') : ''));
-        if (!picked.length) slot.setAttribute('aria-label', 'Chỗ trống');
-        picked.forEach((ti, pos) => {
-          const b = el('button', 'rv__tile rv__tile--in', q.tiles[ti]) as HTMLButtonElement;
-          b.type = 'button';
-          b.disabled = answered;
-          b.setAttribute('aria-label', `Bỏ chữ “${q.tiles[ti]}” ra`);
-          b.addEventListener('click', () => { sfx.tap(); picked.splice(pos, 1); drawSentence(); drawBank(); updateCheck(); });
-          slot.append(b);
-        });
-        sentence.append(slot);
-      } else {
-        const blank = el('span', 'rv__blank' + (choice ? ' is-filled' : '') + (answered ? (lastOk ? ' is-right' : ' is-wrong') : ''), choice ?? '');
-        if (!choice) blank.setAttribute('aria-label', 'Chỗ trống');
-        sentence.append(blank);
-      }
-      if (after) sentence.append(after);
+      pieces(q.s).forEach((pc) => {
+        if ('text' in pc) { sentence.append(pc.text); return; }
+        const g = pc.gap;
+        if (q.kind === 'shuffle') {
+          const from = startOf(g);
+          const last = g === sizes.length - 1;
+          const mine = picked.map((ti, pos) => ({ ti, pos })).filter(({ pos }) => pos >= from && (last || pos < from + sizes[g]));
+          const slot = el('span', 'rv__slot' + (mine.length ? ' is-filled' : '') + state);
+          if (!mine.length) slot.setAttribute('aria-label', 'Chỗ trống');
+          mine.forEach(({ ti, pos }) => {
+            const b = el('button', 'rv__tile rv__tile--in', q.tiles[ti]) as HTMLButtonElement;
+            b.type = 'button';
+            b.disabled = answered;
+            b.setAttribute('aria-label', `Bỏ chữ “${q.tiles[ti]}” ra`);
+            b.addEventListener('click', () => { sfx.tap(); picked.splice(pos, 1); drawSentence(); drawBank(); updateCheck(); });
+            slot.append(b);
+          });
+          sentence.append(slot);
+        } else {
+          const text = chosen[g] ?? '';
+          const blank = el('span', 'rv__blank' + (text ? ' is-filled' : '') + state, text);
+          if (!text) blank.setAttribute('aria-label', 'Chỗ trống');
+          sentence.append(blank);
+        }
+      });
     }
 
     function drawBank() {
@@ -376,7 +409,7 @@ const items = phrases.flatMap((p) => {
         txt.append(el('span', 'rv__fbline', 'Câu đúng:'));
         const en = el('span', 'rv__answer');
         en.lang = 'en';
-        en.append(q.s.text.slice(0, q.s.start), el('b', '', q.answer), q.s.text.slice(q.s.end));
+        pieces(q.s).forEach((pc) => en.append('text' in pc ? pc.text : el('b', '', partsOf(q.s)[pc.gap])));
         txt.append(en);
       }
       feedback.replaceChildren(cai, txt);

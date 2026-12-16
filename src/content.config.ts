@@ -19,12 +19,13 @@ const phrase = z.object({
 
 // Extra vocabulary (beyond the 5 phrases). Marked in the body as [[shown text|key]].
 // Words below the article's level stay hoverable but are left out of any list or count.
+// `level` may be left out when the sense-level CEFR is not verified yet (D037): the card then shows no level.
 const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;
 const word = z.object({
   key: z.string().regex(/^[a-z0-9-]+$/, 'key: chỉ dùng chữ thường, số và dấu gạch ngang'),
   word: z.string(),
   kind: z.enum(['word', 'phrase']),
-  level: z.enum(LEVELS),
+  level: z.enum(LEVELS).optional(),
   pos: z.string(),
   meaning_vi: z.string(),
   example_en: z.string(),
@@ -79,10 +80,24 @@ const articles = defineCollection({
         hint_vi: z.string(),
         hint_more_vi: z.string().optional(),
       }),
+      // Take It Further. The D037 fields (title … closing) are optional so an older `transfer` with only `hint` still works.
       transfer: z.object({
+        title: z.string().optional(),
+        invite: z.string().optional(),
+        // Only for a state that really shows the reader expressed an idea in English (D035). Not shown today.
+        invite_done: z.string().optional(),
+        cta: z.string().optional(),
         question: z.string(),
         question_vi: z.string(),
-        hint: z.string(),
+        instruction: z.string().optional(),
+        // Optional supports, each opened on its own and closed at first
+        supports: z.array(z.object({
+          label: z.string(),
+          inline: z.boolean().default(false),
+          items: z.array(z.object({ en: z.string(), vi: z.string() })),
+        })).default([]),
+        closing: z.string().optional(),
+        hint: z.string().optional(),
       }).optional(),
     }).optional(),
     footnote: z.string().nullable().optional(),

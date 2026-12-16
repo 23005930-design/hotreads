@@ -8,6 +8,10 @@ type Learn = NonNullable<Article['data']['learn']>;
 interface Props { learn: Learn; phraseCount: number }
 const { learn, phraseCount } = Astro.props;
 const t = learn.thinking;
+const tr = learn.transfer;
+// D037 Take It Further: an invitation + CTA that opens the activity in place, with optional supports.
+// Older transfer data (question + hint only) keeps the previous box.
+const trFinal = !!(tr && tr.cta && tr.invite);
 const steps = [
   { id: 'learn-thinking', label: 'Thinking' },
   { id: 'learn-language', label: 'Language' },
@@ -69,7 +73,38 @@ const steps = [
     <slot name="express" />
   </section>
 
-  {learn.transfer && (
+  {tr && trFinal && (
+    <section class="learn__step" id="learn-transfer" aria-labelledby="learn-transfer-title">
+      <p class="learn__eyebrow">04 · Tùy chọn</p>
+      <h2 id="learn-transfer-title" class="learn__h section-title" lang="en">Take It Further</h2>
+      {tr.title && <p class="learn__q" lang="en">{tr.title}</p>}
+      {/* D035: always the default invitation. No existing state can confirm the reader expressed an idea in English. */}
+      <p>{tr.invite}</p>
+      <button type="button" class="btn btn--secondary learn__cta" aria-expanded="false" aria-controls="learn-transfer-task" data-learn-transfer-open>{tr.cta}</button>
+      <div class="learn__task" id="learn-transfer-task" hidden data-learn-transfer-task>
+        <p class="learn__q" lang="en">{tr.question}</p>
+        <p class="learn__vi">{tr.question_vi}</p>
+        {tr.instruction && <p>{tr.instruction}</p>}
+        {tr.supports.map((s) => (
+          <details class="learn__hint">
+            <summary>{s.label}</summary>
+            {s.inline ? (
+              <ul class="learn__support learn__support--inline">
+                {s.items.map((it) => <li><span lang="en" class="learn__support-en">{it.en}</span> {it.vi}</li>)}
+              </ul>
+            ) : (
+              <ul class="learn__support">
+                {s.items.map((it) => <li><span lang="en">{it.en}</span><span class="learn__vi">{it.vi}</span></li>)}
+              </ul>
+            )}
+          </details>
+        ))}
+        {tr.closing && <p class="learn__closing">{tr.closing}</p>}
+      </div>
+    </section>
+  )}
+
+  {tr && !trFinal && (
     <section class="learn__step" id="learn-transfer" aria-labelledby="learn-transfer-title">
       <p class="learn__eyebrow">04 · Tùy chọn</p>
       <h2 id="learn-transfer-title" class="learn__h section-title" lang="en">Take It Further</h2>
@@ -155,8 +190,18 @@ const steps = [
       if (!target) return;
       const box = target.querySelector<HTMLDetailsElement>('[data-learn-transfer]');
       if (box) box.open = true;
+      // the D037 activity stays behind its CTA: jumping to it never opens it for the reader
       target.scrollIntoView({ block: 'start', behavior: smooth() });
     }));
+
+    // Take It Further CTA: opens the activity in place; pressing it again closes it (the reader can stop any time)
+    const trOpen = layer.querySelector<HTMLButtonElement>('[data-learn-transfer-open]');
+    const trTask = layer.querySelector<HTMLElement>('[data-learn-transfer-task]');
+    trOpen?.addEventListener('click', () => {
+      if (!trTask) return;
+      trTask.hidden = !trTask.hidden;
+      trOpen.setAttribute('aria-expanded', String(!trTask.hidden));
+    });
 
     const hintBtn = layer.querySelector<HTMLButtonElement>('[data-learn-transfer-hint]');
     hintBtn?.addEventListener('click', () => {
@@ -220,6 +265,15 @@ const steps = [
   .learn__hint > p { margin: 0 0 10px; }
   .learn__hint--more { background: var(--cream); }
   .learn__hint p[hidden] { display: none; }
+
+  /* Take It Further (D037): same restrained treatment as the Thinking hint, no new colours */
+  .learn__cta { margin: 4px 0 8px; }
+  .learn__task { margin-top: 14px; }
+  .learn__task[hidden] { display: none; }
+  .learn__support { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 10px; }
+  .learn__support .learn__vi { margin: 2px 0 0; }
+  .learn__support--inline .learn__support-en { font-weight: 700; }
+  .learn__closing { margin: 16px 0 0; }
 
   /* The reused components sit flush inside their step */
   .learn__step > :global(section) { margin-top: 40px; }

@@ -33,7 +33,10 @@ const data = {
   w: Object.fromEntries(words.map((w) => {
     const easy = isEasyWord(w.level, articleLevel);
     return [w.key, {
-      title: w.word, sub: w.pos, level: `${w.level} · ${LEVEL_NAME[w.level]}`, comfort: easy ? '' : (COMFORT[w.level] ?? ''),
+      // no verified level (D037): no badge and no level-based comfort line
+      title: w.word, sub: w.pos,
+      level: w.level ? `${w.level} · ${LEVEL_NAME[w.level]}` : '',
+      comfort: w.level && !easy ? (COMFORT[w.level] ?? '') : '',
       meaning: w.meaning_vi, en: w.example_en, vi: w.example_vi,
     }];
   })),

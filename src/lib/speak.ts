@@ -17,6 +17,7 @@ const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // Irregular verbs that show up in our phrases; regular ones get -s/-ed/-ing below
 const IRREGULAR: Record<string, string[]> = {
   come: ['came', 'comes', 'coming'],
+  bring: ['brought', 'brings', 'bringing'],
   take: ['took', 'taken', 'takes', 'taking'],
   see: ['saw', 'seen', 'sees', 'seeing'],
   make: ['made', 'makes', 'making'],
@@ -47,7 +48,7 @@ function wordRe(w: string): string {
     "i'm": "i(?:'m| am)", "you're": "you(?:'re| are)", "we're": "we(?:'re| are)", "they're": "they(?:'re| are)",
     "there's": "there(?:'s| is)", "it's": "it(?:'s| is)", "that's": "that(?:'s| is)",
     "doesn't": "does(?:n't| not)", "don't": "do(?:n't| not)", "isn't": "is(?:n't| not)", "can't": "(?:can't|cannot|can not)",
-    "won't": "(?:won't|will not)", "didn't": "did(?:n't| not)",
+    "won't": "(?:won't|will not)", "didn't": "did(?:n't| not)", "hadn't": "had(?:n't| not)",
   };
   return special[lw] ?? esc(lw);
 }
@@ -65,7 +66,8 @@ export function phraseRegex(phrase: string): RegExp | null {
     .trim()
     .split(/\s+/)
     .filter(Boolean);
-  const isGap = (t: string) => /^(A|B|_+)$/.test(t);
+  // A/B and X/Y are free slots ("What I find particularly interesting about X is Y", D037)
+  const isGap = (t: string) => /^(A|B|X|Y|_+)$/.test(t);
   const isObj = (t: string) => /^(sth|sb|something|someone)$/i.test(t);
   // trailing placeholders say nothing; trailing "but"/"that" are often left out when speaking
   while (toks.length && (isGap(toks[toks.length - 1]) || isObj(toks[toks.length - 1]))) toks.pop();
@@ -88,7 +90,7 @@ export function phraseRegex(phrase: string): RegExp | null {
       needSep = false;
       return;
     }
-    const re = i === 0 && /^[a-z]+$/.test(lw) && !['i', 'it', 'there', 'just', 'so'].includes(lw)
+    const re = i === 0 && /^[a-z]+$/.test(lw) && !['i', 'it', 'there', 'just', 'so', 'what'].includes(lw)
       ? `(?:${verbForms(lw).map(esc).join('|')})`
       : wordRe(t);
     src += (needSep ? SEP : '') + re;
