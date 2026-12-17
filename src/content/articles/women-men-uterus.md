@@ -1,254 +1,255 @@
 ---
+# UTERUS — EDITORIAL PACKAGE v1.0 (Handbook tab 05 §25, 17/12/2026). MENTOR PREVIEW DRAFT: not approved for publication.
+# Body, translation, glossary, expressions, review, Thinking, Speaking, Take It Further and outcomes are copied verbatim
+# from the package. The legacy 2,077-word version stays in git history (a92b216). Do not merge this to main before founder approval.
 title: "Are women just men with a uterus?"
 slug: women-men-uterus
 category: deep
+# Existing subtitle kept for preview; proposed replacement "Giá trị của phụ nữ có nằm ở khả năng sinh con?" waits for the founder (§25.0).
 subtitle_vi: "Ngoài chuyện sinh con, nam và nữ khác nhau đến đâu?"
+# B2+ and 4 minutes are provisional (§25.0).
 level: B2+
-read_minutes: 10
+read_minutes: 4
 date: 2026-11-26
-outcome_vi: "nói được bạn nghĩ khả năng đọc cảm xúc là bẩm sinh hay do luyện, có lý do và ví dụ, và phản bác một ý kiến khác một cách lịch sự."
+# Read benefit, draft (§25.8). Read placement waits for the founder (D048).
+outcome_vi: "Khám phá cách chúng ta đánh giá giá trị của một người và vì sao một khả năng riêng lẻ chưa thể nói lên tất cả về họ."
 cover:
   src: "https://images.unsplash.com/photo-1708201597035-60691c4152cb?w=1600&q=75&auto=format&fit=crop"
   alt: "Một người phụ nữ và một người đàn ông đứng trò chuyện bên bờ sông"
   credit: "Unsplash"
 sources:
-  - label: "A Threads comment and six studies, linked in the text"
-    url: null
+  - label: "Mary M. Hausfeld et al., Emotion (2026)"
+    url: "https://doi.org/10.1037/emo0001733"
 phrases:
-  - key: pick-up-on
-    phrase: "pick up on sth"
-    base: "pick up on sth"
-    form: "pick up on · hiện tại đơn"
-    meaning_vi: "nhận ra (tâm trạng, ẩn ý) dù người kia chưa nói"
-    example_en: "She picked up on my mood before I said anything."
-    example_vi: "Cô ấy nhận ra tâm trạng của mình trước khi mình kịp nói gì."
-    sentence_in_text: "We read faces, pick up on moods, sense when something is off."
+  # D047 selection. Keys: take-for-granted kept from the legacy article; the other four are new.
+  # Retired keys (pick-up-on, read-the-room, depends-on, see-where-coming-from) stay readable in readers' Sổ tay.
+  - key: to-some-extent
+    phrase: "To some extent"
+    base: "To some extent"
+    form: "To some extent, + mệnh đề"
+    meaning_vi: "Ở một mức độ nào đó, phần nào"
+    example_en: "To some extent, I understand why my parents worry about me studying abroad."
+    example_vi: "Ở một mức độ nào đó, mình hiểu vì sao bố mẹ lo lắng khi mình đi du học."
+    sentence_in_text: "And to some extent, I think there's some truth to that."
     review:
-      - "My mum always {{picks up on}} it when I'm stressed, even over the phone."
-      - "Examiners {{pick up on}} memorised answers very quickly."
-  - key: read-the-room
-    phrase: "read the room"
-    base: "read the room"
-    form: "can read the room · hiện tại đơn"
-    meaning_vi: "nắm được bầu không khí, tâm trạng chung của mọi người"
-    example_en: "He told a joke at the wrong moment. He just can't read the room."
-    example_vi: "Anh ấy kể chuyện cười sai lúc. Đúng là không biết nhìn không khí."
-    sentence_in_text: "If they are right, then the caretaking the commenter waves away is part of why he can read the room at all."
-    review:
-      - "Everyone was upset about the exam, but he kept talking about his band 8. He really can't {{read the room}}."
-      - "Before you ask your manager for a day off, {{read the room}} first."
+      - "{{To some extent}}, I agree that working from home makes life easier."
+      - "I can understand her decision {{to some extent}}, even though I would have done things differently."
   - key: take-for-granted
     phrase: "take it for granted that…"
     base: "take it for granted that + mệnh đề"
-    form: "takes it for granted · hiện tại đơn"
-    meaning_vi: "mặc định rằng…, coi… là điều hiển nhiên"
-    example_en: "We often take it for granted that our parents will always be there."
-    example_vi: "Mình hay mặc định rằng bố mẹ lúc nào cũng ở đó."
-    sentence_in_text: "He takes it for granted that what makes women women is mostly what our bodies do."
+    form: "take it for granted that + mệnh đề"
+    meaning_vi: "Mặc định rằng…, coi điều gì là hiển nhiên"
+    example_en: "We often take it for granted that our closest friends will always understand us."
+    example_vi: "Mình thường mặc định rằng những người bạn thân nhất sẽ luôn hiểu mình."
+    sentence_in_text: "What I find strange about the comment is that it takes for granted that the ability to have children is the only meaningful difference between men and women."
     review:
-      - "Many students {{take it for granted that}} they'll find a job right after graduation."
-      - "Don't {{take it for granted that}} your friends will always wait for you."
-  - key: depends-on
-    phrase: "It depends on sth"
-    base: "depend on sth"
-    form: "depends on · hiện tại đơn"
-    meaning_vi: "còn tuỳ vào…"
-    example_en: "It depends on how much time you have."
-    example_vi: "Còn tuỳ vào việc bạn có bao nhiêu thời gian."
-    sentence_in_text: "And the size of the gap depends on how you measure it."
+      - "We often {{take it for granted that}} our parents will always be there for us."
+      - "Don't {{take it for granted that}} your teammates have as much free time as you do."
+  - key: regardless-of-whether
+    phrase: "Regardless of whether…"
+    base: "Regardless of whether…"
+    form: "regardless of whether + mệnh đề"
+    meaning_vi: "Bất kể liệu… hay không"
+    example_en: "You deserve to enjoy your university years, regardless of whether you graduate with honours."
+    example_vi: "Bạn xứng đáng tận hưởng những năm tháng đại học, bất kể có tốt nghiệp loại xuất sắc hay không."
+    sentence_in_text: "That ability can become part of who she is, regardless of whether she ever becomes a mother herself."
     review:
-      - "Should you live in a dorm? {{It depends on}} how much privacy you need."
-      - "My mood in the morning {{depends on}} how much sleep I got."
-  - key: see-where-coming-from
-    phrase: "I see where you're coming from, but…"
-    base: "I see where you're coming from, but…"
-    form: "hiện tại đơn"
-    meaning_vi: "mình hiểu vì sao bạn nghĩ vậy, nhưng…"
-    example_en: "I see where you're coming from, but the data says otherwise."
-    example_vi: "Mình hiểu vì sao bạn nghĩ vậy, nhưng số liệu lại nói khác."
-    sentence_in_text: "Start with \"I see where you're coming from, but…\" and I promise to do the same."
+      - "I'll support your decision {{regardless of whether}} you choose to stay or leave."
+      - "Everyone deserves a chance to speak, {{regardless of whether}} we agree with them."
+  - key: reduce-to
+    phrase: "Reduce something to something"
+    base: "Reduce something to something"
+    form: "reduce + danh từ + to + danh từ/V-ing"
+    meaning_vi: "Giản lược một vấn đề phức tạp thành một yếu tố duy nhất"
+    example_en: "We shouldn't reduce academic success to a single exam score."
+    example_vi: "Chúng ta không nên đánh giá toàn bộ thành tích học tập chỉ qua một điểm thi."
+    sentence_in_text: "I find it hard to imagine reducing all of that to one biological function."
     review:
-      - "{{I see where you're coming from, but}} I still think group work is useful."
-      - "\"Online classes are a waste of time.\" – \"{{I see where you're coming from, but}} they save me two hours of traffic a day.\""
+      - "We shouldn't {{reduce}} someone's entire personality {{to}} their MBTI type."
+      - "It's unfair to {{reduce}} a student's efforts {{to}} one test result."
+  - key: attach-importance-to
+    phrase: "Attach importance to something"
+    base: "Attach importance to something"
+    form: "attach (great/little/more) importance to + danh từ/V-ing"
+    meaning_vi: "Coi trọng, xem điều gì là quan trọng"
+    example_en: "As I get older, I attach more importance to how someone treats me than how attractive they are."
+    example_vi: "Càng trưởng thành, mình càng coi trọng cách một người đối xử với mình hơn vẻ ngoài của họ."
+    sentence_in_text: "How much importance she attaches to each of these things may change throughout her life."
+    review:
+      - "My friends {{attach more importance to}} honesty than expensive gifts."
+      - "Some employers {{attach great importance to}} practical experience."
 words:
-  - key: assumption
-    word: "assumption"
+  # D047 selection; meanings/examples draft (§25.2). CEFR only where the package cites a check (offensive B2, evaluate C1, dismiss C1).
+  # Retired legacy word keys stay readable in readers' Sổ tay.
+  - key: worthless
+    word: "worthless"
+    kind: word
+    pos: "Tính từ"
+    meaning_vi: "Không có giá trị"
+    example_en: "One bad grade doesn't make all your hard work worthless."
+    example_vi: "Một điểm số thấp không khiến mọi công sức của bạn trở nên vô nghĩa."
+  - key: offensive
+    word: "offensive"
     kind: word
     level: B2
-    pos: "danh từ"
-    meaning_vi: "giả định, điều mặc định là đúng"
-    example_en: "The assumption that interns should work for free needs to go."
-    example_vi: "Cái suy nghĩ mặc định thực tập sinh phải làm không công nên bỏ đi được rồi."
-  - key: outrage
-    word: "outrage"
+    pos: "Tính từ"
+    meaning_vi: "Mang tính xúc phạm"
+    example_en: "You might find that joke funny, but some people find it offensive."
+    example_vi: "Bạn có thể thấy câu đùa đó hài hước, nhưng một số người lại thấy bị xúc phạm."
+  - key: evaluate
+    word: "evaluate"
     kind: word
     level: C1
-    pos: "danh từ"
-    meaning_vi: "sự phẫn nộ"
-    example_en: "Fans' outrage over the final episode trended for a week."
-    example_vi: "Fan phẫn nộ vì tập cuối, lên xu hướng cả tuần."
-  - key: perceptive
-    word: "perceptive"
+    pos: "Động từ"
+    meaning_vi: "Đánh giá"
+    example_en: "It's hard to evaluate someone's teaching ability based on a 30-second TikTok clip."
+    example_vi: "Khó mà đánh giá khả năng giảng dạy của một người chỉ qua đoạn TikTok dài 30 giây."
+  - key: reproductive
+    word: "reproductive"
+    kind: word
+    pos: "Tính từ"
+    meaning_vi: "Thuộc về sinh sản"
+    example_en: "Young people need better access to information about reproductive health."
+    example_vi: "Người trẻ cần được tiếp cận tốt hơn với thông tin về sức khỏe sinh sản."
+  - key: meaningful
+    word: "meaningful"
+    kind: word
+    pos: "Tính từ"
+    meaning_vi: "Có ý nghĩa"
+    example_en: "Some of my most meaningful conversations have happened after midnight."
+    example_vi: "Một vài cuộc trò chuyện ý nghĩa nhất của mình diễn ra sau nửa đêm."
+  - key: worth
+    word: "worth"
+    kind: word
+    pos: "Danh từ"
+    meaning_vi: "Giá trị của một người hoặc sự vật"
+    example_en: "Your worth isn't determined by how many people follow you on Instagram."
+    example_vi: "Giá trị của bạn không được quyết định bởi số người theo dõi bạn trên Instagram."
+  - key: dismiss
+    word: "dismiss"
     kind: word
     level: C1
-    pos: "tính từ"
-    meaning_vi: "tinh ý, nhận ra điều người khác không thấy"
-    example_en: "My mum is scarily perceptive. She knows I skipped class before I say a word."
-    example_vi: "Mẹ mình tinh ý tới đáng sợ. Mình chưa nói gì mẹ đã biết mình trốn học."
-  - key: nuance
-    word: "nuance"
+    pos: "Động từ"
+    meaning_vi: "Gạt bỏ, xem là không đáng coi trọng"
+    example_en: "My parents tend to dismiss my problems because they think I'm too young to be stressed."
+    example_vi: "Bố mẹ mình hay xem nhẹ những vấn đề của mình vì nghĩ mình còn quá trẻ để bị căng thẳng."
+  - key: casually
+    word: "casually"
     kind: word
-    level: C2
-    pos: "danh từ"
-    meaning_vi: "sắc thái, chi tiết tinh tế"
-    example_en: "Texting kills all nuance. \"Ok.\" could mean anything."
-    example_vi: "Nhắn tin làm mất hết sắc thái. Một chữ \"Ok.\" có thể mang đủ thứ nghĩa."
-  - key: caveat
-    word: "caveat"
-    kind: word
-    level: C2
-    pos: "danh từ"
-    meaning_vi: "lưu ý, điều kiện đi kèm"
-    example_en: "Great internship, one caveat: they pay you in \"experience\"."
-    example_vi: "Kỳ thực tập tuyệt vời, chỉ lưu ý một điều: lương trả bằng \"kinh nghiệm\"."
-  - key: underrated
-    word: "underrated / overrated"
-    kind: word
-    level: C1
-    pos: "tính từ · trong bài: underrate / overrate (động từ)"
-    meaning_vi: "bị đánh giá thấp / bị thổi phồng hơn thực tế"
-    example_en: "Being unemployed for a month is so underrated. That viral café? Overrated."
-    example_vi: "Thất nghiệp một tháng đúng là bị xem nhẹ quá. Còn quán cà phê đang viral kia? Bị thổi phồng."
-  - key: scroll-past
-    word: "scroll past sth"
-    kind: phrase
-    level: B2
-    pos: "cụm động từ · trong bài: couldn't scroll past"
-    meaning_vi: "lướt qua (bài đăng) không dừng lại"
-    example_en: "I tried to scroll past my ex's wedding photos. I failed."
-    example_vi: "Mình đã cố lướt qua ảnh cưới của người yêu cũ. Không nổi."
-  - key: dig-into
-    word: "dig into sth"
-    kind: phrase
-    level: C1
-    pos: "cụm động từ · trong bài: went digging"
-    meaning_vi: "đào sâu tìm hiểu"
-    example_en: "Before the interview, I dug into the company's TikTok."
-    example_vi: "Trước buổi phỏng vấn, mình lục kỹ TikTok của công ty."
-  - key: pitch-in
-    word: "pitch in"
-    kind: phrase
-    level: C1
-    pos: "cụm động từ · trong bài: pitched in"
-    meaning_vi: "góp tay, góp tiền"
-    example_en: "My flatmates pitched in for my birthday cake, then ate most of it."
-    example_vi: "Mấy bạn cùng nhà góp tiền mua bánh sinh nhật cho mình, rồi chính họ ăn gần hết."
-  - key: wave-away
-    word: "wave sth away"
-    kind: phrase
-    level: C1
-    pos: "cụm động từ · trong bài: waves away"
-    meaning_vi: "gạt đi, xem nhẹ (nghĩa tiêu cực)"
-    example_en: "My manager waved away my idea, then pitched it as his own a week later."
-    example_vi: "Sếp gạt ý tưởng của mình đi, một tuần sau lại đem ra trình bày như thể đó là ý của sếp."
-teaser: "We read faces, {{pick up on|pick-up-on}} moods, sense when something is off. Or would we be, as he implies, just men with better skincare? If they are right, then the caretaking the commenter waves away is part of why he can {{read the room|read-the-room}} at all."
+    pos: "Trạng từ"
+    meaning_vi: "Một cách thản nhiên, không mấy đắn đo"
+    example_en: "He casually mentioned that he'd forgotten my birthday."
+    example_vi: "Anh ấy thản nhiên nói rằng mình đã quên sinh nhật tôi."
+# No teaser: the home demo falls back to the first two phrases' own sentences from the article.
 speaking:
-  prompt: "Talk for 60 seconds: Are some people just better at picking up on other people's feelings, or is it practice? Take a side and give one example from your own life."
-  try_using: ["pick up on sth", "It depends on sth", "I see where you're coming from, but…"]
-  sample_script: "I think picking up on other people's feelings is mostly practice. That's because the gap between men and women is small, and it almost disappears when men are paid to pay attention. For example, when I spend a lot of time with a friend, I start to pick up on her moods before she says anything. I see where people are coming from when they say it's natural, but it depends on how hard we try. So overall, I'd call it a skill, not a gift."
+  prompt: "Talk for 60 seconds: Do you think a person's value depends on what makes them different from others? Give a reason and an example."
+  try_using: ["To some extent", "Regardless of whether…", "Reduce something to something"]
+  sample_script: "To some extent, I think our differences can make us valuable, but they aren't the only things that matter. We shouldn't reduce a person's worth to one particular ability. Someone can still make a difference in other ways. For example, imagine a friend who is no longer the best student in class. They might still be the person everyone turns to for advice. Their friends can value them regardless of whether they get the highest grades. So I think our differences are worth appreciating, but we don't have to be better than everyone else to matter."
   sample_prep:
-    point: "I think {{picking up on}} other people's feelings is mostly practice."
-    reason: "That's because the gap between men and women is small, and it almost disappears when men are paid to pay attention."
-    example: "For example, when I spend a lot of time with a friend, I start to {{pick up on}} her moods before she says anything."
-    point_again: "{{I see where}} people {{are coming from}} when they say it's natural, but {{it depends on}} how hard we try. So overall, I'd call it a skill, not a gift."
+    point: "{{To some extent}}, I think our differences can make us valuable, but they aren't the only things that matter."
+    reason: "We shouldn't {{reduce}} a person's worth {{to}} one particular ability. Someone can still make a difference in other ways."
+    example: "For example, imagine a friend who is no longer the best student in class. They might still be the person everyone turns to for advice. Their friends can value them {{regardless of whether}} they get the highest grades."
+    point_again: "So I think our differences are worth appreciating, but we don't have to be better than everyone else to matter."
   sample_video: null
-footnote: "What \"d\" means. Cohen's d measures how far apart two groups' averages are, in units of how spread out people are. The \"54% of the time\" figure converts d = 0.15 into the chance that a randomly picked woman outscores a randomly picked man (the common-language effect size, assuming normal distributions)."
+learn:
+  approved: false
+  # Learn benefit, draft (§25.8).
+  outcome_vi: "Phát triển quan điểm về giá trị con người, xem xét những giả định phía sau một lập luận và luyện cách diễn đạt ý kiến bằng tiếng Anh có sắc thái hơn."
+  thinking:
+    question: "What else can make a person valuable, apart from an ability that other people don't have?"
+    question_vi: "Ngoài một khả năng mà người khác không có, điều gì khác có thể tạo nên giá trị của một người?"
+    prompts:
+      - en: "Why does that matter to you? Can you think of an example?"
+        vi: "Vì sao điều đó có ý nghĩa với bạn? Bạn có nghĩ được một ví dụ không?"
+      - en: "When might judging someone's value by what they can do be unfair?"
+        vi: "Trong trường hợp nào việc đánh giá giá trị của một người qua những gì họ làm được có thể thiếu công bằng?"
+    hint_en: "Think about someone you value in your everyday life."
+    hint_vi: "Thử nghĩ đến một người mà bạn trân trọng trong cuộc sống thường ngày."
+  # Take It Further: shared copy approved in D035; topic-specific prompt and supports are draft (§25.7).
+  transfer:
+    title: "New topic. Same thinking skill."
+    invite: "Đổi chủ đề một chút cho vui nhé! Cùng xem bạn có thể vận dụng những gì vừa học để khám phá một góc nhìn mới và bảo vệ quan điểm của mình như thế nào."
+    invite_done: "Yay! Bạn vừa diễn đạt được một ý tưởng của riêng mình bằng tiếng Anh rồi đấy! Giờ hãy cùng khám phá một chủ đề khác, nhìn nhận vấn đề từ nhiều góc độ và tập đưa ra những lập luận thuyết phục hơn nhé."
+    cta: "Thử sức với chủ đề mới"
+    question: "Does having a successful career necessarily mean someone has a successful life?"
+    question_vi: "Có sự nghiệp thành công có nhất thiết đồng nghĩa với một cuộc sống thành công không?"
+    instruction: "Thử hình thành quan điểm của riêng bạn. Nếu chưa biết bắt đầu từ đâu, những gợi ý dưới đây sẽ giúp bạn."
+    supports:
+      - label: "Tìm góc nhìn"
+        items:
+          - en: "What else might make a life successful?"
+            vi: "Còn những điều gì khác có thể tạo nên một cuộc sống thành công?"
+          - en: "Can you think of a situation where career success alone would not tell you much about someone's life?"
+            vi: "Bạn có nghĩ được trường hợp nào mà thành công trong sự nghiệp chưa nói lên được nhiều về cuộc sống của một người không?"
+      - label: "Tìm cách diễn đạt"
+        items:
+          - en: "To some extent, …"
+            vi: "Ở một mức độ nào đó, …"
+          - en: "reduce something to something"
+            vi: "Giản lược một điều thành một yếu tố duy nhất"
+      - label: "Sắp xếp lập luận"
+        inline: true
+        items:
+          - en: "Point:"
+            vi: "Bạn nghĩ thế nào?"
+          - en: "Reason:"
+            vi: "Vì sao bạn nghĩ vậy?"
+          - en: "Example:"
+            vi: "Ví dụ nào giúp làm rõ hoặc chất vấn quan điểm đó?"
+          - en: "Point again:"
+            vi: "Sau khi cân nhắc, bạn muốn kết luận thế nào?"
+    closing: "Không cần một câu trả lời hoàn hảo. Hãy thử diễn đạt điều bạn thực sự nghĩ, bằng cách rõ ràng nhất có thể."
+footnote: null
 ---
 
-I couldn't [[scroll past|scroll-past]] this one, so I [[went digging|dig-into]].
+I came across a comment on Threads that made me stop scrolling. Under a post joking that men should get pregnant with each other and leave women alone, someone argued that if men could carry babies, women would essentially be [[worthless|worthless]]. According to him, men could already do everything women could do, and more.
 
-![A Threads thread, every username and profile picture blurred.](PLACEHOLDER-threads-screenshot)
+> vi: Mình bắt gặp một bình luận trên Threads khiến mình phải dừng lướt. Dưới một bài đăng đùa rằng đàn ông nên tự mang thai với nhau và để phụ nữ yên, có người cho rằng nếu đàn ông có thể mang thai thì phụ nữ về cơ bản sẽ chẳng còn giá trị gì. Theo anh ta, đàn ông vốn đã làm được mọi thứ phụ nữ làm được, thậm chí còn hơn thế.
 
-I found this on Threads on a Thursday afternoon, which is already a sentence that should come with a warning label.
+As [[offensive|offensive]] as the comment was, I found the logic behind it quite interesting. It seemed to suggest that the value of something lies in what makes it different from everything else. And {{to some extent|to-some-extent}}, I think there's some truth to that.
 
-Someone had posted a joke along the lines of "men should just get pregnant with each other and leave women in peace." Under it, a man replied with something I will translate politely, because the original contains words I would rather not type. Roughly: if men could carry babies, women would be worth absolutely nothing. Anything a woman can do, a man can do. But some things a man can do, a woman can't.
+> vi: Dù bình luận ấy khá xúc phạm, mình vẫn thấy cách lập luận đằng sau nó thú vị. Dường như nó cho rằng giá trị của một thứ nằm ở những gì khiến nó khác biệt với mọi thứ khác. Và ở một mức độ nào đó, mình nghĩ điều ấy cũng có lý.
 
-I read it more than twice. Then I did the thing you are not supposed to do online, which is think about it.
+Say you bought a phone mainly for its excellent camera. If other phones eventually offered the same camera quality at a lower price, you might no longer see a reason to choose that particular phone. That's a perfectly reasonable way to [[evaluate|evaluate]] a product.
 
-His argument has two points. Point one: men already have every skill a society needs, and they do those things well. Point two: the only item missing from the male toolkit is pregnancy. So if you hand men a working uterus, women stop being necessary. We become, in his framing, spare parts.
+> vi: Giả sử bạn mua một chiếc điện thoại chủ yếu vì camera của nó rất tốt. Nếu sau này những chiếc điện thoại khác cũng có camera chất lượng tương đương mà giá lại thấp hơn, có lẽ bạn sẽ chẳng còn lý do để chọn chiếc điện thoại đó nữa. Đó là một cách hoàn toàn hợp lý để đánh giá một sản phẩm.
 
-The replies did what replies do. They came in two flavours.
+But how much of that logic can we actually apply to people?
 
-The first flavour was clever: if men really could do everything, men would have gone extinct a long time ago. The second flavour was simple [[outrage|outrage]]. How could anyone think like this, how dare he look down on women, and so on, with a lot of capital letters.
+> vi: Nhưng liệu mình có thể áp dụng cách lập luận ấy cho con người đến mức nào?
 
-Both reactions are fair. Both also push in the same direction, which is straight back at him.
+What I find strange about the comment is that it {{takes for granted that|take-for-granted}} the ability to have children is the only [[meaningful|meaningful]] difference between men and women. Surely there's more to the experience of being a woman than what our [[reproductive|reproductive]] organs allow us to do.
 
-What kept me up was something sitting underneath the comment. He {{takes it for granted that|take-for-granted}} what makes women women is mostly what our bodies do: periods, pregnancy, birth, breastfeeding. Most people answering him disagreed with his conclusion. Almost nobody poked at that [[assumption|assumption]].
+> vi: Điều mình thấy lạ ở bình luận này là nó mặc định khả năng sinh con là khác biệt duy nhất có ý nghĩa giữa nam và nữ. Trải nghiệm làm phụ nữ chắc hẳn còn nhiều điều hơn những gì cơ quan sinh sản cho phép chúng ta làm.
 
-So here is the uncomfortable version of the question. Women are often described as more emotionally [[perceptive|perceptive]] than men. We read faces, {{pick up on|pick-up-on}} moods, sense when something is off. Suppose that is partly true. Suppose it was shaped, over thousands of years, by the very bodily experiences he is talking about. Then if you took those experiences away, would women still be the women we are today? Or would we be, as he implies, just men with better skincare?
+It made me curious about how our biological differences and experiences might have shaped us over time. A [2026 study led by Mary Hausfeld](https://doi.org/10.1037/emo0001733) found that women tend to perform better in certain emotional abilities, although the differences vary depending on the situation and the way those abilities are measured.
 
-This post takes his comment more seriously than it deserves, to see where the reverse argument leads. Agreeing with him was never the plan. I just wanted to know where it goes.
+> vi: Điều đó khiến mình tò mò về cách những khác biệt sinh học và trải nghiệm sống có thể đã định hình chúng ta theo thời gian. Một [nghiên cứu năm 2026 do Mary Hausfeld dẫn dắt](https://doi.org/10.1037/emo0001733) cho thấy phụ nữ có xu hướng thể hiện tốt hơn ở một số năng lực liên quan đến cảm xúc, dù mức độ khác biệt thay đổi tùy bối cảnh và cách đo lường những năng lực ấy.
 
-First, the strengths themselves. The usual list goes something like this: women read emotions faster, understand why people feel what they feel, and are better at calming other people down. It is the friend who texts "are you okay?" before you have said anything is wrong.
+One possible explanation is that girls are often encouraged to pay more attention to other people's feelings as they grow up. Think of a girl who is regularly encouraged to look after others. Over time, she may become particularly good at picking up on people's feelings. That ability can become part of who she is, {{regardless of whether|regardless-of-whether}} she ever becomes a mother herself.
 
-Why do so many of us believe this belongs to women? My guess is that we see it constantly and we are told it constantly. We watch mothers who can tell a hungry cry from a tired one. We grow up hearing that girls are "the sensitive ones." And once you are told you are the emotional one, you practise being the emotional one, which makes the belief look even truer. That last part is my hunch, not a finding. So let's check it against something sturdier.
+> vi: Một cách giải thích có thể là trong quá trình lớn lên, các bé gái thường được khuyến khích chú ý hơn đến cảm xúc của người khác. Hãy hình dung một cô bé thường xuyên được khuyến khích quan tâm, chăm sóc mọi người. Theo thời gian, cô bé có thể trở nên đặc biệt tinh ý trước cảm xúc của người khác. Khả năng ấy có thể trở thành một phần con người cô, dù sau này cô có làm mẹ hay không.
 
-The biggest study on this so far is a 2026 meta-analysis by Mary Hausfeld and colleagues ([Hausfeld et al. 2026](https://doi.org/10.1037/emo0001733)). They pooled 1,279 articles covering 609,278 people in 76 countries. That is a lot of people being asked about their feelings.
+But then I caught myself doing something rather interesting—I was trying to come up with things women might be better at than men, almost as if finding enough of them would prove that women were still worth having around.
 
-The headline: women do score higher on emotional intelligence. The size of the gap, though, is d = 0.15.* In plain terms, if you picked one woman and one man at random, the woman would come out ahead about 54% of the time. That is a coin flip with a slight lean.
+> vi: Nhưng rồi mình chợt nhận ra bản thân đang làm một điều khá thú vị: mình đang cố tìm những việc phụ nữ có thể làm tốt hơn đàn ông, cứ như thể tìm được đủ nhiều việc như vậy sẽ chứng minh rằng phụ nữ vẫn đáng được hiện diện trên đời.
 
-The details are where it gets interesting. The gap was largest for understanding emotions (d = 0.22) and for abilities aimed at other people's emotions. When it came to managing their own emotions, men actually scored slightly higher (d = −0.07). And the size of the gap {{depends on|depends-on}} how you measure it. On performance tests, where you have to actually identify the emotion, women's lead was much bigger (d = 0.38) than on questionnaires where people rate themselves (d = 0.10). The authors suggest women may [[underrate|underrated]] themselves, or men may overrate themselves, but they flag that as a possibility they did not test.
+What if men could learn to do all those things just as well?
 
-So the stereotype has something real behind it. It is just much smaller, and much more specific, than the way people talk about it.
+> vi: Nếu đàn ông cũng có thể học để làm tốt tất cả những việc ấy thì sao?
 
-Now for the part where the man in the comments gets his best shot.
+I still believe our differences can be a source of value. What's difficult to accept is the idea that a woman's [[worth|worth]] should depend entirely on having an ability that men don't. If that were the case, what would it mean for women who cannot have children, or those who simply choose not to?
 
-In 1985, three researchers at the University of Nebraska proposed what they called the primary caretaker hypothesis ([Babchuk, Hames & Thompson 1985](https://doi.org/10.1016/0162-3095(85)90002-0)). The idea is simple. A baby cannot tell you it has swallowed something it shouldn't, or that it is in pain. Its face has to do the talking. For most of human history, a large share of babies did not survive their first year; in the tribal societies the authors reviewed, the figure ran from about one in seven to almost one in two. So whichever sex did most of the infant care, generation after generation, should have been under pressure to read those little faces fast and accurately. Across primates and humans, that sex has mostly been female.
+> vi: Mình vẫn tin rằng những khác biệt giữa chúng ta có thể tạo nên giá trị. Điều khó chấp nhận là quan niệm cho rằng toàn bộ giá trị của một người phụ nữ phụ thuộc vào việc cô ấy sở hữu một khả năng mà đàn ông không có. Nếu đúng như vậy, điều đó có ý nghĩa gì đối với những phụ nữ không thể sinh con, hoặc đơn giản là lựa chọn không có con?
 
-They tested it with 40 university students and slides of babies' faces. Women named the emotion correctly 74% of the time, men 61%. Women were also quicker, at about 3.9 seconds against 4.9. The twist: being the parent of a young child made no difference. That is the detail that made the authors suspect something older than personal experience.
+A woman may take pride in being a mother, find meaning in the work she does, or discover something about herself through the relationships she builds. How much {{importance she attaches to|attach-importance-to}} each of these things may change throughout her life. I find it hard to imagine {{reducing all of that to|reduce-to}} one biological function.
 
-A 2006 study by Elizabeth Hampson and colleagues pushed the idea further with 62 adults ([Hampson, van Anders & Mullin 2006](https://doi.org/10.1016/j.evolhumbehav.2006.05.002)). Women recognised both happy and unhappy faces faster than men, and the gap was larger for negative emotions, which are the ones that would signal a baby in trouble. Again, childcare experience did not explain it.
+> vi: Một người phụ nữ có thể tự hào khi làm mẹ, tìm thấy ý nghĩa trong công việc, hoặc khám phá thêm về bản thân qua những mối quan hệ mình xây dựng. Mức độ cô ấy coi trọng từng điều có thể thay đổi trong suốt cuộc đời. Mình khó hình dung làm sao có thể giản lược tất cả những điều ấy thành một chức năng sinh học duy nhất.
 
-Then there is the hormone piece. In 2000, Shelley Taylor and her team argued that the classic "fight or flight" response describes males better than females ([Taylor et al. 2000](https://doi.org/10.1037/0033-295X.107.3.411)). A mother who fights or flees may leave her children behind. So, they proposed, women evolved a stress response they called tend-and-befriend: protect the young, and reach for other people. The suggested mechanism is oxytocin, with estrogen amplifying its calming effect.
+Perhaps what bothered me most about that comment was how [[casually|casually]] someone could [[dismiss|dismiss]] an entire group of people based on a single idea of what makes them valuable.
 
-Put those together and you get the version the commenter would probably like: our sensitivity was carved by childbirth and childrearing, then written into our hormones.
+> vi: Có lẽ điều khiến mình khó chịu nhất ở bình luận ấy là một người có thể thản nhiên xem nhẹ cả một nhóm người, chỉ dựa trên một quan niệm duy nhất về điều tạo nên giá trị của họ.
 
-But now for the [[nuance|nuance]], and there is a lot of it.
+And it makes me wonder how often we do something similar in our own lives: judging ourselves by what we can offer, and worrying that we might be worth a little less when we can no longer offer it.
 
-The 1985 study had 40 people, ten per group, and "experienced" simply meant having a child under five. The authors themselves called it an initial attempt. They also wrote that their results sit comfortably alongside social learning, and that the men in the study were competent readers of baby faces, with a lot of overlap between the sexes. Taylor's paper is a theoretical review with no new data, and much of the evidence for the hormone mechanism comes from rats, sheep and other primates. The authors say plainly that oxytocin is neither necessary nor sufficient for the behaviour, that men also tend and befriend in some situations, and that biology is not destiny. I could only check the 2006 study's summary; the full paper sits behind a security check, so treat its details with some care.
-
-Okay, quick pause, because that was a lot of studies in a row. Think of the last time someone picked up on your mood before you said a word. Who was it? Now think about who, in your family, was expected to notice. Was it the same person?
-
-Hold on to that answer. Here is the study I keep coming back to.
-
-In 2001, Kristi Klein and Sara Hodges at the University of Oregon had students watch videos of other students talking about problems with their studies, then guess what that person was thinking and feeling ([Klein & Hodges 2001](https://doi.org/10.1177/0146167201276007)). With no reward on offer, women were clearly more accurate: they scored 0.42 on the accuracy measure, men 0.28.
-
-Then the researchers offered money. Two dollars for every correct guess.
-
-The men's score jumped to 0.43. The women's rose to 0.48. The difference between them was no longer statistically significant.
-
-Interesting! Klein and Hodges concluded that the gap in their studies came from motivation more than ability. The men could read the person on the screen. In the ordinary condition they simply did not seem to try as hard, perhaps because nobody had ever told them this was their job. A fair [[caveat|caveat]]: this was one lab, American undergraduates, and over twenty years ago. The big meta-analysis also found that on performance tests the gap does not vanish. So motivation looks like part of the story, not all of it.
-
-The meta-analysis adds another clue. Its authors read the gap mainly through socialisation. Parents talk about feelings more with daughters, and girls get more practice naming and explaining emotions. Then they found something that fits that reading rather well: the gap is shrinking. For every five years later the data were collected, it got smaller by about 0.06, and it fell fastest among children. It was also larger in North America and Europe than elsewhere. Evolution does not rewrite women in five-year steps, so something else is moving. To be fair to the biology side, the authors say they cannot separate age, generation and time, and they do not rule biology out.
-
-One more piece, and it is my favourite. Researchers Judith Burkart, Sarah Hrdy and Carel van Schaik argue that human mothers have long relied on help to raise their children ([Burkart, Hrdy & van Schaik 2009](https://doi.org/10.1002/evan.20222)). Fathers, older siblings and other members of the group [[pitched in|pitch-in]]. They suggest this shared childcare is part of why humans became such unusually social, other-minded animals, men included.
-
-If they are right, then the caretaking the commenter [[waves away|wave-away]] is part of why he can {{read the room|read-the-room}} at all.
-
-So, back to the question I could not shake. Without thousands of years of periods, pregnancy and babies, would women be who we are today?
-
-My honest answer is: probably not exactly. Then again, nobody would. Our bodies and our history have shaped all of us, men included, and the research above suggests childrearing shaped the whole species.
-
-Where I get stuck is the second half of his logic, the idea that without those functions we would "just be men." That sentence hides a premise: that a man is the default human, and a woman is a man plus a uterus. Run it backwards and see how it sounds. Take away everything men's bodies did through history, and are men "just women"? Nobody says that, because nobody thinks of women as the starting point.
-
-The data don't support the premise either. The emotional differences are real, but small. They show up mostly when the feelings belong to someone else. They shrink when men are paid to pay attention. And they have been getting smaller over time. That is not what you would expect if they were simply the leftover of a uterus.
-
-Which leaves the question I actually care about. If a woman never has children, or her body doesn't work the way bodies are "supposed" to, what is still hers?
-
-I notice the comment trained me to look for something only women can do, a skill men are locked out of. I think that is his game, where value equals being irreplaceable. I would rather play a different one. What only women have is a vantage point: what it is like to live in this body, in this history, with everything women have learned and passed to each other along the way. A woman who never gives birth still carries that. Nobody else has stood exactly where she stands.
-
-So I'll leave it with you. If you took away everything your body is supposedly for, what would you still recognise as yours?
-
-And if you think the guy on Threads has a point, tell me. Start with "{{I see where you're coming from, but…|see-where-coming-from}}" and I promise to do the same.
-
-Until next time.
+> vi: Và điều đó khiến mình tự hỏi trong cuộc sống, chúng ta thường làm điều tương tự đến mức nào: đánh giá bản thân qua những gì mình có thể mang lại, rồi lo rằng mình sẽ kém giá trị đi một chút khi không còn làm được điều đó nữa.
