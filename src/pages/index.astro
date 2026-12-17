@@ -17,9 +17,10 @@ const demoArticle = articles.find((a) => a.data.slug === SITE.heroArticle) ?? la
 const SHOW_PAIN_POINT = false;
 
 const STEPS = [
-  { n: 1, title: 'Đọc và khám phá', text: 'Đọc về những chuyện gần gũi từ nhiều góc nhìn. Chạm vào từ hoặc cụm từ được đánh dấu để xem nghĩa.' },
-  { n: 2, title: 'Khám phá cách diễn đạt', text: 'Học những cụm từ hữu ích trong ngữ cảnh bài đọc và thử dùng chúng trong những cuộc trò chuyện của mình.' },
-  { n: 3, title: 'Thử nói trong 60 giây', text: 'Khi muốn luyện nói, thử chia sẻ quan điểm của mình trong 60 giây rồi tự đánh giá theo 4 tiêu chí.' },
+  // Card wording approved verbatim (D042/D048, Copybook 17/12/2026).
+  { n: 1, title: 'Đọc', text: 'Tìm hiểu những chủ đề thú vị về văn hóa, tâm lý và cuộc sống.' },
+  { n: 2, title: 'Khám phá góc nhìn', text: 'Nhìn vấn đề từ nhiều phía, tìm thêm ý tưởng và học những cách diễn đạt hữu ích bằng tiếng Anh.' },
+  { n: 3, title: 'Luyện nói 60 giây', text: 'Thử chia sẻ quan điểm của mình bằng tiếng Anh và tự đánh giá bài nói.' },
 ];
 ---
 <BaseLayout
@@ -67,10 +68,10 @@ const STEPS = [
     </ol>
   </section>
 
-  <!-- 3. Tuần này có gì đáng bàn? -->
+  <!-- 3. Tuần này đọc gì? (D042) -->
   <section class="wrap section" aria-labelledby="week-title">
     <div class="week__head">
-      <h2 id="week-title" class="section-title">Tuần này có gì đáng bàn?</h2>
+      <h2 id="week-title" class="section-title">Tuần này đọc gì?</h2>
       <FilterBar target="home-cards" />
     </div>
     <HomeCards articles={articles} />
@@ -85,8 +86,9 @@ const STEPS = [
         : <span class="who__placeholder" aria-hidden="true">U</span>}
     </div>
     <div class="who__text">
-      <h2 id="who-title" class="visually-hidden">Ai đứng sau HotReads</h2>
-      <p>Mình là Uyên. IELTS 7.5, từng dạy Speaking. HotReads là nơi mình giúp bạn nói ra điều bạn nghĩ.</p>
+      <!-- Founder intro approved verbatim (D042, Copybook 17/12/2026). -->
+      <h2 id="who-title" class="who__title">Chào bạn, mình là Uyên!</h2>
+      <p>Mình tạo ra HotReads vì muốn chia sẻ những điều thú vị mà mình đọc được, và cùng bạn học cách nói về những điều mình thực sự quan tâm bằng tiếng Anh.</p>
       <a href="/gioi-thieu">Đọc thêm về Uyên <span aria-hidden="true">→</span></a>
     </div>
   </section>
@@ -152,6 +154,7 @@ const STEPS = [
   .who__photo { flex: none; width: 120px; height: 120px; border-radius: 50%; overflow: hidden; border: 1px solid var(--ink); background: var(--yellow); }
   .who__photo img { width: 100%; height: 100%; object-fit: cover; }
   .who__placeholder { display: grid; place-items: center; width: 100%; height: 100%; font-family: var(--font-display); font-weight: 650; font-size: 3rem; }
+  .who__title { margin: 0 0 6px; font-family: var(--font-display); font-weight: 650; font-size: 1.375rem; line-height: 1.2; }
   .who__text p { font-size: 1.0625rem; margin-bottom: 8px; max-width: 48ch; }
   .who__text a { font-weight: 700; text-decoration-color: var(--green); text-decoration-thickness: 3px; text-underline-offset: 5px; }
   @media (max-width: 479px) { .who { align-items: flex-start; } .who__photo { width: 88px; height: 88px; } .who__placeholder { font-size: 2.2rem; } }

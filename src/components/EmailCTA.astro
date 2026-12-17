@@ -9,14 +9,15 @@ const EMAIL_ENTRY = 'entry.936135865';
 ---
 <section class="email-cta" id="nhan-bai-moi" aria-labelledby="email-cta-title">
   <div class="email-cta__inner">
-    <h2 id="email-cta-title" class="section-title">Nhận bài mới mỗi tuần</h2>
-    <p>Mỗi tuần, HotReads gửi bạn một bài đọc mới, những cụm từ hữu ích và một câu hỏi luyện nói 60 giây.</p>
+    <!-- Email copy approved verbatim (D042, Copybook 17/12/2026). Delivery and unsubscribe are not built yet: publication blocker. -->
+    <h2 id="email-cta-title" class="section-title">Hẹn bạn mỗi tuần!</h2>
+    <p>Tuần nào cũng có chuyện thú vị để đọc, điều mới để nghĩ và tiếng Anh hay để học. Để lại email, Bỏng gửi bài mới cho bạn nhé!</p>
     <form class="email-cta__form" action={action} method="post" target="_blank" data-email-form data-viewform={LINKS.emailForm} data-entry={EMAIL_ENTRY}>
       <label class="visually-hidden" for="email-cta-input">Email</label>
       <input id="email-cta-input" class="email-cta__input" type="email" name={EMAIL_ENTRY} required autocomplete="email" inputmode="email" placeholder="Email" />
       <button class="btn btn--primary" type="submit">Đăng ký nhận bài</button>
     </form>
-    <p class="email-cta__note">Bạn có thể hủy đăng ký bất cứ lúc nào.</p>
+    <p class="email-cta__note">Không spam. Hủy đăng ký bất cứ lúc nào.</p>
   </div>
   <Mascot pose="wave" class="email-cta__mascot" />
 </section>
