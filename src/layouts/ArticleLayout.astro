@@ -31,7 +31,9 @@ const coverSrcset = /images\.unsplash\.com/.test(d.cover.src) && /[?&]w=\d+/.tes
 <BaseLayout title={d.title} description={d.subtitle_vi} image={d.cover.src} type="article">
   <div class="progress" aria-hidden="true" data-progress><span></span></div>
 
-  <article class="article" data-article-mode={learn ? 'read' : undefined}>
+  {/* Every article starts in Read (D048 §22.2): an article without a Learn layer yet stays in Read,
+      so its phrases get the same light underline as Read elsewhere instead of the Learn highlight. */}
+  <article class="article" data-article-mode="read">
     <header class="article-head wrap-article" data-article-top tabindex="-1">
       <div class="article-head__top">
         <CategoryPill category={d.category} />
@@ -207,8 +209,8 @@ const coverSrcset = /images\.unsplash\.com/.test(d.cover.src) && /[?&]w=\d+/.tes
   .article-body .gloss.is-flash { outline: 2px solid var(--ink); outline-offset: 2px; }
 
   /* Look-up marker (D032): thin solid underline in a soft grey-blue, never dotted or dashed.
-     Used for phrases in Read and for vocabulary everywhere. Learn (and articles without the switch)
-     keep the green marker on application phrases. Hover/active only darken the line: no movement, no resize. */
+     Used for phrases in Read and for vocabulary everywhere. Learn keeps the green marker on application
+     phrases. Every article starts in Read, including one without a Learn layer yet (D048). Hover/active only darken the line: no movement, no resize. */
   [data-article-mode='read'] .article-body .gloss,
   .article-body .vocab {
     cursor: pointer;
