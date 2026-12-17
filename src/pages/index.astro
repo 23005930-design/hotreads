@@ -40,7 +40,7 @@ const STEPS = [
         <p class="hero__level">Phù hợp nhất với trình độ IELTS 6.0–6.5.</p>
         <div class="hero__actions">
           {latest && <a class="btn btn--primary" href={articleUrl(latest)}>Đọc bài mới nhất</a>}
-          <a class="btn btn--secondary" href="#nhan-bai-moi">Nhận bài mới qua email</a>
+          {SITE.newsletter && <a class="btn btn--secondary" href="#nhan-bai-moi">Nhận bài mới qua email</a>}
         </div>
       </div>
       {demoArticle && <div class="hero__demo"><HeroDemo article={demoArticle} /></div>}
@@ -93,10 +93,12 @@ const STEPS = [
     </div>
   </section>
 
-  <!-- 5. Email CTA (the paid package teaser was removed under D041, 17/12/2026) -->
-  <section class="wrap section">
-    <EmailCTA />
-  </section>
+  <!-- 5. Email CTA (the paid package teaser was removed under D041, 17/12/2026). Paused: SITE.newsletter -->
+  {SITE.newsletter && (
+    <section class="wrap section">
+      <EmailCTA />
+    </section>
+  )}
 </BaseLayout>
 
 <style>

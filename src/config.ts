@@ -10,6 +10,10 @@ export const SITE = {
   uyenPhoto: null as string | null,
   // Which article the home-page demo quotes. null = the newest article. Otherwise its slug, e.g. 'women-men-uterus'.
   heroArticle: 'suffer-to-be-creative' as string | null, // D049: home demo uses Creativity (approved phrases); Uterus is still a draft
+  // Newsletter / email sign-up on or off. Founder paused it for the MVP on 17/12/2026: no sending or unsubscribe yet.
+  // false hides the email block (home + end of articles), the hero button and the header "Nhận bài mới" buttons.
+  // Code, Google Form, collected data and approved copy are all kept; set back to true to restore.
+  newsletter: false,
 };
 
 export const LINKS = {

@@ -11,6 +11,7 @@ import Notebook from '../components/Notebook.astro';
 import Review from '../components/Review.astro';
 import LearnLayer from '../components/LearnLayer.astro';
 import { formatDate, type Article } from '../lib/articles';
+import { SITE } from '../config';
 import { EXT_ICON, splitLast } from '../plugins/ext-icon.mjs';
 
 interface Props { article: Article; related: Article[]; hasTranslations: boolean }
@@ -129,7 +130,7 @@ const coverSrcset = /images\.unsplash\.com/.test(d.cover.src) && /[?&]w=\d+/.tes
         </aside>
       )}
 
-      <EmailCTA />
+      {SITE.newsletter && <EmailCTA />}
     </div>
   </article>
 
