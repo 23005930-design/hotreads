@@ -74,18 +74,14 @@ const coverSrcset = /images\.unsplash\.com/.test(d.cover.src) && /[?&]w=\d+/.tes
           <p class="mode-switch__micro" data-mode-micro>Đọc và khám phá những góc nhìn mới.</p>
         </div>
       )}
-      {learn ? (
-        /* Learn: short benefit preview at the top of the article (D043 heading, D048); not repeated in the toolkit.
-           Read placement waits for founder approval, so Read shows nothing here yet. */
-        <div class="outcome" data-learn-only hidden>
-          <p class="outcome__h">Bạn có thể học được gì từ bài viết này?</p>
-          <p>{learn.outcome_vi}</p>
-        </div>
-      ) : (
-        <div class="outcome">
-          <p><strong>Sau khi đọc, bạn có thể thử nói về:</strong> {d.outcome_vi}</p>
-        </div>
-      )}
+      {/* Benefit preview at the top (D043 heading). Founder chose R1 on 17/12/2026: a box that is always
+          shown under the Read/Learn switch. Read shows the Read benefit (outcome_vi), Learn shows the
+          Learn benefit (learn.outcome_vi). Not repeated in the toolkit (D048). */}
+      <div class="outcome">
+        <p class="outcome__h">Bạn có thể học được gì từ bài viết này?</p>
+        <p class="outcome__read">{d.outcome_vi}</p>
+        {learn && <p class="outcome__learn">{learn.outcome_vi}</p>}
+      </div>
     </header>
 
     <figure class="cover wrap-cover">
@@ -308,6 +304,7 @@ const coverSrcset = /images\.unsplash\.com/.test(d.cover.src) && /[?&]w=\d+/.tes
   .mode-switch__btns button:focus-visible { outline: 3px solid var(--pink); outline-offset: -5px; }
   .mode-switch__micro { margin: 0; font-size: .875rem; color: var(--muted); }
   .outcome[hidden] { display: none; }
+  [data-article-mode='read'] .outcome__learn, [data-article-mode='learn'] .outcome__read { display: none; }
 
   .learn-invite { background: var(--green); border: 1.5px solid var(--ink); padding: 20px 18px; margin-top: 40px; }
   .learn-invite[hidden] { display: none; }

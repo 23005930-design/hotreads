@@ -6,7 +6,7 @@ subtitle_vi: "Muốn sáng tác hay, có nhất thiết phải đau khổ?"
 level: B2+
 read_minutes: 3
 date: 2026-11-26
-outcome_vi: "Kể về một lần bạn nghĩ ra cách giải quyết một vấn đề thường ngày và chia sẻ quan điểm về sự sáng tạo."
+outcome_vi: "Hiểu thêm vì sao đau khổ thường được gắn với sự sáng tạo, phân biệt mối liên hệ với nguyên nhân và khám phá những khoảnh khắc sáng tạo trong đời sống thường ngày."
 cover:
   src: "https://images.unsplash.com/photo-1590796351790-0878afe48943?w=1600&q=75&auto=format&fit=crop"
   alt: "Bàn tay đang viết vào sổ, cạnh cây đàn guitar và một ly nước"
