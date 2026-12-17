@@ -3,11 +3,14 @@
 // The notebook lives in this browser only, so the page fills itself in with JavaScript.
 import PageLayout from '../layouts/PageLayout.astro';
 import Mascot from '../components/Mascot.astro';
+import { getCollection } from 'astro:content';
+// Group names come from article metadata (D048 §22.3); the slug stays the storage key.
+const titles = Object.fromEntries((await getCollection('articles')).map((a) => [a.data.slug, a.data.title]));
 ---
 <PageLayout title="Sổ tay của tôi" lead="Ghi chú tự do ở trang Chung, cùng những ghi chú, cụm từ và câu đã lưu theo từng bài." noindex width="narrow">
   <Mascot pose="think" class="st-mascot" eager slot="head-art" />
 
-  <div class="st-tools" data-st-tools hidden>
+  <div class="st-tools" data-st-tools data-titles={JSON.stringify(titles)} hidden>
     <label class="st-search">
       <span class="visually-hidden">Tìm trong sổ</span>
       <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M16.5 16.5 21 21" stroke="currentColor" stroke-width="2.5"/></svg>
@@ -38,6 +41,7 @@ import Mascot from '../components/Mascot.astro';
   const empty = document.querySelector<HTMLElement>('[data-st-empty]')!;
   const tools = document.querySelector<HTMLElement>('[data-st-tools]')!;
   const q = document.querySelector<HTMLInputElement>('[data-st-q]')!;
+  const titles: Record<string, string> = JSON.parse(document.querySelector<HTMLElement>('[data-st-tools]')?.dataset.titles || '{}');
   const msg = document.querySelector<HTMLElement>('[data-st-msg]')!;
 
   // Accent-insensitive search: "nghi ra" finds "nghĩ ra"
@@ -48,7 +52,7 @@ import Mascot from '../components/Mascot.astro';
     const nb = load();
     const map = new Map<string, Group>();
     const get = (slug: string, title: string) => {
-      if (!map.has(slug)) map.set(slug, { slug, title, note: '', items: [], last: 0 });
+      if (!map.has(slug)) map.set(slug, { slug, title: titles[slug] || title || 'Bài viết đã lưu', note: '', items: [], last: 0 });
       return map.get(slug)!;
     };
     Object.entries(nb.notes).forEach(([slug, n]) => { const g = get(slug, n.articleTitle); g.note = n.text; g.last = Math.max(g.last, n.updatedAt); });

@@ -5,8 +5,11 @@
 // Free notes per article + phrases/words saved from the gloss card ("Lưu vào sổ tay")
 // + sentences the reader highlights in the article ("Ghi vào sổ").
 // Stored only in this browser (see src/lib/notebook.ts).
+import { getCollection } from 'astro:content';
 interface Props { slug: string; title: string }
 const { slug, title } = Astro.props;
+// Page names come from article metadata (D048 §22.3); the slug stays the storage key and is never shown.
+const titles = Object.fromEntries((await getCollection('articles')).map((a) => [a.data.slug, a.data.title]));
 ---
 <button type="button" class="nb-fab" aria-controls="notebook" aria-expanded="false" data-nb-open>
   <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2V3Z M9 7h6 M9 11h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
@@ -14,7 +17,7 @@ const { slug, title } = Astro.props;
   <span class="nb-fab__count" data-nb-count hidden></span>
 </button>
 
-<aside class="nb" id="notebook" role="dialog" aria-modal="false" aria-labelledby="nb-title" data-slug={slug} data-title={title} inert>
+<aside class="nb" id="notebook" role="dialog" aria-modal="false" aria-labelledby="nb-title" data-slug={slug} data-title={title} data-titles={JSON.stringify(titles)} inert>
   <div class="nb__grip" aria-hidden="true" data-nb-drag><span></span></div>
   <header class="nb__head" data-nb-drag>
     <div>
@@ -78,10 +81,12 @@ const { slug, title } = Astro.props;
     // Pages (D027): "Chung", then the article being read, then every other article that already has a note or
     // saved items, newest first. No empty page is made for articles the reader never wrote in.
     let page = getPage();
+    // Name order: article metadata, then the title saved with the note/item, then a neutral label (never the slug).
+    const titles: Record<string, string> = JSON.parse(panel.dataset.titles || '{}');
     const pageTitle = (nb: ReturnType<typeof load>, p: string) =>
       p === GENERAL ? GENERAL_TITLE
       : p === slug ? title
-      : nb.notes[p]?.articleTitle || nb.items.find((i) => i.slug === p)?.articleTitle || p;
+      : titles[p] || nb.notes[p]?.articleTitle || nb.items.find((i) => i.slug === p)?.articleTitle || 'Bài viết đã lưu';
 
     const renderPages = () => {
       const nb = load();
