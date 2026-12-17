@@ -142,7 +142,7 @@ words:
     meaning_vi: "sự chẩn đoán hoặc kết luận chẩn đoán bệnh"
     example_en: "A diagnosis can help someone understand their symptoms and get appropriate support."
     example_vi: "Kết quả chẩn đoán có thể giúp một người hiểu các triệu chứng của mình và nhận được sự hỗ trợ phù hợp."
-# Home demo excerpt (not used on the home page now: SITE.heroArticle is another article). Verbatim from paragraph 8.
+# Home demo excerpt (used on the home page: SITE.heroArticle, D049). Verbatim from paragraph 8.
 teaser: "I had my own little moment of creativity when I {{came up with|come-up-with}} a way to put my hair up in a bun using a pen because I couldn't find a hair tie. {{It hadn't occurred to me that|hadnt-occurred}} something like that could count as creativity."
 speaking:
   prompt: "Talk for 60 seconds: Tell us about a time you came up with a small fix for an everyday problem."

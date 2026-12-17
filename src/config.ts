@@ -9,7 +9,7 @@ export const SITE = {
   // PLACEHOLDER: Uyên's photo. Drop the file in public/img/ and put its path here, e.g. '/img/uyen.jpg'.
   uyenPhoto: null as string | null,
   // Which article the home-page demo quotes. null = the newest article. Otherwise its slug, e.g. 'women-men-uterus'.
-  heroArticle: 'women-men-uterus' as string | null,
+  heroArticle: 'suffer-to-be-creative' as string | null, // D049: home demo uses Creativity (approved phrases); Uterus is still a draft
 };
 
 export const LINKS = {
