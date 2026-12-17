@@ -95,3 +95,10 @@ p { margin: 0 0 1em; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* D048 §22.6 — visual variant B (founder chose B, 17/12/2026): radius only.
+   6px on buttons, inputs and segmented controls; 8px on the glossary card. No other change. */
+.btn, .menu-btn, .email-cta__input, .gloss-card__save, .nb-fab, .nb__page, .nb__note,
+.rubric__opt, .speak__chip, .learn__hint { border-radius: 6px; }
+.lang-toggle, .mode-switch__btns, .sr__modes, .filter { border-radius: 6px; overflow: hidden; }
+.gloss-card { border-radius: 8px; }
