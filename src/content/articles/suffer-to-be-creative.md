@@ -158,7 +158,8 @@ speaking:
 # with approved: false it shows only on localhost.
 learn:
   approved: false
-  outcome_vi: "Tự tìm một yếu tố ảnh hưởng đến sáng tạo, giải thích và xét giới hạn; diễn đạt ý riêng bằng tiếng Anh."
+  # Learn benefit approved verbatim in D043 (17/12/2026); replaces the earlier Learn outcome.
+  outcome_vi: "Phát triển quan điểm về sự sáng tạo, xem xét những cách giải thích khác và luyện dùng tiếng Anh để kể lại một giải pháp mình nghĩ ra, cũng như phản biện một giả định."
   thinking:
     question: "Apart from suffering, what else might inspire someone to create something?"
     question_vi: "Ngoài đau khổ, điều gì khác có thể khơi nguồn sáng tạo?"

@@ -26,7 +26,7 @@ const steps = [
       {!learn.approved && <span class="learn__draft">Nội dung mới · chưa duyệt public</span>}
     </p>
     <h2 class="learn__title section-title">Khám phá thêm góc nhìn, tìm cách diễn đạt và thử chia sẻ suy nghĩ của mình.</h2>
-    <p>{learn.outcome_vi}</p>
+    {/* The learning outcome now sits at the top of the article in Learn (D048), so it is not repeated here. */}
     <nav class="learn__jumps" aria-label="Các phần học">
       {steps.map((s) => <a href={`#${s.id}`} data-learn-jump lang={s.en ? 'en' : undefined}>{s.label}</a>)}
     </nav>

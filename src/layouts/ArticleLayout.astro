@@ -74,9 +74,18 @@ const coverSrcset = /images\.unsplash\.com/.test(d.cover.src) && /[?&]w=\d+/.tes
           <p class="mode-switch__micro" data-mode-micro>Đọc và khám phá những góc nhìn mới.</p>
         </div>
       )}
-      <div class="outcome" data-learn-only={learn ? '' : undefined} hidden={!!learn}>
-        <p><strong>Sau khi đọc, bạn có thể thử nói về:</strong> {d.outcome_vi}</p>
-      </div>
+      {learn ? (
+        /* Learn: short benefit preview at the top of the article (D043 heading, D048); not repeated in the toolkit.
+           Read placement waits for founder approval, so Read shows nothing here yet. */
+        <div class="outcome" data-learn-only hidden>
+          <p class="outcome__h">Bạn có thể học được gì từ bài viết này?</p>
+          <p>{learn.outcome_vi}</p>
+        </div>
+      ) : (
+        <div class="outcome">
+          <p><strong>Sau khi đọc, bạn có thể thử nói về:</strong> {d.outcome_vi}</p>
+        </div>
+      )}
     </header>
 
     <figure class="cover wrap-cover">
@@ -244,6 +253,7 @@ const coverSrcset = /images\.unsplash\.com/.test(d.cover.src) && /[?&]w=\d+/.tes
 
   .outcome { background: var(--cream); border: 1px solid var(--line); border-left: 4px solid var(--ink); padding: 14px 18px; margin: 20px 0 28px; }
   .outcome p { margin: 0; }
+  .outcome__h { font-family: var(--font-display); font-weight: 650; font-size: 1.0625rem; line-height: 1.3; margin-bottom: 6px !important; }
 
   .cover { margin-top: 0; margin-bottom: 32px; }
   .cover img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid var(--ink); background: var(--line); }
